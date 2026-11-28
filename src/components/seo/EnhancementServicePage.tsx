@@ -201,7 +201,7 @@ export function EnhancementServicePage({ service }: { service: EnhancementServic
   const view = localizedEnhancementService(service, locale);
   const temporaryPhoto = service.photos?.length ? undefined : temporaryServicePhotos[service.slug];
   const city = cityWideCopy[locale];
-  const related = enhancementServices.filter((s) => s.slug !== service.slug && s.category === service.category).slice(0, 3);
+  const related = enhancementServices.filter((s) => s.slug !== service.slug && s.category === service.category);
   const alternatives = related.length ? related : enhancementServices.filter((s) => s.slug !== service.slug).slice(0, 3);
   const Icon = categoryIcons[service.category];
 
