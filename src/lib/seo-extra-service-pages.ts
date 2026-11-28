@@ -85,9 +85,9 @@ const EXTRA_SEO_SERVICE_PAGES_BATCH1: SeoLandingPage[] = [
     title: "Diagnostyka komputerowa samochodu Warszawa",
     line1: "Check Engine i błędy OBD",
     line2: "Raport z kodami i wyceną napraw",
-    metaTitle: "Diagnostyka komputerowa Warszawa",
+    metaTitle: "Diagnostyka komputerowa auta Warszawa — OBD",
     metaDescription:
-      "Diagnostyka komputerowa samochodu w Warszawie — Check Engine, OBD, parametry live. BESS MOTORS Włochy. Umów wizytę lub wyceń naprawę po VIN.",
+      "Świeci Check Engine? Diagnostyka OBD, odczyt błędów i parametrów auta. BESS MOTORS Warszawa Włochy, Aleja Krakowska 48/52. Umów wizytę.",
     serviceId: "diagnostic",
     icon: "ScanLine",
   },
@@ -140,9 +140,9 @@ const EXTRA_SEO_SERVICE_PAGES_BATCH1: SeoLandingPage[] = [
     title: "Wymiana oleju w automatycznej skrzyni biegów Warszawa",
     line1: "Statyczna wymiana oleju ATF i oleju w wybranych skrzyniach DSG",
     line2: "Wycena robocizny, oleju i filtra po VIN oraz kodzie skrzyni",
-    metaTitle: "Statyczna wymiana oleju ATF Warszawa",
+    metaTitle: "Wymiana oleju w automacie Warszawa — statyczna",
     metaDescription:
-      "Statyczna wymiana oleju w automacie i wybranych DSG. BESS MOTORS Warszawa Włochy. Podaj VIN, aby sprawdzić zakres i otrzymać wycenę robocizny, oleju i filtra.",
+      "Wymiana oleju ATF metodą statyczną i w wybranych DSG. Warszawa Włochy, Aleja Krakowska 48/52. Zapytaj o wycenę oleju, filtra i robocizny po VIN.",
     serviceId: "transmission",
     icon: "Settings2",
   },
