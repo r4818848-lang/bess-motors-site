@@ -1,6 +1,6 @@
 import { getSeoLandingPage, seoLandingPages } from "@/lib/seo-landing-pages";
 import { EXTRA_SEO_RELATED } from "@/lib/seo-extra-service-pages";
-import { pendingNoIndexSlugs } from "@/lib/seo";
+import { pendingNoIndexSlugs, sitemapExcludedSlugs } from "@/lib/seo";
 
 export type RelatedLandingLink = {
   slug: string;
@@ -10,6 +10,10 @@ export type RelatedLandingLink = {
 /** Internal links for SEO — related services per landing slug */
 const RELATED_SLUGS: Record<string, string[]> = {
   ...EXTRA_SEO_RELATED,
+  "wymiana-opon-warszawa": ["opony", "wulkanizacja-warszawa", "naprawa-opon-warszawa", "wywazanie-kol-warszawa", "sezonowa-wymiana-opon-warszawa"],
+  "sezonowa-wymiana-opon-warszawa": ["opony", "wymiana-opon-warszawa", "naprawa-opon-warszawa", "wywazanie-kol-warszawa"],
+  "wywazanie-kol-warszawa": ["opony", "wulkanizacja-warszawa", "naprawa-opon-warszawa", "wymiana-opon-warszawa"],
+  "wymiana-plynu-hamulcowego-warszawa": ["hamulce", "wymiana-klockow-hamulcowych-warszawa", "wymiana-tarcz-hamulcowych-warszawa", "zawieszenie"],
   diagnostyka: ["check-engine", "elektryka", "silnik", "wymiana-oleju", "hamulce"],
   zawieszenie: ["hamulce", "opony", "diagnostyka", "silnik", "wymiana-oleju"],
   "wymiana-oleju": ["przeglad", "diagnostyka", "hamulce", "opony", "serwis-toyota"],
@@ -84,7 +88,7 @@ export function getRelatedLandingLinks(slug: string): RelatedLandingLink[] {
     .filter((s) => s !== slug)
     .map((s) => {
       const page = getSeoLandingPage(s);
-      if (!page || page.noIndex || pendingNoIndexSlugs.has(s)) return null;
+      if (!page || page.noIndex || pendingNoIndexSlugs.has(s) || sitemapExcludedSlugs.has(s)) return null;
       return { slug: s, title: page.title };
     })
     .filter((x): x is RelatedLandingLink => x !== null)
