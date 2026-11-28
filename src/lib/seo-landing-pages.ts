@@ -218,11 +218,11 @@ export const seoLandingPages: SeoLandingPage[] = [
   {
     slug: "warszawa-mokotow",
     title: "Serwis dla Mokotowa",
-    line1: "Służewiec, Okęcie, południowy Mokotów",
-    line2: "Blisko Alei Krakowskiej — ok. 10–15 min",
-    metaTitle: "Mechanik Mokotów Warszawa — BESS MOTORS",
+    line1: "Obsługujemy klientów z Mokotowa i Służewca",
+    line2: "Warsztat we Włochach — Aleja Krakowska 48/52",
+    metaTitle: "Mechanik dla Mokotowa — warsztat Warszawa Włochy",
     metaDescription:
-      "Serwis samochodowy dla Mokotowa — Służewiec, Wyględów, Okęcie. BESS MOTORS, Aleja Krakowska 48/52, ok. 8 km od centrum dzielnicy. Diagnostyka, opony, olej.",
+      "Szukasz mechanika dla Mokotowa? BESS MOTORS we Włochach, Aleja Krakowska 48/52. Opony, olej, hamulce i diagnostyka. Umów wizytę.",
     serviceId: "diagnostic",
     icon: "MapPin",
   },
