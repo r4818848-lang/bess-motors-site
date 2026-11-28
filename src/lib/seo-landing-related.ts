@@ -14,9 +14,9 @@ const RELATED_SLUGS: Record<string, string[]> = {
   "sezonowa-wymiana-opon-warszawa": ["opony", "wymiana-opon-warszawa", "naprawa-opon-warszawa", "wywazanie-kol-warszawa"],
   "wywazanie-kol-warszawa": ["opony", "wulkanizacja-warszawa", "naprawa-opon-warszawa", "wymiana-opon-warszawa"],
   "wymiana-plynu-hamulcowego-warszawa": ["hamulce", "wymiana-klockow-hamulcowych-warszawa", "wymiana-tarcz-hamulcowych-warszawa", "zawieszenie"],
-  diagnostyka: ["check-engine", "elektryka", "silnik", "wymiana-oleju", "hamulce"],
+  diagnostyka: ["diagnostyka-komputerowa-warszawa", "check-engine", "elektryka", "silnik", "wymiana-oleju", "hamulce"],
   zawieszenie: ["hamulce", "opony", "diagnostyka", "silnik", "wymiana-oleju"],
-  "wymiana-oleju": ["przeglad", "diagnostyka", "hamulce", "opony", "serwis-toyota"],
+  "wymiana-oleju": ["przeglad", "wymiana-rozrzadu-warszawa", "wymiana-oleju-skrzynia-automatyczna-warszawa", "diagnostyka", "hamulce", "opony"],
   hamulce: [
     "wymiana-klockow-hamulcowych-warszawa",
     "wymiana-tarcz-hamulcowych-warszawa",
@@ -26,7 +26,7 @@ const RELATED_SLUGS: Record<string, string[]> = {
   klimatyzacja: ["naprawa-klimatyzacji", "diagnostyka", "elektryka", "przeglad", "wymiana-oleju"],
   "naprawa-klimatyzacji": ["klimatyzacja", "diagnostyka", "elektryka", "przeglad", "wymiana-oleju"],
   geometria: ["zawieszenie", "opony", "hamulce", "diagnostyka", "wymiana-oleju"],
-  silnik: ["diagnostyka", "check-engine", "wymiana-oleju", "elektryka", "zawieszenie"],
+  silnik: ["wymiana-rozrzadu-warszawa", "diagnostyka", "check-engine", "wymiana-oleju", "elektryka", "zawieszenie"],
   elektryka: ["diagnostyka", "check-engine", "klimatyzacja", "silnik", "bmw"],
   przeglad: ["wymiana-oleju", "hamulce", "diagnostyka", "opony", "zawieszenie"],
   opony: [
@@ -83,7 +83,7 @@ const DEFAULT_RELATED = [
 ];
 
 export function getRelatedLandingLinks(slug: string): RelatedLandingLink[] {
-  const related = RELATED_SLUGS[slug] ?? DEFAULT_RELATED;
+  const related = [...new Set((RELATED_SLUGS[slug] ?? DEFAULT_RELATED).map((s) => s === "wymiana-oleju-warszawa" ? "wymiana-oleju" : s))];
   return related
     .filter((s) => s !== slug)
     .map((s) => {
