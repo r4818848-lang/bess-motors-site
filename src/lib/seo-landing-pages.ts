@@ -195,7 +195,7 @@ export const seoLandingPages: SeoLandingPage[] = [
   },
   {
     slug: "warszawa-wlochy",
-    title: "Serwis Samochodowy Włochy / Okecie",
+    title: "Serwis samochodowy Włochy / Okęcie",
     line1: "Blisko Alei Krakowskiej",
     line2: "Diagnostyka, naprawy, serwis",
     metaTitle: "Mechanik Włochy Warszawa — BESS MOTORS",
@@ -209,9 +209,9 @@ export const seoLandingPages: SeoLandingPage[] = [
     title: "Serwis dla Ursynowa",
     line1: "Dojazd z Ursynowa i Mokotowa",
     line2: "Umów wizytę online",
-    metaTitle: "Serwis samochodowy Ursynów — BESS MOTORS",
+    metaTitle: "Serwis dla Ursynowa — warsztat Warszawa Włochy",
     metaDescription:
-      "BESS MOTORS — serwis dla Ursynowa (Kabaty, Natolin, Stokłosy). Dojazd ok. 15–20 min. Naprawy, diagnostyka, opony. Aleja Krakowska 48/52.",
+      "Serwis dla klientów z Ursynowa, Kabat i Natolina. BESS MOTORS Warszawa Włochy, Aleja Krakowska 48/52. Naprawy, diagnostyka, opony.",
     serviceId: "diagnostic",
     icon: "MapPin",
   },
@@ -229,11 +229,11 @@ export const seoLandingPages: SeoLandingPage[] = [
   {
     slug: "warszawa-ochota",
     title: "Serwis dla Ochoty",
-    line1: "Rakowiec, Szczęśliwice — dojazd ok. 15 min",
+    line1: "Obsługujemy klientów z Rakowca i Szczęśliwic",
     line2: "Zapytaj o najbliższy termin online",
-    metaTitle: "Mechanik Ochota Warszawa — BESS MOTORS",
+    metaTitle: "Mechanik dla Ochoty — BESS MOTORS Warszawa Włochy",
     metaDescription:
-      "Mechanik dla Ochoty i Rakowca — BESS MOTORS przy Alei Krakowskiej 48/52. Warsztat w zasięgu ok. 8 km: hamulce, diagnostyka, klimatyzacja, wymiana oleju.",
+      "Serwis dla klientów z Ochoty i Rakowca. Warsztat we Włochach, Aleja Krakowska 48/52. Hamulce, opony, diagnostyka i wymiana oleju.",
     serviceId: "diagnostic",
     icon: "MapPin",
   },
