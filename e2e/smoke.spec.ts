@@ -640,8 +640,8 @@ test("SEO 2026-11-18: strongest existing landing pages have local, honest snippe
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Warszawa Włochy.*80 zł.*VIN/);
 
   await page.goto("/wymiana-oleju-skrzynia-automatyczna-warszawa");
-  await expect(page).toHaveTitle(/Statyczna wymiana oleju ATF Warszawa/);
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Statyczna wymiana.*Warszawa Włochy.*VIN/);
+  await expect(page).toHaveTitle(/Wymiana oleju w automacie Warszawa — statyczna/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Wymiana oleju ATF metodą statyczną.*Warszawa Włochy.*VIN/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByText("Nie oferujemy dynamicznej wymiany ATF.", { exact: false }).first()).toBeVisible();
 
