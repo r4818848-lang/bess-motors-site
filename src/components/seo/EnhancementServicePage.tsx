@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { EnhancementPhotoGallery } from "./EnhancementPhotoGallery";
+import { G63Starlight } from "./G63Starlight";
 import {
   ArrowRight, BadgeCheck, CarFront, Check, ChevronRight, ClipboardList, FileCheck2,
   MessageCircle, Phone, Sparkles, Wrench,
@@ -271,6 +272,7 @@ export function EnhancementServicePage({ service }: { service: EnhancementServic
           <p className="mt-4 text-xs text-bm-label">{ui.service.scopeNote}</p>
         </section>
 
+        {service.slug === "gwiezdne-niebo-w-samochodzie-warszawa" && <G63Starlight locale={locale} />}
         {service.photos?.length ? <EnhancementPhotoGallery photos={service.photos} /> : null}
 
         <section className="mt-14 scroll-mt-24" aria-labelledby="enhancement-faq-heading">
