@@ -699,10 +699,10 @@ export const SERVICE_LANDING_EDUCATION: Partial<
     {
       title: { pl: "Tarcze hamulcowe — kiedy wymiana?", ru: "Когда менять тормозные диски?", en: "Brake discs — when to replace?", uk: "Коли замінювати гальмівні диски?" },
       body: {
-        pl: "Tarcze wymieniamy gdy grubość poniżej minimum producenta, są rowki lub krzywizna. Przy wymianie tarcz zawsze nowe klocki — zestaw na jedną oś od 220 zł.",
-        ru: "Диски меняем при износе ниже минимума, бороздках или перекосе. С дисками — всегда новые колодки, комплект на ось от 220 zł.",
-        en: "Discs are replaced when the thickness is below the manufacturer's minimum, there are grooves or curvature. When replacing discs, always new blocks — a set for one axle from PLN 220.",
-        uk: "Диски змінюються, коли знос нижче мінімального, канавки або перекос. З дисками — завжди нові колодки, комплект для осі від 220 злотих.",
+        pl: "Tarcze wymieniamy gdy grubość poniżej minimum producenta, są rowki lub krzywizna. Przy wymianie tarcz zawsze nowe klocki.",
+        ru: "Диски меняем при износе ниже минимума, бороздках или перекосе. С дисками — всегда новые колодки.",
+        en: "Discs are replaced when the thickness is below the manufacturer's minimum, there are grooves or curvature. We fit new brake pads when replacing the discs.",
+        uk: "Диски змінюються, коли знос нижче мінімального, канавки або перекос. З дисками — завжди нові колодки.",
       },
     },
     {
