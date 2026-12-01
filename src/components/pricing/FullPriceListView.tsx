@@ -28,6 +28,17 @@ function itemLabel(item: PriceListItem, locale: Parameters<typeof pickName>[1]) 
   return pickName(item, locale);
 }
 
+const servicePhotos: Record<string, string> = {
+  oil_filter: "wymiana-oleju",
+  air_filter: "wymiana-filtrow-warszawa",
+  cabin_filter: "wymiana-filtrow-warszawa",
+  fuel_filter: "wymiana-filtrow-warszawa",
+  brake_pads_front: "hamulce",
+  brake_pads_rear: "hamulce",
+  brake_disc_front: "wymiana-tarcz-hamulcowych-warszawa",
+  brake_disc_rear: "wymiana-tarcz-hamulcowych-warszawa",
+};
+
 function PriceRow({
   item,
   locale,
@@ -37,10 +48,15 @@ function PriceRow({
   locale: Parameters<typeof pickName>[1];
   bookLabel: string;
 }) {
+  const gallerySlug = item.id.startsWith("tire_change_r") ? "wymiana-opon-warszawa" : servicePhotos[item.id];
   return (
     <li className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-3.5 hover:bg-bm-red/5 transition-colors">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 flex-1 min-w-0">
-        <span className="text-sm text-white/95 pr-4">{itemLabel(item, locale)}</span>
+        <span className="text-sm text-white/95 pr-4">{gallerySlug ? (
+          <Link className="underline decoration-white/30 underline-offset-4" href={"/" + gallerySlug + "#realizacje-serwisowe"}>
+            {itemLabel(item, locale)}
+          </Link>
+        ) : itemLabel(item, locale)}</span>
         <PromoPriceDisplay item={item} size="sm" className="shrink-0" />
       </div>
       <BookingLink
