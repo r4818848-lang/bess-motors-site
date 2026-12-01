@@ -43,6 +43,7 @@ import { trackBookingOpen, trackGetDirectionsClick } from "@/lib/gtag";
 import { EXTRA_SEO_SERVICE_PAGES } from "@/lib/seo-extra-service-pages";
 import { TirePromoPhotoStrip } from "@/components/seo/landing/TirePromoPhotoStrip";
 import { WorkshopServiceGallery } from "./WorkshopServiceGallery";
+import { BmwX7Brakes } from "./BmwX7Brakes";
 import { ModelServiceHero } from "@/components/seo/landing/ModelServiceHero";
 import { TIRE_AD_LANDING_SLUG } from "@/lib/tire-media";
 import { getModelHeroForSlug } from "@/lib/model-service-media";
@@ -309,6 +310,7 @@ export function SeoLandingPageView({ page }: Props) {
           ) : null}
 
           <BrandServiceBlock slug={page.slug} />
+          <BmwX7Brakes slug={page.slug} locale={locale} />
           <WorkshopServiceGallery slug={page.slug} locale={locale} />
 
           {contentServiceId ? (
