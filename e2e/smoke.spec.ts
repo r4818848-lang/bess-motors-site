@@ -166,6 +166,25 @@ test("legacy brake page redirects to the canonical service", async ({ request })
   expect(await main.text()).toMatch(/rel="canonical" href="[^"]+\/hamulce"/);
 });
 
+test("brake labour prices use one table on the canonical landing", async ({ page }) => {
+  await page.goto("/hamulce");
+  const pricing = page.locator("#cena-uslugi");
+  const rows = [
+    ["Klocki przednie", 100],
+    ["Tarcze + klocki przód", 180],
+    ["Klocki tylne", 140],
+    ["Tarcze + klocki tył", 230],
+  ] as const;
+  for (const [label, amount] of rows) {
+    const row = pricing.getByRole("row").filter({ has: page.getByRole("cell", { name: label, exact: true }) });
+    await expect(row).toContainText(new RegExp(`teraz\\s+${amount} zł`, "i"));
+  }
+  await expect(page.getByText("Ceny robocizny z kodem BessMotors znajdziesz w tabeli", { exact: false })).toBeVisible();
+  await expect(page.getByText("zestaw na jedną oś od 220 zł", { exact: false })).toHaveCount(0);
+  await expect(pricing).not.toContainText("olej, filtry");
+  await expect(page.getByRole("link", { name: "Sprawdź ceny robocizny w tabeli" })).toHaveAttribute("href", "#cena-uslugi");
+});
+
 test("legacy oil landing shares the canonical URL of the primary oil page", async ({ request }) => {
   const [main, alternate] = await Promise.all([
     request.get("/wymiana-oleju"),

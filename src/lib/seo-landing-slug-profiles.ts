@@ -209,10 +209,10 @@ export const SEO_LANDING_SLUG_PROFILES: Record<string, SlugLandingProfile> = {
           "Просування коду BessMotors — колодки та диски"
         ),
         body: L(
-          "Klocki przednie 100 zł (było 120), tarcze+klocki przód 150 zł (było 220), klocki tył 120 zł (było 150), tarcze+klocki tył 180 zł (było 280). Przy zapisie online lub telefonicznie podaj kod BessMotors.",
-          "Передние колодки 100 zł (было 120), диски+колодки спереди 150 zł (было 220), задние колодки 120 zł (было 150), диски+колодки сзади 180 zł (было 280). При записи назовите код BessMotors.",
-          "Front blocks PLN 100 (there were 120), discs+ front blocks PLN 150 (there were 220), back blocks PLN 120 (there were 150), discs+ back blocks PLN 180 (there were 280). When signing up online or by phone, enter the BessMotors code.",
-          "Передні колодки 100 злотих (було 120 злотих), диски+колодки спереду 150 злотих (було 220 злотих), задні колодки 120 злотих (було 150 злотих), диски+колодки ззаду 180 злотих (було 280 злотих). Під час запису назвіть код BessMotors."
+          "Ceny robocizny z kodem BessMotors znajdziesz w tabeli „Cena i zakres usługi”. Podaj kod przy zapisie online lub telefonicznie.",
+          "Цены на работу по коду BessMotors указаны в таблице стоимости работ. Назовите код при записи онлайн или по телефону.",
+          "See the pricing table for labour rates with the BessMotors code. Use the code when booking online or by phone.",
+          "Вартість робіт за кодом BessMotors наведена в таблиці цін. Назвіть код під час запису онлайн або телефоном."
         ),
       },
       {
@@ -238,7 +238,6 @@ export const SEO_LANDING_SLUG_PROFILES: Record<string, SlugLandingProfile> = {
       fromZl: getPriceItem("brake_pads_front")?.basePrice ?? 100,
       compareAtZl: getPriceItem("brake_pads_front")?.listPrice ?? 120,
       priceFrom: false,
-      materialsExtra: true,
       includes: [
         L("Wymiana klocków hamulcowych", "Замена тормозных колодок", "Replacement of brake pads.", "Заміна гальмівних колодок"),
         L("Wymiana tarcz hamulcowych (gdy zużyte)", "Замена тормозных дисков при износе", "Replacing brake discs (when worn)", "Заміна гальмівних дисків у разі зносу"),
@@ -253,17 +252,17 @@ export const SEO_LANDING_SLUG_PROFILES: Record<string, SlugLandingProfile> = {
         },
         {
           label: L("Tarcze + klocki przód", "Диски + колодки спереди", "Discs + pads front", "Диски + накладки спереду"),
-          priceZl: getPriceItem("brake_disc_front")?.basePrice ?? 150,
-          compareAtZl: getPriceItem("brake_disc_front")?.listPrice ?? 220,
+          priceZl: getPriceItem("brake_disc_front")?.basePrice ?? 180,
+          compareAtZl: getPriceItem("brake_disc_front")?.listPrice ?? 250,
         },
         {
           label: L("Klocki tylne", "Задние колодки", "Rear pads", "Задні колодки"),
-          priceZl: getPriceItem("brake_pads_rear")?.basePrice ?? 120,
-          compareAtZl: getPriceItem("brake_pads_rear")?.listPrice ?? 150,
+          priceZl: getPriceItem("brake_pads_rear")?.basePrice ?? 140,
+          compareAtZl: getPriceItem("brake_pads_rear")?.listPrice ?? 160,
         },
         {
           label: L("Tarcze + klocki tył", "Диски + колодки сзади", "Discs + pads rear", "Диски + задні накладки"),
-          priceZl: getPriceItem("brake_disc_rear")?.basePrice ?? 180,
+          priceZl: getPriceItem("brake_disc_rear")?.basePrice ?? 230,
           compareAtZl: getPriceItem("brake_disc_rear")?.listPrice ?? 280,
         },
       ],
