@@ -143,10 +143,10 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH3: Record<string, SlugLandingProfil
       priceFrom: true,
       materialsExtra: true,
       note: L(
-        "Koszt zależy od wersji silnika, dostępu do zaworu i zakresu demontażu. Przed rozpoczęciem czyszczenia uzgadniamy koszt robocizny i potrzebnych materiałów.",
-        "Стоимость зависит от версии двигателя, доступа к клапану и объёма разборки. До чистки согласуем стоимость работы и необходимых материалов.",
-        "The engine version, valve location and dismantling required affect the price. We confirm labour and material costs before cleaning.",
-        "Вартість залежить від версії двигуна, доступу до клапана й обсягу розбирання. До очищення узгоджуємо вартість роботи та матеріалів."
+        "Koszt zależy od wersji silnika, dostępu do zaworu i zakresu demontażu. Przed rozpoczęciem czyszczenia uzgadniamy koszt robocizny i potrzebnych materiałów. Do wstępnej wyceny podaj VIN, opisz objawy i dołącz kody błędów, jeśli je masz.",
+        "Стоимость зависит от версии двигателя, доступа к клапану и объёма разборки. До чистки согласуем стоимость работы и необходимых материалов. Для предварительной оценки пришли VIN, описание симптомов и коды ошибок, если они есть.",
+        "The engine version, valve location and dismantling required affect the price. We confirm labour and material costs before cleaning. For an estimate, send your VIN, symptoms and any fault codes.",
+        "Вартість залежить від версії двигуна, доступу до клапана й обсягу розбирання. До очищення узгоджуємо вартість роботи та матеріалів. Для попередньої оцінки надішли VIN, опис симптомів і наявні коди помилок."
       ),
       includes: [
         L("Diagnostyka i ocena zaworu EGR", "Диагностика клапана EGR", "EGR valve diagnostics", "Діагностика клапана EGR"),
