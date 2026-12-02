@@ -8,6 +8,12 @@ import { documentLocale } from "@/lib/i18n/locale-utils";
 import { WORK_BEFORE_AFTER_CASES } from "@/lib/work-before-after";
 import { OurWorksSection } from "@/components/gallery/OurWorksSection";
 
+const projectVideos = [
+  { href: "/wymiana-opon-warszawa#realizacje-serwisowe", pl: "Pełny serwis i wymiana opon", ru: "Полное ТО и шиномонтаж", uk: "Повне ТО та шиномонтаж", en: "Full service and tyre change" },
+  { href: "/hamulce#bmw-x7", pl: "Serwis hamulców w BMW X7", ru: "Обслуживание тормозов BMW X7", uk: "Обслуговування гальм BMW X7", en: "BMW X7 brake service" },
+  { href: "/gwiezdne-niebo-w-samochodzie-warszawa#mercedes-amg-g63", pl: "Gwiezdne niebo w Mercedes-AMG G 63", ru: "Звёздное небо в Mercedes-AMG G 63", uk: "Зоряне небо в Mercedes-AMG G 63", en: "Mercedes-AMG G 63 starlight headliner" },
+] as const;
+
 const c = {
   pl: { eyebrow: "Prawdziwe realizacje BESS MOTORS", before: "PRZED", after: "PO", view: "Zobacz cały przypadek", videos: "Zobacz także nasze filmy z napraw", note: "Zdjęcia z rzeczywistych prac; ujęcia przed i po nie muszą być wykonane pod identycznym kątem." },
   ru: { eyebrow: "Реальные работы BESS MOTORS", before: "ДО", after: "ПОСЛЕ", view: "Все фотографии работы", videos: "Видео наших ремонтов", note: "Реальные фотографии работ. Ракурсы до и после могут отличаться." },
@@ -68,6 +74,15 @@ export function HomeRealizations() {
 
         <div className="mt-12 border-t border-white/10 pt-8">
           <h3 className="mb-6 text-lg font-bold text-white">{copy.videos}</h3>
+          <ul className="mb-6 grid gap-2 sm:grid-cols-3">
+            {projectVideos.map((project) => (
+              <li key={project.href}>
+                <Link href={project.href} className="flex h-full min-h-11 items-center justify-between gap-3 rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white hover:border-bm-accent">
+                  {project[locale]}<ArrowUpRight size={16} className="shrink-0" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
           <OurWorksSection showHeader={false} limit={3} />
         </div>
       </div>
