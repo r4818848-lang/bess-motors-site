@@ -19,6 +19,13 @@ const L = (pl: string, ru: string, en?: string, uk?: string): LocalizedText => (
   pl, ru, en, uk,
 });
 
+const tireSetPriceNote = L(
+  TIRE_PROMO_NOTE_PL,
+  `В таблице указана цена комплекта из четырёх колёс с балансировкой. Зачёркнутая сумма — обычная цена. RunFlat: доплата ${TIRE_PROMO_EXTRAS.runFlatPerWheelZl} zł за колесо. Хранение за сезон: ${TIRE_PROMO_EXTRAS.storageLooseSeasonZl} zł за комплект шин без дисков или ${TIRE_PROMO_EXTRAS.storageRimsSeasonZl} zł за комплект колёс на дисках.`,
+  `Prices in the table cover four wheels and include balancing. The crossed-out amount is the regular price. Run-flat tyres cost an extra ${TIRE_PROMO_EXTRAS.runFlatPerWheelZl} zł per wheel. Seasonal storage costs ${TIRE_PROMO_EXTRAS.storageLooseSeasonZl} zł for a set of loose tyres or ${TIRE_PROMO_EXTRAS.storageRimsSeasonZl} zł for a set of wheels with tyres fitted.`,
+  `У таблиці вказано ціну за чотири колеса з балансуванням. Закреслена сума — звичайна ціна. Доплата за RunFlat — ${TIRE_PROMO_EXTRAS.runFlatPerWheelZl} zł за колесо. Зберігання за сезон коштує ${TIRE_PROMO_EXTRAS.storageLooseSeasonZl} zł за комплект шин без дисків або ${TIRE_PROMO_EXTRAS.storageRimsSeasonZl} zł за комплект коліс на дисках.`,
+);
+
 function tireSetPriceTable() {
   return TIRE_PROMO_LADDER.map((row) => ({
     label: L(`${row.label} — komplet, cena promocyjna`, `${row.label} — комплект, акция`, `${row.label} — set, promo`, `${row.label} — комплект, акція`),
@@ -44,9 +51,9 @@ export const EXTRA_SEO_SERVICE_PAGES_BATCH2: SeoLandingPage[] = [
     title: "Wymiana opon Warszawa",
     line1: `Cena kompletu od ${TIRE_PROMO_FROM_ZL} zł z wyważaniem`,
     line2: "Cena promocyjna i regularna w jednym cenniku · Aleja Krakowska 48/52",
-    metaTitle: `Wymiana opon Warszawa – od ${TIRE_PROMO_FROM_ZL} zł`,
+    metaTitle: `Wymiana opon Warszawa Włochy – cennik od ${TIRE_PROMO_FROM_ZL} zł`,
     metaDescription:
-      `Wymiana opon Warszawa — sezonowo, okolice Okęcia. Komplet od ${TIRE_PROMO_FROM_ZL} zł z wyważaniem. BESS MOTORS, Aleja Krakowska 48/52. Cennik i zapis online.`,
+      `Sprawdź cenę wymiany 4 opon z wyważaniem: R16 – ${TIRE_PROMO_LADDER[1].nowZl} zł, R17 – ${TIRE_PROMO_LADDER[2].nowZl} zł. Cennik według rozmiaru felgi. Umów wizytę przy al. Krakowskiej 48/52 w Warszawie.`,
     serviceId: "tires",
     icon: "Circle",
   },
@@ -381,7 +388,7 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
           compareAtZl: TIRE_PROMO_LADDER[0].wasZl,
           priceFrom: true,
           materialsExtra: false,
-          note: L(TIRE_PROMO_NOTE_PL, TIRE_PROMO_NOTE_PL, TIRE_PROMO_NOTE_PL, TIRE_PROMO_NOTE_PL),
+          note: tireSetPriceNote,
           priceTable: tireSetPriceTable(),
           includes: [
             L("Demontaż i montaż opon + wyważanie", "Демонтаж и монтаж шин + балансировка", "Tyre demount/mount + balancing", "Демонтаж і монтаж шин + балансування"),
@@ -485,7 +492,7 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
       priceFrom: true,
       materialsExtra: false,
       priceTable: tireSetPriceTable(),
-      note: L(TIRE_PROMO_NOTE_PL, TIRE_PROMO_NOTE_PL, TIRE_PROMO_NOTE_PL, TIRE_PROMO_NOTE_PL),
+      note: tireSetPriceNote,
       includes: [
         L("Sezonowa wymiana opon na 4 kołach", "Сезонная замена шин на 4 колёсах", "Seasonal tyre change on 4 wheels", "Сезонна заміна шин на 4 колісах"),
         L("Wyważanie + ciśnienie", "Балансировка + давление", "Balancing + pressure", "Балансування + тиск"),
@@ -585,7 +592,7 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
           priceFrom: true,
           materialsExtra: false,
           priceTable: tireSetPriceTable(),
-          note: L(TIRE_PROMO_NOTE_PL, TIRE_PROMO_NOTE_PL, TIRE_PROMO_NOTE_PL, TIRE_PROMO_NOTE_PL),
+          note: tireSetPriceNote,
           includes: [
             L("Wymiana opon na komplecie 4 kół", "Замена шин на 4 колёсах", "Tyre change on a set of 4", "Заміна шин на 4 колісах"),
             L("Wyważanie", "Балансировка", "Balancing", "Балансування"),
