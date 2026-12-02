@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Serwis flot samochodowych Warszawa",
+  title: "Serwis flot i aut z wypożyczalni – Warszawa Włochy",
   description:
-    "Serwis flot Warszawa Włochy: przeglądy, olej, hamulce, opony, diagnostyka i klimatyzacja. Fakturowanie. Aleja Krakowska 48/52.",
+    "Obsługa samochodów firmowych i aut z wypożyczalni. Przeglądy, wymiana oleju i opon, hamulce i diagnostyka. Zapytaj o terminy między wynajmami. Warszawa Włochy.",
   path: "/serwis-flot-warszawa",
   keywords: [
     "serwis flot Warszawa",
