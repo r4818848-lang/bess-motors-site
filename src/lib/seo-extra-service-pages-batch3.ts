@@ -33,7 +33,7 @@ export const EXTRA_SEO_SERVICE_PAGES_BATCH3: SeoLandingPage[] = [
     line2: "Objawy: błędy, dym, spadek mocy",
     metaTitle: "Czyszczenie EGR Warszawa | BESS MOTORS",
     metaDescription:
-      "Czyszczenie zaworu EGR Warszawa — diagnostyka, demontaż/czyszczenie gdy uzasadnione. BESS MOTORS Włochy. Bez EGR OFF.",
+      "Czyszczenie zaworu EGR w Warszawie, al. Krakowska 48/52. Sprawdzimy przyczynę błędu i zakres demontażu. Podaj VIN i objawy, aby uzyskać wstępną wycenę.",
     serviceId: "diagnostic",
     icon: "Gauge",
   },
@@ -143,10 +143,10 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH3: Record<string, SlugLandingProfil
       priceFrom: true,
       materialsExtra: true,
       note: L(
-        "Cena od diagnostyki i zakresu (czyszczenie / demontaż). Nie oferujemy EGR OFF.",
-        "Цена от диагностики и объёма работ. EGR OFF не предлагаем.",
-        "Price from diagnostics and scope. We do not offer EGR OFF.",
-        "Ціна від діагностики та обсягу. EGR OFF не пропонуємо."
+        "Koszt zależy od wersji silnika, dostępu do zaworu i zakresu demontażu. Przed rozpoczęciem czyszczenia uzgadniamy koszt robocizny i potrzebnych materiałów.",
+        "Стоимость зависит от версии двигателя, доступа к клапану и объёма разборки. До чистки согласуем стоимость работы и необходимых материалов.",
+        "The engine version, valve location and dismantling required affect the price. We confirm labour and material costs before cleaning.",
+        "Вартість залежить від версії двигуна, доступу до клапана й обсягу розбирання. До очищення узгоджуємо вартість роботи та матеріалів."
       ),
       includes: [
         L("Diagnostyka i ocena zaworu EGR", "Диагностика клапана EGR", "EGR valve diagnostics", "Діагностика клапана EGR"),
@@ -165,6 +165,15 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH3: Record<string, SlugLandingProfil
       },
     ],
     faqExtra: [
+      {
+        q: L("Jak uzyskać wycenę czyszczenia EGR?", "Что прислать для оценки стоимости чистки EGR?", "What do I need for an EGR cleaning estimate?", "Що надіслати для оцінки вартості очищення EGR?"),
+        a: L(
+          "Podaj VIN i opisz, kiedy pojawia się problem, np. po rozgrzaniu silnika lub przy przyspieszaniu. Jeśli masz wynik diagnostyki, dołącz kody błędów. Po VIN sprawdzimy wersję silnika i przygotujemy wstępną wycenę. Zakres prac potwierdzimy po sprawdzeniu auta.",
+          "Пришли VIN и опиши, когда проявляется проблема, например после прогрева или при разгоне. Если диагностику уже делали, приложи коды ошибок. По VIN уточним версию двигателя и предварительную стоимость. Объём работ подтвердим после осмотра.",
+          "Send the VIN and describe when the issue occurs, for example after warm-up or under acceleration. Include any fault codes you already have. We use the VIN to identify the engine and estimate the cost, then confirm the work after inspecting the car.",
+          "Надішли VIN та опиши, коли виникає проблема, наприклад після прогрівання або під час розгону. Якщо діагностику вже проводили, додай коди помилок. За VIN уточнимо версію двигуна й попередню вартість. Обсяг робіт підтвердимо після огляду."
+        ),
+      },
       {
         q: L("Czy robicie EGR OFF?", "Делаете EGR OFF?", "Do you do EGR OFF?", "Робите EGR OFF?"),
         a: L(
