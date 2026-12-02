@@ -8,8 +8,16 @@ import { PhoneLink } from "@/components/analytics/PhoneLink";
 import { SITE_NAP } from "@/lib/site-nap";
 import { ServiceMotion } from "@/components/motion/ServiceMotion";
 
+const rental = {
+  pl: { title: "Serwis aut dla wypożyczalni w Warszawie", body: "Planujesz przeglądy lub sezonową wymianę opon w kilku autach? Podaj liczbę pojazdów, modele, przebiegi i terminy między wynajmami. Przy wymianie opon przydadzą się rozmiary kół, a przy naprawie konkretnego auta – VIN i opis usterki. Na tej podstawie ustalimy zakres i zaproponujemy terminy.", email: "Wyślij zapytanie o flotę", subject: "Zapytanie o obsługę floty" },
+  ru: { title: "Обслуживание автомобилей проката в Варшаве", body: "Планируешь ТО или сезонный шиномонтаж для нескольких машин? Укажи количество автомобилей, модели, пробеги и свободные даты между арендами. Для шиномонтажа пригодятся размеры колёс, для ремонта конкретной машины — VIN и описание проблемы. По этим данным согласуем объём работ и предложим даты.", email: "Написать по поводу автопарка", subject: "Запрос на обслуживание автопарка" },
+  uk: { title: "Обслуговування прокатних автомобілів у Варшаві", body: "Плануєш ТО чи сезонний шиномонтаж для кількох авто? Вкажи кількість машин, моделі, пробіги й вільні дати між орендами. Для шиномонтажу додай розміри коліс, а для ремонту конкретної машини — VIN та опис проблеми. За цими даними узгодимо обсяг робіт і запропонуємо дати.", email: "Написати щодо автопарку", subject: "Запит на обслуговування автопарку" },
+  en: { title: "Servicing rental cars in Warsaw", body: "Planning maintenance or seasonal tyre changes for several cars? Send the number of vehicles, models, mileages and available dates between rentals. Include wheel sizes for tyre changes, or the VIN and symptoms for a specific repair. We can then agree the scope and suggest appointment dates.", email: "Email a fleet enquiry", subject: "Fleet service enquiry" },
+};
+
 export default function FleetServicePage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const copy = rental[locale];
   const f = t.fleetPage;
 
   return (
@@ -38,6 +46,12 @@ export default function FleetServicePage() {
             </li>
           ))}
         </ul>
+
+        <section className="mt-10" aria-labelledby="rental-fleet">
+          <h2 id="rental-fleet" className="font-display text-xl font-bold text-white">{copy.title}</h2>
+          <p className="mt-3 text-bm-silver/90 leading-relaxed">{copy.body}</p>
+          <a href={`mailto:${SITE_NAP.email}?subject=${encodeURIComponent(copy.subject)}`} className="mt-2 inline-flex min-h-11 items-center text-bm-red underline">{copy.email}</a>
+        </section>
 
         <p className="mt-8 text-sm text-bm-muted">{f.contactHint}</p>
 
@@ -68,7 +82,7 @@ export default function FleetServicePage() {
           {SITE_NAP.addressLine} · {SITE_NAP.workingHoursLabel}
           {" · "}
           <Link href="/contacts" className="text-bm-red hover:underline">
-            Kontakt
+            {t.nav.contacts}
           </Link>
         </p>
       </div>
