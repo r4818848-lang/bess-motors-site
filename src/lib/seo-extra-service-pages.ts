@@ -85,9 +85,9 @@ const EXTRA_SEO_SERVICE_PAGES_BATCH1: SeoLandingPage[] = [
     title: "Diagnostyka komputerowa samochodu Warszawa",
     line1: "Check Engine i błędy OBD",
     line2: "Raport z kodami i wyceną napraw",
-    metaTitle: "Diagnostyka komputerowa auta Warszawa — OBD",
+    metaTitle: "Diagnostyka komputerowa samochodu – Warszawa Włochy",
     metaDescription:
-      "Świeci Check Engine? Diagnostyka OBD, odczyt błędów i parametrów auta. BESS MOTORS Warszawa Włochy, Aleja Krakowska 48/52. Umów wizytę.",
+      "Świeci kontrolka silnika? Sprawdzimy kody błędów i parametry pracy auta. Otrzymasz wyjaśnienie wyników i zalecenia. Warszawa Włochy, al. Krakowska 48/52.",
     serviceId: "diagnostic",
     icon: "ScanLine",
   },
@@ -300,20 +300,16 @@ const EXTRA_SEO_SERVICE_PROFILES_BATCH1: Record<string, SlugLandingProfile> = {
     },
     education: [
       {
-        title: L("Kiedy robić diagnostykę?", "Когда делать диагностику?", "When to do diagnostics?", "Коли делать диагностику?"),
-        body: L("Po zaświeceniu Check Engine, przy spadku mocy, nierównej pracy, problemach z DPF/AdBlue, klimą lub elektroniką — zanim wymienisz części „na ślepo”.", "Check Engine, потеря мощности, электроника — до замены деталей вслепую.", "When the Check Engine is lit, power drops, uneven operation, problems with DPF/AdBlue, climate or electronics — before you replace the parts \"blindly\".", "Перевірте двигун, втрату потужності, електроніку — до тих пір, поки деталі не будуть замінені наосліп."),
+        title: L("Co sprawdzamy przy kontrolce Check Engine?", "Что проверяем, если загорелся Check Engine?", "What do we check when the engine light comes on?", "Що перевіряємо, якщо загорівся Check Engine?"),
+        body: L("Odczytujemy zapisane kody usterek i sprawdzamy parametry pracy auta związane ze zgłoszonym objawem. Ten sam kod może mieć kilka przyczyn, dlatego porównujemy odczyty z tym, co dzieje się podczas jazdy.", "Считываем коды ошибок и проверяем параметры, связанные с жалобой. У одного кода может быть несколько причин, поэтому сопоставляем показания с тем, как ведёт себя машина.", "We read stored fault codes and check the operating data related to your symptoms. A code can have several causes, so we compare the readings with what you experience while driving.", "Зчитуємо коди помилок і перевіряємо параметри, пов’язані з вашою скаргою. Один код може мати кілька причин, тому зіставляємо показники з поведінкою авто."),
       },
       {
-        title: L("Objawy, które warto zbadać", "Симптомы", "Symptoms worth investigating", "Симптоми"),
-        body: L("Lampka silnika, szarpanie, trudny rozruch, błędy ABS/ESP, niespodziewane przejście w tryb awaryjny.", "Лампа двигателя, рывки, ABS/ESP, аварийный режим.", "Engine light, jerking, hard start, ABS/ESP faults, unexpected failover.", "Лампа двигуна, ривки, ABS/ESP, аварійний режим."),
+        title: L("Co podać przy rezerwacji?", "Что прислать при записи?", "What should I send when booking?", "Що надіслати під час запису?"),
+        body: L("Podaj model, rocznik i silnik lub VIN. Opisz, kiedy pojawia się objaw: przy zimnym rozruchu, po rozgrzaniu czy podczas przyspieszania. Jeśli masz zdjęcie komunikatu na desce lub kody z wcześniejszego odczytu, dołącz je do zgłoszenia.", "Укажи модель, год и двигатель или VIN. Напиши, когда проявляется проблема: при холодном запуске, после прогрева или при разгоне. Если есть фото сообщения на панели или коды предыдущей диагностики, приложи их.", "Send the model, year and engine, or the VIN. Tell us when the symptom appears: on a cold start, after warm-up or under acceleration. Attach a dashboard photo or previous fault codes if you have them.", "Вкажи модель, рік і двигун або VIN. Напиши, коли проявляється проблема: під час холодного запуску, після прогрівання чи при розгоні. Якщо є фото повідомлення на панелі або коди попередньої діагностики, додай їх."),
       },
       {
-        title: L("Co dostajesz po diagnostyce", "Что получаете", "What you get after the diagnosis", "Що получаете"),
-        body: L("Listę kodów z wyjaśnieniem, rekomendowany zakres naprawy i orientacyjny koszt. Bez kasowania błędów „żeby znikła lampka” bez naprawy przyczyny.", "Список кодов с объяснением и ориентировочной сметой.", "List of codes with explanation, recommended scope of repair and approximate cost. Without deleting the errors \"so that the lamp disappears\" without repairing the cause.", "Перелік кодів з поясненням та орієнтовною оцінкою."),
-      },
-      {
-        title: L("Czas i cena", "Срок и цена", "Time and price", "Срок і ціна"),
-        body: L("Zwykle 30–60 min. Cena od ok. 150 zł — potwierdzamy przy przyjęciu.", "30–60 мин, от ~150 zł.", "Usually 30–60 min. Price from approx. PLN 150 — confirmed at the reception.", "30–60 мин, от ~150 zł."),
+        title: L("Co otrzymasz po sprawdzeniu auta?", "Что получишь после проверки?", "What will I get after the check?", "Що отримаєш після перевірки?"),
+        body: L("Otrzymasz listę odczytanych kodów z wyjaśnieniem. Omówimy, co udało się ustalić i czy potrzebny jest dodatkowy test. Jeśli możemy już określić zakres naprawy, podamy orientacyjny koszt.", "Получишь список считанных кодов с пояснениями. Расскажем, что удалось установить и нужна ли дополнительная проверка. Если объём ремонта уже понятен, назовём ориентировочную стоимость.", "You receive the fault codes with an explanation. We discuss what the readings show and whether another test is needed. When the repair scope is clear, we give you an estimate.", "Отримаєш список зчитаних кодів із поясненнями. Розповімо, що вдалося встановити й чи потрібна додаткова перевірка. Якщо обсяг ремонту вже зрозумілий, назвемо орієнтовну вартість."),
       },
       WHY_BESS_EDU,
     ],
