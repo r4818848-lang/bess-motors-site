@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Building2, ChevronRight, Phone } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
+import { fireGtag } from "@/lib/gtag";
 import { BookingLink } from "@/components/analytics/BookingLink";
 import { PhoneLink } from "@/components/analytics/PhoneLink";
 import { SITE_NAP } from "@/lib/site-nap";
@@ -50,7 +51,13 @@ export default function FleetServicePage() {
         <section className="mt-10" aria-labelledby="rental-fleet">
           <h2 id="rental-fleet" className="font-display text-xl font-bold text-white">{copy.title}</h2>
           <p className="mt-3 text-bm-silver/90 leading-relaxed">{copy.body}</p>
-          <a href={`mailto:${SITE_NAP.email}?subject=${encodeURIComponent(copy.subject)}`} className="mt-2 inline-flex min-h-11 items-center text-bm-red underline">{copy.email}</a>
+          <a
+            href={`mailto:${SITE_NAP.email}?subject=${encodeURIComponent(copy.subject)}`}
+            onClick={() => fireGtag("click_email", { content_name: "fleet_page_email" })}
+            className="mt-2 inline-flex min-h-11 items-center text-bm-red underline"
+          >
+            {copy.email}
+          </a>
         </section>
 
         <p className="mt-8 text-sm text-bm-muted">{f.contactHint}</p>
@@ -58,6 +65,7 @@ export default function FleetServicePage() {
         <div className="mt-6 flex flex-col sm:flex-row flex-wrap gap-3">
           <Link
             href="/#wyceń-po-vin"
+            onClick={() => fireGtag("vin_quote_open", { content_name: "fleet_page_quote" })}
             className="btn-primary inline-flex items-center justify-center gap-2 min-h-[44px]"
           >
             {f.cta}
