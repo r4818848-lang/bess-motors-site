@@ -48,3 +48,11 @@ Aktualizacja 24.11.2026. **Strategia właściciela: mechanika samochodowa to pri
 **Dodatkowe tematy na przyszłość:** pranie tapicerki / detailing wnętrza, przyciemnianie szyb, aromatyzacja kabiny, oklejanie folią, body kit, PDR. Każdy ma własną stronę, ale przed postem z wymaganym zdjęciem należy pozyskać odpowiedni autentyczny materiał; nie udawać zdjęciem przypadkowego auta realizacji tych usług.
 
 **Rotacja:** to biblioteka pomysłów, nie przymus realizacji kolejnych numerów. Jeżeli opublikowano już dany motyw w ostatnich 60 dniach, wybierz inny realny temat. Pilnuj proporcji około 5–6 wpisów mechanicznych i 1–2 dodatkowych na 7 aktualnie opublikowanych wpisów, o ile są dobre zdjęcia. Nie wzmacniaj kosmetyki kosztem zapytań o naprawy.
+
+## Uzupełnienie 04.12.2026 — nowy materiał właściciela
+
+| Nr | Dziedzina | Temat | Foto | Link |
+|---:|---|---|---|---|
+| 31 | Mechanika | Wymiana łańcucha rozrządu — objawy i dobór części po VIN | `/media/google-posts/bess-audi-rozrzad-2026-12-04.jpg` | `/` |
+
+Zdjęcie przedstawia rzeczywisty etap prac przy odsłoniętym rozrządzie. Nie przypisuj mu niepotwierdzonych wyników naprawy. Przed publikacją zweryfikuj publiczny URL zdjęcia oraz aktualną usługę; wycena indywidualna po VIN. Obowiązuje maksymalnie jeden wpis dziennie.
