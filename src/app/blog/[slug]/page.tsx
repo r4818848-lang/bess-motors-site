@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PhoneLink } from "@/components/analytics/PhoneLink";
 import { notFound } from "next/navigation";
 import { StructuredData } from "@/components/seo/StructuredData";
 import { blogPosts, getBlogPost } from "@/lib/blog-posts";
@@ -76,9 +77,16 @@ export default async function BlogPostPage({
         {post.primaryCta ? (
           <>
             <p className="text-bm-muted mt-6 leading-relaxed">{intro}</p>
-            <Link href={primaryCta.href} className="btn-primary mt-4 inline-flex text-sm">
-              {primaryCta.label}
-            </Link>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href={primaryCta.href} className="btn-primary inline-flex text-sm">
+                {primaryCta.label}
+              </Link>
+              {post.slug === "wymiana-rozrzadu-ile-trwa" ? (
+                <PhoneLink trackSource="blog_timing_call" className="btn-outline inline-flex text-sm">
+                  Zadzwoń: +48 791 257 229
+                </PhoneLink>
+              ) : null}
+            </div>
             <p className="text-bm-muted mt-6 leading-relaxed whitespace-pre-line">
               {remainingParagraphs.join("\n\n")}
             </p>
@@ -114,6 +122,11 @@ export default async function BlogPostPage({
           <Link href="/contacts" className="btn-outline inline-flex text-sm">
             Kontakt
           </Link>
+          {post.slug === "wymiana-rozrzadu-ile-trwa" ? (
+            <PhoneLink trackSource="blog_timing_bottom_call" className="btn-outline inline-flex text-sm">
+              Zadzwoń do warsztatu
+            </PhoneLink>
+          ) : null}
         </p>
       </article>
     </>
