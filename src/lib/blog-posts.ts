@@ -211,12 +211,12 @@ Wejdź na stronę sezonowej wymiany opon (/sezonowa-wymiana-opon-warszawa) i kli
   },
   {
     slug: "wymiana-rozrzadu-ile-trwa",
-    title: "Ile trwa wymiana rozrządu? Czas wymiany paska i łańcucha",
+    title: "Ile trwa wymiana rozrządu? Pasek, łańcuch i termin odbioru",
     date: "2026-10-21",
-    updatedAt: "2026-11-27",
+    updatedAt: "2026-12-05",
     excerpt:
-      "Wymiana rozrządu często zajmuje 1–2 dni robocze. Sprawdź, co wpływa na czas wymiany paska lub łańcucha i jak uzyskać wycenę po VIN w Warszawie.",
-    primaryCta: { href: "/#wyceń-po-vin", label: "Zapytaj o cenę i termin po VIN" },
+      "Ile trwa wymiana paska lub łańcucha rozrządu? Często 1–2 dni robocze. Sprawdź, od czego zależy czas, i zapytaj o koszt oraz termin po VIN w Warszawie Włochach.",
+    primaryCta: { href: "/wymiana-rozrzadu-warszawa", label: "Wymiana rozrządu w Warszawie — wycena i termin" },
     body: `Na wymianę rozrządu w warsztacie często trzeba przewidzieć 1–2 dni robocze. Termin odbioru zależy od wersji silnika, dostępu do rozrządu i dostępności części. W BESS MOTORS w Warszawie Włochach wstępny zakres i termin ustalamy po VIN.
 
 Pasek czy łańcuch — od czego zależy czas?
