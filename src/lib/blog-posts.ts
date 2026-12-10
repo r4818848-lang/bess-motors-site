@@ -213,7 +213,7 @@ Wejdź na stronę sezonowej wymiany opon (/sezonowa-wymiana-opon-warszawa) i kli
     slug: "wymiana-rozrzadu-ile-trwa",
     title: "Ile trwa wymiana rozrządu? Pasek, łańcuch i termin odbioru",
     date: "2026-10-21",
-    updatedAt: "2026-12-05",
+    updatedAt: "2026-12-09",
     excerpt:
       "Ile trwa wymiana paska lub łańcucha rozrządu? Często 1–2 dni robocze. Sprawdź, od czego zależy czas, i zapytaj o koszt oraz termin po VIN w Warszawie Włochach.",
     primaryCta: { href: "/wymiana-rozrzadu-warszawa", label: "Wymiana rozrządu w Warszawie — wycena i termin" },
