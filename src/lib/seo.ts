@@ -47,6 +47,7 @@ export const TIRE_COPY_LAST_MODIFIED = new Date("2026-11-11T11:30:00.000Z");
 export function sitemapLastModifiedFor(path: string): Date {
   const key = path || "/";
   if (key.startsWith("/blog/")) return SITEMAP_LAST_MODIFIED;
+  if (["/", "/mechanik-warszawa-wlochy", "/wymiana-rozrzadu-warszawa", "/wymiana-oleju-skrzynia-automatyczna-warszawa", "/wymiana-opon-warszawa"].includes(key)) return new Date("2026-12-09T21:40:00.000Z");
   if (new Set(["/oswietlenie-ambientowe-samochodu-warszawa", "/wygluszenie-samochodu-warszawa", "/personalizacja-samochodu-warszawa", "/services"]).has(key)) return new Date("2026-11-20T10:00:00.000Z");
   if (["/hamulce", "/wymiana-rozrzadu-warszawa", "/wymiana-klockow-hamulcowych-audi-q5-warszawa", "/wymiana-oleju", "/wymiana-oleju-skrzynia-automatyczna-warszawa"].includes(key)) return new Date("2026-11-27T13:00:00.000Z");
   if (key === "/wymiana-plynu-chlodniczego-warszawa") return LOCAL_SERVICE_CONTENT_LAST_MODIFIED;

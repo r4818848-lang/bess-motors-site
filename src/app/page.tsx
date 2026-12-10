@@ -40,11 +40,11 @@ export default function HomePage() {
       <div className="h-14 sm:h-16 safe-area-pt" aria-hidden />
       <Hero />
       <SameDayServices />
-      <HomeCustomizationServices />
       <HomeTrustHighlights />
       <SymptomShortcuts />
       <HomeTireSeasonBlock />
       <HomeComplexRepairs />
+      <HomeCustomizationServices />
       <HomeRealizations />
       <WhyBessMotors />
       <VinQuoteForm />

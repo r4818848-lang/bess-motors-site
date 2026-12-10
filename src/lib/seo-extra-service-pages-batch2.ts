@@ -51,9 +51,9 @@ export const EXTRA_SEO_SERVICE_PAGES_BATCH2: SeoLandingPage[] = [
     title: "Wymiana opon Warszawa",
     line1: `Cena kompletu od ${TIRE_PROMO_FROM_ZL} zł z wyważaniem`,
     line2: "Cena promocyjna i regularna w jednym cenniku · Aleja Krakowska 48/52",
-    metaTitle: `Wymiana opon Warszawa Włochy – cennik od ${TIRE_PROMO_FROM_ZL} zł`,
+    metaTitle: `Wymiana opon Warszawa – cennik od ${TIRE_PROMO_FROM_ZL} zł`,
     metaDescription:
-      `Sprawdź cenę wymiany 4 opon z wyważaniem: R16 – ${TIRE_PROMO_LADDER[1].nowZl} zł, R17 – ${TIRE_PROMO_LADDER[2].nowZl} zł. Cennik według rozmiaru felgi. Umów wizytę przy al. Krakowskiej 48/52 w Warszawie.`,
+      `Wymiana opon Warszawa, blisko Okęcia: komplet z wyważaniem od ${TIRE_PROMO_FROM_ZL} zł. Sprawdź cennik i umów wizytę. Aleja Krakowska 48/52.`,
     serviceId: "tires",
     icon: "Circle",
   },
