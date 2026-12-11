@@ -202,6 +202,12 @@ export function EnhancementServicePage({ service }: { service: EnhancementServic
   const view = localizedEnhancementService(service, locale);
   const temporaryPhoto = service.photos?.length ? undefined : temporaryServicePhotos[service.slug];
   const city = cityWideCopy[locale];
+  const contactHours = {
+    pl: businessConfig.workingHoursLabel,
+    ru: `Пн–Пт ${businessConfig.openingHours.opens}–${businessConfig.openingHours.closes}, Сб ${businessConfig.openingHours.saturdayOpens}–${businessConfig.openingHours.saturdayCloses}, Вс закрыто`,
+    uk: `Пн–Пт ${businessConfig.openingHours.opens}–${businessConfig.openingHours.closes}, Сб ${businessConfig.openingHours.saturdayOpens}–${businessConfig.openingHours.saturdayCloses}, Нд зачинено`,
+    en: `Mon–Fri ${businessConfig.openingHours.opens}–${businessConfig.openingHours.closes}, Sat ${businessConfig.openingHours.saturdayOpens}–${businessConfig.openingHours.saturdayCloses}, Sun closed`,
+  }[locale];
   const related = enhancementServices.filter((s) => s.slug !== service.slug && s.category === service.category);
   const alternatives = related.length ? related : enhancementServices.filter((s) => s.slug !== service.slug).slice(0, 3);
   const Icon = categoryIcons[service.category];
@@ -216,6 +222,10 @@ export function EnhancementServicePage({ service }: { service: EnhancementServic
             <h1 className="mt-5 font-display text-[clamp(2.2rem,4vw,3.6rem)] font-bold leading-[1.06] tracking-tight text-white">{view.title} — {locale === "ru" ? "Варшава" : "Warszawa"}</h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-bm-copy sm:text-lg">{view.intro}</p>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-bm-label sm:text-base">{view.explanation}</p>
+            <div className="mt-4 text-sm leading-relaxed text-bm-copy" data-testid="enhancement-business-facts">
+              <p>{businessConfig.name} · {businessConfig.addressLine} · {businessConfig.district}</p>
+              <p>{contactHours} · <PhoneLink href={businessConfig.phoneHref} trackSource={"customization_" + service.slug + "_facts_call"} className="font-semibold hover:text-white">{businessConfig.phoneDisplay}</PhoneLink></p>
+            </div>
             <div className="mt-7 flex flex-wrap gap-3">
               <SocialContactLink kind="whatsapp" href={contactWhatsApp(view.title, locale)} trackSource={"customization_" + service.slug + "_whatsapp"} className="bm-btn-primary inline-flex min-h-12 items-center justify-center gap-2 px-5 text-sm font-bold" data-testid="enhancement-quote">
                 <MessageCircle size={19} aria-hidden /> {ui.service.quote} <ArrowRight size={17} aria-hidden />

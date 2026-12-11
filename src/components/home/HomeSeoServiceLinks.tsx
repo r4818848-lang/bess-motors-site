@@ -11,17 +11,19 @@ const mechanical: ServiceLink[] = [
   { href: "/wymiana-oleju", pl: "Wymiana oleju i filtrów", ru: "Замена масла и фильтров", uk: "Заміна оливи та фільтрів", en: "Oil and filter change" },
   { href: "/wymiana-opon-warszawa", pl: "Wymiana i wyważanie opon", ru: "Шиномонтаж и балансировка", uk: "Шиномонтаж та балансування", en: "Tyres and wheel balancing" },
   { href: "/hamulce", pl: "Serwis hamulców", ru: "Ремонт тормозов", uk: "Ремонт гальм", en: "Brake service" },
+  { href: "/wymiana-klockow-hamulcowych-warszawa", pl: "Wymiana klocków hamulcowych", ru: "Замена тормозных колодок", uk: "Заміна гальмівних колодок", en: "Brake pad replacement" },
   { href: "/naprawa-zawieszenia-warszawa", pl: "Naprawa zawieszenia", ru: "Ремонт подвески", uk: "Ремонт підвіски", en: "Suspension repair" },
   { href: "/diagnostyka-komputerowa-warszawa", pl: "Diagnostyka komputerowa", ru: "Компьютерная диагностика", uk: "Комп’ютерна діагностика", en: "Computer diagnostics" },
   { href: "/wymiana-rozrzadu-warszawa", pl: "Wymiana rozrządu", ru: "Замена ГРМ", uk: "Заміна ГРМ", en: "Timing belt and chain" },
   { href: "/wymiana-sprzegla-warszawa", pl: "Wymiana sprzęgła", ru: "Замена сцепления", uk: "Заміна зчеплення", en: "Clutch replacement" },
   { href: "/serwis-klimatyzacji-warszawa", pl: "Serwis klimatyzacji", ru: "Обслуживание кондиционера", uk: "Сервіс кондиціонера", en: "Air conditioning service" },
-  { href: "/wymiana-oleju-skrzynia-automatyczna-warszawa", pl: "Statyczna wymiana oleju ATF", ru: "Статическая замена ATF", uk: "Статична заміна ATF", en: "Static ATF oil change" },
+  { href: "/wymiana-oleju-skrzynia-automatyczna-warszawa", pl: "Statyczna wymiana oleju w skrzyni automatycznej (ATF)", ru: "Статическая замена ATF", uk: "Статична заміна ATF", en: "Static ATF oil change" },
   { href: "/czyszczenie-egr-warszawa", pl: "Czyszczenie EGR", ru: "Чистка EGR", uk: "Чищення EGR", en: "EGR cleaning" },
   { href: "/diagnostyka-dymem-warszawa", pl: "Diagnostyka dymem", ru: "Диагностика дымом", uk: "Діагностика димом", en: "Smoke leak diagnostics" },
   { href: "/serwis-haldex-warszawa", pl: "Serwis Haldex", ru: "Обслуживание Haldex", uk: "Обслуговування Haldex", en: "Haldex service" },
   { href: "/serwis-flot-warszawa", pl: "Serwis samochodów flotowych", ru: "Обслуживание автопарков", uk: "Сервіс автопарків", en: "Fleet vehicle maintenance" },
   { href: "/mechanik-warszawa-wlochy", pl: "Mechanik Warszawa Włochy", ru: "Автомеханик Варшава Włochy", uk: "Автомеханік Варшава Włochy", en: "Warsaw Włochy car mechanic" },
+  { href: "/mechanik-warszawa-okecie", pl: "Warsztat samochodowy blisko Okęcia", ru: "Автосервис рядом с Okęcie", uk: "Автосервіс поруч з Okęcie", en: "Car workshop near Okęcie" },
 ];
 
 const enhancements: ServiceLink[] = [

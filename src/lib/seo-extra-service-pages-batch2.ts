@@ -610,7 +610,7 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
       },
       {
         title: L("Objawy złego montażu lub zużycia", "Симптомы", "Symptoms of bad fit or wear", "Симптомы"),
-        body: L("Wibracje, ściąganie, hałas z opony lub szybkie zużycie barku — sprawdzamy wyważenie. Geometrii kół nie wykonujemy.", "Вибрации, увод, шум, износ плеча.", "Vibration, pulling, tyre noise, fast shoulder wear — check balancing and alignment.", "Вибрации, увод, шум, износ плеча."),
+        body: L("Wibracje, ściąganie, hałas z opony lub szybkie zużycie barku — sprawdzamy wyważenie. Geometrii kół nie wykonujemy.", "Вибрации, увод, шум, износ плеча.", "Vibration, pulling, tyre noise or uneven shoulder wear: we check balancing. We do not offer wheel alignment.", "Вибрации, увод, шум, износ плеча."),
       },
       {
         title: L("Czas i koszt", "Срок и цена", "Time and cost", "Срок і ціна"),
@@ -622,6 +622,28 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
       },
     ],
     faqExtra: [
+      {
+        q: L("Ile kosztuje wymiana 4 opon w BESS MOTORS w Warszawie?", "Сколько стоит замена 4 шин в BESS MOTORS в Варшаве?", "How much does fitting four tyres cost at BESS MOTORS in Warsaw?", "Скільки коштує заміна 4 шин у BESS MOTORS у Варшаві?"),
+        a: L(
+          `Aktualna cena kompletu 4 kół z wyważaniem zaczyna się od ${TIRE_PROMO_FROM_ZL} zł. Przykładowo R16: ${TIRE_PROMO_LADDER[1].nowZl} zł, R18: ${TIRE_PROMO_LADDER[3].nowZl} zł, R20: ${TIRE_PROMO_LADDER[5].nowZl} zł. Pełna tabela R13–R23 jest powyżej. Dopłaty i zakres potwierdzamy przed wizytą.`,
+          `Комплект из 4 колёс с балансировкой от ${TIRE_PROMO_FROM_ZL} zł. R16: ${TIRE_PROMO_LADDER[1].nowZl} zł, R18: ${TIRE_PROMO_LADDER[3].nowZl} zł, R20: ${TIRE_PROMO_LADDER[5].nowZl} zł. Полная таблица R13–R23 выше; доплаты уточняем до визита.`,
+          `Fitting four tyres with balancing starts at ${TIRE_PROMO_FROM_ZL} zł. R16: ${TIRE_PROMO_LADDER[1].nowZl} zł, R18: ${TIRE_PROMO_LADDER[3].nowZl} zł, R20: ${TIRE_PROMO_LADDER[5].nowZl} zł. See the R13–R23 table above; confirm any extras before your visit.`,
+          `Комплект із 4 коліс з балансуванням від ${TIRE_PROMO_FROM_ZL} zł. R16: ${TIRE_PROMO_LADDER[1].nowZl} zł, R18: ${TIRE_PROMO_LADDER[3].nowZl} zł, R20: ${TIRE_PROMO_LADDER[5].nowZl} zł. Повна таблиця R13–R23 вище; доплати уточнюємо до візиту.`
+        ),
+      },
+      {
+        q: L("Czy wyważanie jest w cenie wymiany czterech opon?", "Входит ли балансировка в замену четырёх шин?", "Is balancing included when fitting four tyres?", "Чи входить балансування у заміну чотирьох шин?"),
+        a: L("Tak. Cennik kompletu obejmuje demontaż i montaż opon, wyważanie, czyszczenie piast oraz kontrolę ciśnienia. RunFlat i inne usługi dodatkowe rozliczamy według cennika.", "Да. В цену комплекта входят демонтаж, монтаж, балансировка, очистка ступиц и проверка давления. RunFlat и дополнительные услуги — по прайсу.", "Yes. The set price includes tyre removal and fitting, balancing, hub cleaning and a pressure check. RunFlat and other extras follow the price list.", "Так. У ціну комплекту входять демонтаж, монтаж, балансування, очищення маточин і перевірка тиску. RunFlat та додаткові послуги — за прайсом."),
+      },
+      {
+        q: L("Ile kosztuje przechowanie opon w Warszawie Włochach?", "Сколько стоит хранение шин в районе Włochy?", "How much is tyre storage in Warsaw Włochy?", "Скільки коштує зберігання шин у районі Włochy?"),
+        a: L(
+          `BESS MOTORS: ${TIRE_PROMO_EXTRAS.storageLooseSeasonZl} zł za sezon dla kompletu opon bez felg lub ${TIRE_PROMO_EXTRAS.storageRimsSeasonZl} zł za sezon dla kompletu kół na felgach. Dostępność miejsca potwierdzamy przy zapisie.`,
+          `BESS MOTORS: ${TIRE_PROMO_EXTRAS.storageLooseSeasonZl} zł за сезон за комплект шин без дисков или ${TIRE_PROMO_EXTRAS.storageRimsSeasonZl} zł за комплект колёс на дисках. Наличие места подтверждаем при записи.`,
+          `BESS MOTORS: ${TIRE_PROMO_EXTRAS.storageLooseSeasonZl} zł per season for loose tyres or ${TIRE_PROMO_EXTRAS.storageRimsSeasonZl} zł for a set on rims. Confirm storage availability when booking.`,
+          `BESS MOTORS: ${TIRE_PROMO_EXTRAS.storageLooseSeasonZl} zł за сезон за комплект шин без дисків або ${TIRE_PROMO_EXTRAS.storageRimsSeasonZl} zł за комплект коліс на дисках. Наявність місця підтверджуємо при записі.`
+        ),
+      },
       {
         q: L("Czy mogę przywieźć własne opony?", "Можно свои шины?", "Can I bring my own tyres?", "Можна свои шины?"),
         a: L("Tak — montujemy Twoje opony lub komplet na felgach.", "Да — монтируем ваши шины.", "Yes — we fit your tyres or a set already on rims.", "Так — монтируем ваши шины."),
