@@ -10,6 +10,7 @@ import {
 } from "@/lib/seo";
 import { seoLandingSlugs } from "@/lib/seo-landing-pages";
 import { ENHANCEMENT_HUB_SLUG, allEnhancementSlugs } from "@/lib/enhancement-services";
+import { internationalAlternates, internationalLocales, internationalPath, internationalServiceSlugs } from "@/lib/international-service-seo";
 import { blogPosts } from "@/lib/blog-posts";
 import { listPublishedCases } from "@/lib/seo-growth/case-store";
 
@@ -102,5 +103,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     add(`/blog/${post.slug}`, "monthly", priority, new Date(`${post.updatedAt ?? post.date}T12:00:00.000Z`));
   }
 
+  const multilingualLastModified = new Date("2026-12-11T04:00:00.000Z");
+  for (const slug of internationalServiceSlugs) {
+    const languages = internationalAlternates(slug);
+    const plUrl = siteUrl + internationalPath("pl", slug);
+    const original = entries.find(entry => entry.url === plUrl);
+    if (!original || !languages) continue;
+    original.alternates = { languages };
+    original.lastModified = multilingualLastModified;
+    for (const locale of internationalLocales) {
+      const path = internationalPath(locale, slug);
+      if (seen.has(path)) continue;
+      seen.add(path);
+      entries.push({ url: siteUrl + path, lastModified: multilingualLastModified, alternates: { languages } });
+    }
+  }
   return entries;
 }
