@@ -2,6 +2,10 @@
  * Warsaw tyre pages stay city-level, and public prices stay tied to the catalogue.
  */
 import assert from "node:assert/strict";
+import { getServiceLandingFaq } from "../src/lib/service-landing-content";
+import { getServiceFaqForSchema } from "../src/lib/seo-service-faq";
+import { resolveLandingContentServiceId } from "../src/lib/seo-landing-slug-profiles";
+import { businessConfig } from "../src/lib/businessConfig";
 import { getPriceItem, isPublicPriceItem } from "../src/lib/price-list";
 import { seoLandingPages, seoLandingSlugs } from "../src/lib/seo-landing-pages";
 import { SITEMAP_LAST_MODIFIED, SEO_DESIGN_LAST_MODIFIED, sitemapLastModifiedFor } from "../src/lib/seo";
@@ -93,4 +97,18 @@ assert.match(hubText, /Okęcia/);
 assert.match(hubText, /nie gwarancja/);
 assert.equal(/Bemow[oa].{0,40}\d+ minut/i.test(hubText), false);
 
+// GEO regression: actual customer questions must survive the shared FAQ renderer.
+const tyreFaq = getServiceLandingFaq("tires", "wymiana-opon-warszawa");
+assert.ok(tyreFaq.some(item => item.q.pl === "Ile kosztuje wymiana 4 opon w BESS MOTORS w Warszawie?"));
+assert.ok(tyreFaq.some(item => item.q.pl === "Czy wyważanie jest w cenie wymiany czterech opon?"));
+assert.ok(tyreFaq.some(item => item.q.pl === "Ile kosztuje przechowanie opon w Warszawie Włochach?"));
+for (const page of seoLandingPages.filter(page => !page.noIndex && page.serviceId)) {
+  const id = resolveLandingContentServiceId(page.slug, page.serviceId);
+  if (!id) continue;
+  const faq = getServiceLandingFaq(id, page.slug);
+  assert.equal(new Set(faq.map(item => item.q.pl)).size, faq.length, page.slug);
+  assert.ok(faq.some(item => item.q.pl === "Jak umówić wizytę w BESS MOTORS?"), page.slug);
+  assert.deepEqual(getServiceFaqForSchema(id, page.slug), faq.map(item => ({ q: item.q.pl, a: item.a.pl })), page.slug);
+}
+assert.ok(tyreFaq.some(item => item.a.pl.includes(businessConfig.phoneDisplay) && item.a.pl.includes(businessConfig.workingHoursLabel)));
 console.log("tire seo checks passed");
