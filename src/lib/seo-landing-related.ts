@@ -10,8 +10,10 @@ export type RelatedLandingLink = {
 /** Internal links for SEO — related services per landing slug */
 const RELATED_SLUGS: Record<string, string[]> = {
   ...EXTRA_SEO_RELATED,
+  // Keep the city tyre cluster ahead of model-specific links inherited from batch 5.
+  "wulkanizacja-warszawa": ["wymiana-opon-warszawa", "sezonowa-wymiana-opon-warszawa", "wywazanie-kol-warszawa", "naprawa-opon-warszawa", "mechanik-warszawa-wlochy", "mechanik-warszawa-okecie"],
   "wymiana-opon-warszawa": ["opony", "wulkanizacja-warszawa", "naprawa-opon-warszawa", "wywazanie-kol-warszawa", "sezonowa-wymiana-opon-warszawa"],
-  "sezonowa-wymiana-opon-warszawa": ["opony", "wymiana-opon-warszawa", "naprawa-opon-warszawa", "wywazanie-kol-warszawa"],
+  "sezonowa-wymiana-opon-warszawa": ["wulkanizacja-warszawa", "opony", "wymiana-opon-warszawa", "naprawa-opon-warszawa", "wywazanie-kol-warszawa"],
   "wywazanie-kol-warszawa": ["opony", "wulkanizacja-warszawa", "naprawa-opon-warszawa", "wymiana-opon-warszawa"],
   "wymiana-plynu-hamulcowego-warszawa": ["hamulce", "wymiana-klockow-hamulcowych-warszawa", "wymiana-tarcz-hamulcowych-warszawa", "naprawa-zawieszenia-warszawa"],
   "wymiana-klockow-hamulcowych-bmw-warszawa": ["wymiana-klockow-hamulcowych-warszawa", "hamulce", "wymiana-tarcz-hamulcowych-warszawa", "bmw"],
@@ -19,7 +21,7 @@ const RELATED_SLUGS: Record<string, string[]> = {
   diagnostyka: ["diagnostyka-komputerowa-warszawa", "check-engine", "elektryka", "silnik", "wymiana-oleju", "hamulce"],
   zawieszenie: ["naprawa-zawieszenia-warszawa", "diagnostyka-zawieszenia-warszawa", "hamulce", "opony", "diagnostyka", "wymiana-oleju"],
   "diagnostyka-zawieszenia-warszawa": ["naprawa-zawieszenia-warszawa", "wymiana-wahaczy-warszawa", "wymiana-amortyzatorow-warszawa", "diagnostyka-komputerowa-warszawa"],
-  "wymiana-oleju": ["przeglad", "wymiana-rozrzadu-warszawa", "wymiana-oleju-skrzynia-automatyczna-warszawa", "diagnostyka", "hamulce", "opony"],
+  "wymiana-oleju": ["przeglad", "wymiana-rozrzadu-warszawa", "diagnostyka", "hamulce", "opony", "wymiana-oleju-skrzynia-automatyczna-warszawa"],
   hamulce: [
     "wymiana-klockow-hamulcowych-warszawa",
     "wymiana-tarcz-hamulcowych-warszawa",
@@ -58,7 +60,7 @@ const RELATED_SLUGS: Record<string, string[]> = {
   ],
   vag: ["serwis-audi", "wymiana-opon-audi-q5-warszawa", "diagnostyka", "wymiana-oleju", "zawieszenie"],
   kontakt: ["diagnostyka", "wymiana-oleju", "warszawa-wlochy", "hamulce", "opony"],
-  "warszawa-wlochy": ["wulkanizacja-warszawa", "warszawa-ursynow", "diagnostyka", "opony", "wymiana-oleju"],
+  "warszawa-wlochy": ["wulkanizacja-warszawa", "wymiana-opon-warszawa", "mechanik-warszawa-wlochy", "mechanik-warszawa-okecie", "diagnostyka", "wymiana-oleju"],
   "warszawa-ursynow": ["wulkanizacja-warszawa", "warszawa-wlochy", "warszawa-mokotow", "diagnostyka", "wymiana-opon-warszawa"],
   "warszawa-mokotow": ["wulkanizacja-warszawa", "warszawa-wlochy", "warszawa-ochota", "wymiana-opon-warszawa", "diagnostyka"],
   "warszawa-ochota": ["wulkanizacja-warszawa", "warszawa-wlochy", "warszawa-mokotow", "wymiana-opon-warszawa", "wymiana-oleju"],
