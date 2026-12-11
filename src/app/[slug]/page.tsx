@@ -11,6 +11,8 @@ import {
   seoLandingSlugs,
 } from "@/lib/seo-landing-pages";
 import { sitemapExcludedSlugs, pendingNoIndexSlugs } from "@/lib/seo";
+import { internationalAlternates } from "@/lib/international-service-seo";
+import { LanguagePageLinks } from "@/components/seo/LanguagePageLinks";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { autoRepairServiceSchema } from "@/lib/seo-structured-data";
 import { withLocalMetaSuffix } from "@/lib/seo-local";
@@ -44,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: "Personalizacja auta Warszawa – ambient, gwiezdne niebo, CarPlay",
       description: "Personalizacja auta Warszawa Włochy: montaż uniwersalnego LED, gwiezdne niebo w podsufitce, wygłuszenie, Apple CarPlay i Android Auto. Zdjęcia, indywidualna wycena.",
       path: "/" + slug,
+      languages: internationalAlternates(slug),
       keywords: ["personalizacja samochodu Warszawa", "ambient light Warszawa", "uniwersalne oświetlenie LED Warszawa", "wygłuszenie samochodu Warszawa", "Apple CarPlay Android Auto Warszawa", "gwiezdne niebo samochód Warszawa", "BESS MOTORS Włochy"],
     });
   }
@@ -53,6 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: enhancement.metaTitle,
       description: enhancement.metaDescription,
       path: "/" + enhancement.slug,
+      languages: internationalAlternates(slug),
       keywords: [enhancement.metaTitle, ...enhancement.keywords, "BESS MOTORS", "Warszawa Włochy"],
       ...(enhancement.photos?.length ? { ogImage: enhancement.photos[0].src, ogImageAlt: enhancement.photos[0].alt } : {}),
     });
@@ -87,6 +91,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: page.metaTitle,
     description,
     path: `/${page.slug}`,
+    languages: internationalAlternates(slug),
     canonicalPath: slug === "wymiana-oleju-warszawa" ? "/wymiana-oleju" : undefined,
     noIndex:
       page.noIndex === true ||
@@ -159,6 +164,7 @@ export default async function SeoLandingRoute({ params }: Props) {
       <>
         <StructuredData data={enhancementHubSchema()} />
         <EnhancementHubPage />
+        <LanguagePageLinks slug={slug} />
       </>
     );
   }
@@ -168,6 +174,7 @@ export default async function SeoLandingRoute({ params }: Props) {
       <>
         <StructuredData data={enhancementServiceSchema(enhancement)} />
         <EnhancementServicePage service={enhancement} />
+        <LanguagePageLinks slug={slug} />
       </>
     );
   }
@@ -178,6 +185,7 @@ export default async function SeoLandingRoute({ params }: Props) {
     <>
       <StructuredData data={autoRepairServiceSchema(page)} />
       <SeoLandingPageView page={page} />
+      <LanguagePageLinks slug={slug} />
       {slug === "hamulce" ? <BrakesLocalContent /> : null}
     </>
   );
