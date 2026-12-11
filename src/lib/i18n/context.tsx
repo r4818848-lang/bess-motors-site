@@ -8,6 +8,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 import type { Locale } from "./types";
 import { getTranslations, type TranslationKeys } from "./translations";
 
@@ -28,11 +29,21 @@ function readStoredLocale(): Locale | null {
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("pl");
+  const pathname = usePathname() ?? "";
+  const match = pathname.match(/^\/(ru|uk|en)\/[^/]+\/?$/);
+  const routeLocale = match ? match[1] as Locale : null;
+  const [selectedLocale, setLocaleState] = useState<Locale>("pl");
+  const locale = routeLocale ?? selectedLocale;
 
   useEffect(() => {
     // Polish is the rendered language. Do not follow navigator.language:
     // that swap happens after paint and moves the hero (desktop CLS ~0.28).
+    if (routeLocale) {
+      setLocaleState(routeLocale);
+      document.documentElement.lang = routeLocale;
+      localStorage.setItem("bess-locale", routeLocale);
+      return;
+    }
     const saved = readStoredLocale();
     if (!saved || saved === "pl") {
       document.documentElement.lang = "pl";
@@ -40,7 +51,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
     setLocaleState(saved);
     document.documentElement.lang = saved;
-  }, []);
+  }, [routeLocale]);
 
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l);
