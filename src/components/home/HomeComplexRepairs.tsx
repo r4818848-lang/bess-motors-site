@@ -20,7 +20,7 @@ const ITEMS = [
   },
   {
     icon: Settings2,
-    href: "/serwis-skrzyni-automatycznej-warszawa",
+    href: "/wymiana-oleju-skrzynia-automatyczna-warszawa",
     source: "complex_gearbox",
     key: "gearbox" as const,
   },
