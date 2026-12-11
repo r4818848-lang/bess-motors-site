@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { internationalAlternates } from "@/lib/international-service-seo";
+import { LanguagePageLinks } from "@/components/seo/LanguagePageLinks";
 import Link from "next/link";
 import { BookingLink } from "@/components/analytics/BookingLink";
 import { PhoneLink } from "@/components/analytics/PhoneLink";
@@ -9,6 +11,7 @@ import { siteConfig } from "@/lib/site";
 const PATH = "/wymiana-plynu-chlodniczego-warszawa";
 
 export const metadata: Metadata = buildPageMetadata({
+  languages: internationalAlternates("wymiana-plynu-chlodniczego-warszawa"),
   title: "Wymiana płynu chłodniczego Warszawa Włochy",
   description:
     "Wymiana płynu chłodniczego i kontrola układu chłodzenia. BESS MOTORS, Warszawa Włochy, al. Krakowska 48/52. Dobór płynu i wycena.",
@@ -148,6 +151,7 @@ export default function CoolantServicePage() {
           </div>
         </section>
       </div>
+    <LanguagePageLinks slug="wymiana-plynu-chlodniczego-warszawa" />
     </main>
   );
 }
