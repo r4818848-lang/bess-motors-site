@@ -12,6 +12,7 @@ export type PageSeoInput = {
   path: string;
   /** Use when a near-duplicate service URL should consolidate to a primary landing. */
   canonicalPath?: string;
+  languages?: Record<string, string>;
   keywords?: string[];
   noIndex?: boolean;
   /** Use when title already includes brand (blog posts) */
@@ -47,7 +48,7 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
     title: titleAlreadyBranded ? { absolute: input.title } : input.title,
     description: input.description,
     ...(input.keywords?.length ? { keywords: input.keywords } : {}),
-    alternates: { canonical },
+    alternates: { canonical, ...(input.languages ? { languages: input.languages } : {}) },
     openGraph: {
       type: ogType,
       locale: "pl_PL",
