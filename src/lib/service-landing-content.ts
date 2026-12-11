@@ -3,6 +3,7 @@ import { getPriceItem } from "@/lib/price-list";
 import { TIRE_PROMO_EXTRAS } from "@/lib/tire-promo-prices";
 import { serviceBasePriceId } from "@/lib/service-price-map";
 import { getSlugLandingProfile } from "@/lib/seo-landing-slug-profiles";
+import { businessConfig } from "@/lib/businessConfig";
 
 export type LocalizedText = { pl: string; ru: string; en?: string; uk?: string };
 
@@ -1419,15 +1420,16 @@ export function getServiceLandingFaq(
     general[1] = { q: general[1]!.q, a: slugProfile.faqDuration };
   }
   const extra = [
-    ...(SERVICE_LANDING_FAQ_EXTRA[serviceId] ?? []),
     ...(slugProfile?.faqExtra ?? []),
+    ...(SERVICE_LANDING_FAQ_EXTRA[serviceId] ?? []),
   ];
   const pad = FAQ_PAD[serviceId];
-  const items = [...general, ...extra];
+  // Keep the page-specific answers ahead of the generic service answers.
+  const items = [...extra, ...general].filter((item, index, all) => all.findIndex((other) => other.q.pl === item.q.pl) === index);
   if (pad && !items.some((i) => i.q.pl === pad.q.pl)) {
     items.push(pad);
   }
-  while (items.length < 4) {
+  if (!items.some((item) => item.q.pl === "Jak umówić wizytę w BESS MOTORS?")) {
     items.push({
       q: {
         pl: "Jak umówić wizytę w BESS MOTORS?",
@@ -1436,14 +1438,14 @@ export function getServiceLandingFaq(
         uk: "Як зареєструватися в BESS MOTORS?",
       },
       a: {
-        pl: "Rezerwacja online, telefon lub WhatsApp — Aleja Krakowska 48/52, Warszawa.",
-        ru: "Онлайн, телефон или WhatsApp — Warszawa.",
-        en: "Online booking, phone or WhatsApp — Aleja Krakowska 48/52, Warsaw.",
-        uk: "Онлайн, телефон або WhatsApp — Варшава.",
+        pl: `Umów wizytę online, telefonicznie (${businessConfig.phoneDisplay}) lub przez WhatsApp. ${businessConfig.addressLine}, Włochy. ${businessConfig.workingHoursLabel}.`,
+        ru: `Запись онлайн, по телефону ${businessConfig.phoneDisplay} или WhatsApp. ${businessConfig.addressLine}, Włochy. Пн–Пт 9:00–18:00, Сб 9:00–14:00, Вс закрыто.`,
+        en: `Book online, by phone (${businessConfig.phoneDisplay}) or WhatsApp. ${businessConfig.addressLine}, Włochy. Mon–Fri 9:00–18:00, Sat 9:00–14:00, Sun closed.`,
+        uk: `Запис онлайн, телефоном ${businessConfig.phoneDisplay} або WhatsApp. ${businessConfig.addressLine}, Włochy. Пн–Пт 9:00–18:00, Сб 9:00–14:00, Нд зачинено.`,
       },
     });
   }
-  return items.slice(0, slug === "klimatyzacja" || slug === "naprawa-klimatyzacji" ? 8 : 5);
+  return items;
 }
 
 /** Gallery filter hints for landing photo strip */
