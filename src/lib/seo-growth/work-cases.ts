@@ -4,10 +4,10 @@ export type WorkCaseStatus = (typeof CASE_STATUSES)[number];
 export const CASE_SERVICES = [
   { id: "tires", href: "/wulkanizacja-warszawa", labelPl: "Wulkanizacja" },
   { id: "mechanic", href: "/mechanik-warszawa-wlochy", labelPl: "Mechanik" },
-  { id: "oil", href: "/wymiana-oleju-warszawa", labelPl: "Wymiana oleju" },
+  { id: "oil", href: "/wymiana-oleju", labelPl: "Wymiana oleju" },
   { id: "diagnostics", href: "/diagnostyka-komputerowa-warszawa", labelPl: "Diagnostyka" },
   { id: "brakes", href: "/hamulce", labelPl: "Hamulce" },
-  { id: "suspension", href: "/zawieszenie", labelPl: "Zawieszenie" },
+  { id: "suspension", href: "/naprawa-zawieszenia-warszawa", labelPl: "Zawieszenie" },
   { id: "ac", href: "/serwis-klimatyzacji-warszawa", labelPl: "Klimatyzacja" },
   { id: "timing", href: "/wymiana-rozrzadu-warszawa", labelPl: "Rozrząd" },
   { id: "engine", href: "/silnik", labelPl: "Naprawa silnika" },
