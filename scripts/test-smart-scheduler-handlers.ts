@@ -501,7 +501,9 @@ async function main(): Promise<void> {
   assert.equal(sentinelAfter.rows[0].comment, "не трогать");
   results.preserve = "чужая строка, created_at и телефон не перезаписаны";
 
-  const resourceDate = "2026-12-01";
+  // Use a separate full weekday in the future; a fixed calendar date eventually becomes an invalid past slot.
+  const resourceWeekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+  const resourceDate = addDays(date, 7 + ((8 - resourceWeekday) % 7));
   const shared = await commitStaffAppointment({
     mode: "create",
     clientRequestId: "req-two-resources",
@@ -517,7 +519,7 @@ async function main(): Promise<void> {
     resourceIds: ["lift-1", "tyre-1"],
     durationMinutes: 30,
   }, new Date(morning.getTime() + 20));
-  assert.equal(shared.ok, true);
+  assert.equal(shared.ok, true, JSON.stringify(shared));
   if (shared.ok) {
     const stored = shared.appointment as typeof shared.appointment & { resourceId?: string; resourceIds?: string[] };
     assert.equal(stored.resourceId, "lift-1");

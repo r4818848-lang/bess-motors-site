@@ -1,7 +1,7 @@
 import { DAVClient } from "tsdav";
 import { createICloudTransport, ExchangeError, readICloudCredentials } from "./icloud-transport";
 
-type ProbeClient = {login:()=>Promise<unknown>;fetchCalendars:()=>Promise<{displayName?:string|null}[]>};
+type ProbeClient = {login:()=>Promise<unknown>;fetchCalendars:()=>Promise<{displayName?:unknown}[]>};
 type ProbeFactory = (credentials:{login:string;password:string},transport:typeof fetch)=>ProbeClient;
 const defaultFactory:ProbeFactory=(credentials,transport)=>{
   const client=new DAVClient({serverUrl:"https://caldav.icloud.com",credentials:{username:credentials.login,password:credentials.password},authMethod:"Basic",defaultAccountType:"caldav",fetch:transport});

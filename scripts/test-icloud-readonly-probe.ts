@@ -9,11 +9,11 @@ async function main(){
     return new Response(null,{status:207});
   };
   // Factory is synchronous, like tsdav construction.
-  const factory=(names:string[])=>(_:unknown,transport:typeof fetch)=>({
+  const factory=(names:unknown[])=>(_:unknown,transport:typeof fetch)=>({
     login:async()=>{await transport("https://caldav.icloud.com/",{method:"PROPFIND"});},
     fetchCalendars:async()=>{await transport("https://caldav.icloud.com/",{method:"PROPFIND"});return names.map(displayName=>({displayName}));}
   });
-  assert.deepEqual(await probeICloudReadOnly(env,local,factory(["Personal","BESS MOTORS"])),{ok:true,dedicatedCalendarCount:1});
+  assert.deepEqual(await probeICloudReadOnly(env,local,factory(["Personal",{} ,false,"BESS MOTORS"])),{ok:true,dedicatedCalendarCount:1});
   assert.equal(calls,2);
   assert.deepEqual(await probeICloudReadOnly(env,local,factory(["Private"])),{ok:false,stage:"calendar_list",error:"dedicated_calendar_missing",dedicatedCalendarCount:0});
   assert.deepEqual(await probeICloudReadOnly(env,local,factory(["BESS MOTORS","bess motors"])),{ok:false,stage:"calendar_list",error:"dedicated_calendar_ambiguous",dedicatedCalendarCount:2});
