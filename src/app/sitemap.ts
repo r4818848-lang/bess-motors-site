@@ -26,9 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "gwiezdne-niebo-w-samochodzie-warszawa",
   ]);
   const updatedEnhancementAt = new Date("2026-11-20T10:45:00.000Z");
-  // Substantive FAQ revisions; unchanged starlight retains its previous date.
+  // FAQ revisions and the new starlight project planner changed all service pages, not the hub.
   const faqUpdatedAt = new Date("2026-12-13T00:00:00.000Z");
-  const faqUpdatedSlugs = new Set(allEnhancementSlugs.filter(slug => slug !== ENHANCEMENT_HUB_SLUG && slug !== "gwiezdne-niebo-w-samochodzie-warszawa"));
+  const faqUpdatedSlugs = new Set(allEnhancementSlugs.filter(slug => slug !== ENHANCEMENT_HUB_SLUG));
 
   const add = (
     path: string,

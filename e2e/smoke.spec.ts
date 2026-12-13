@@ -755,3 +755,105 @@ test("SEO 2026-11-18: sitemap lastmod is truthful and IndexNow host key is serve
   expect(xml).toContain("/oswietlenie-ambientowe-samochodu-warszawa");
   expect(xml).toContain("/pranie-tapicerki-samochodowej-warszawa");
 });
+
+
+test("customer tyre estimate uses published tariff and a WhatsApp quote without submission", async ({ page }) => {
+  for (const path of ["/opony","/wulkanizacja-warszawa","/wymiana-opon-warszawa","/sezonowa-wymiana-opon-warszawa"]) {
+    await page.goto(path);
+    await expect(page.getByTestId("public-tyre-estimate")).toHaveCount(1);
+    await expect(page.getByTestId("tyre-estimate-total")).toHaveText("220 zł");
+  }
+  await expect(page.getByTestId("tyre-estimate-rim").locator('option[value="R24"]')).toHaveCount(0);
+  await page.getByTestId("tyre-estimate-runflat").selectOption("4");
+  await page.getByTestId("tyre-estimate-tpms").selectOption("2");
+  await page.getByTestId("tyre-estimate-disposal").selectOption("1");
+  await page.getByTestId("tyre-estimate-storage").selectOption("loose");
+  await expect(page.getByTestId("tyre-estimate-total")).toHaveText("595 zł");
+  const href = await page.getByTestId("tyre-estimate-quote").getAttribute("href");
+  const url = new URL(href!);
+  expect(url.origin).toBe("https://wa.me");
+  expect(url.pathname).toBe("/48791257229");
+  expect(url.searchParams.get("text")).toContain("595 zł");
+  expect(url.searchParams.get("text")).toContain("RunFlat: 4");
+  await page.getByTestId("tyre-estimate-rim").selectOption("R20");
+  await expect(page.getByTestId("tyre-estimate-total")).toHaveText("725 zł");
+});
+
+test("customer maintenance estimate selects existing booking items without duplicate oil filter", async ({ page }) => {
+  for (const path of ["/wymiana-oleju", "/wymiana-filtrow-warszawa"]) {
+    await page.goto(path);
+    await expect(page.getByTestId("public-maintenance-estimate")).toHaveCount(1);
+    await expect(page.getByTestId("maintenance-estimate-total")).toHaveText("80 zł");
+  }
+  await page.getByTestId("maintenance-estimate-air_filter").check();
+  await page.getByTestId("maintenance-estimate-cabin_filter").check();
+  await page.getByTestId("maintenance-estimate-fuel_filter").check();
+  await expect(page.getByTestId("maintenance-estimate-total")).toHaveText("251 zł");
+  await expect(page.getByTestId("maintenance-estimate-book")).toHaveAttribute("href", "/booking?items=oil_filter,air_filter,cabin_filter,fuel_filter");
+  for (const id of ["oil_filter","air_filter","cabin_filter","fuel_filter"]) await page.getByTestId("maintenance-estimate-" + id).uncheck();
+  await expect(page.getByTestId("maintenance-estimate-total")).toHaveText("0 zł");
+  await expect(page.getByTestId("maintenance-estimate-book")).toHaveCount(0);
+});
+
+test("lighting project preferences update the schematic and the quote link", async ({ page }) => {
+  await page.goto("/oswietlenie-ambientowe-samochodu-warszawa");
+  const ambient = page.getByTestId("lighting-planner-ambient");
+  await expect(ambient).toBeVisible();
+  await ambient.getByTestId("planner-color-blue").click();
+  await expect(ambient.getByTestId("planner-color-blue")).toHaveAttribute("aria-pressed", "true");
+  await ambient.getByRole("checkbox", { name: "Konsola", exact: true }).check();
+  const ambientQuote = new URL((await ambient.getByTestId("planner-quote").getAttribute("href"))!);
+  expect(ambientQuote.searchParams.get("text")).toContain("Niebieski");
+  expect(ambientQuote.searchParams.get("text")).toContain("Konsola");
+  for (const name of ["Deska","Drzwi","Konsola"]) await ambient.getByRole("checkbox",{name,exact:true}).uncheck();
+  await expect(ambient.getByTestId("planner-quote")).toHaveCount(0);
+
+  await page.goto("/gwiezdne-niebo-w-samochodzie-warszawa");
+  const stars = page.getByTestId("lighting-planner-stars");
+  await expect(stars).toBeVisible();
+  await stars.getByTestId("planner-color-purple").click();
+  await stars.getByTestId("planner-density").selectOption("2");
+  await stars.getByLabel("Konstrukcja dachu").selectOption("0");
+  await expect(stars.getByTestId("planner-preview").locator("circle")).toHaveCount(96);
+  await stars.getByRole("checkbox", { name: "Efekt komety" }).check();
+  await stars.getByRole("checkbox", { name: "Migotanie" }).check();
+  await expect(stars.getByTestId("planner-preview").locator("circle")).toHaveCount(105);
+  const quote = new URL((await stars.getByTestId("planner-quote").getAttribute("href"))!);
+  expect(quote.origin).toBe("https://wa.me");
+  expect(quote.searchParams.get("text")).toContain("Fioletowy");
+  expect(quote.searchParams.get("text")).toContain("Gęstość: Gęsta");
+  expect(quote.searchParams.get("text")).toContain("Kometa: tak");
+  expect(quote.searchParams.get("text")).toContain("Migotanie: tak");
+});
+
+test("editorial pages and all new customer tool routes are discoverable and valid", async ({ page, request }) => {
+  const hub = await request.get("/blog");
+  expect(hub.ok()).toBeTruthy();
+  const html = await hub.text();
+  const posts = [...new Set([...html.matchAll(/href="(\/blog\/[^"#?]+)"/g)].map(m=>m[1]))];
+  expect(posts).toHaveLength(14);
+  for (const path of posts) {
+    const response = await request.get(path);
+    expect(response.ok(), path).toBeTruthy();
+    const body = await response.text();
+    expect(body).toContain('data-testid="blog-author"');
+    expect(body).toContain('BlogPosting');
+    expect(body).toContain('BreadcrumbList');
+    expect(body).toContain('rel="canonical"');
+    expect(body).toContain('https://www.bess-motors.com' + path);
+  }
+  await page.goto("/blog/ile-kosztuje-wymiana-oleju");
+  await expect(page.getByTestId("blog-toc")).toBeVisible();
+  await expect(page.locator("article h2#sekcja-1")).toBeVisible();
+  await expect(page.locator("article h2#pytania")).toBeVisible();
+  const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(scripts.some(s=>JSON.parse(s)["@type"] === "FAQPage")).toBeTruthy();
+  for (const path of ["/blog/jak-przygotowac-auto-do-montazu-carplay","/blog/jak-zaplanowac-gwiezdna-podsufitke","/wymiana-opon-warszawa","/wymiana-oleju","/gwiezdne-niebo-w-samochodzie-warszawa","/blog"]) {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).toContain(path + "</loc>");
+  }
+  const og = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+  expect(og).toBeTruthy();
+  const imagePath = new URL(og!, "https://www.bess-motors.com").pathname;
+  expect((await request.get(imagePath)).ok()).toBeTruthy();
+});

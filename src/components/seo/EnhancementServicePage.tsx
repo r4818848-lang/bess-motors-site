@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { EnhancementPhotoGallery } from "./EnhancementPhotoGallery";
 import { G63Starlight } from "./G63Starlight";
+import { LightingProjectPlanner } from "./LightingProjectPlanner";
 import {
   ArrowRight, BadgeCheck, CarFront, Check, ChevronRight, ClipboardList, FileCheck2,
   MessageCircle, Phone, Sparkles, Wrench,
@@ -284,6 +285,10 @@ export function EnhancementServicePage({ service }: { service: EnhancementServic
 
         {service.slug === "gwiezdne-niebo-w-samochodzie-warszawa" && <G63Starlight locale={locale} />}
         {service.photos?.length ? <EnhancementPhotoGallery photos={service.photos} /> : null}
+        {service.slug === "oswietlenie-ambientowe-samochodu-warszawa" ? <LightingProjectPlanner mode="ambient" locale={locale} /> : null}
+        {service.slug === "gwiezdne-niebo-w-samochodzie-warszawa" ? <LightingProjectPlanner mode="stars" locale={locale} /> : null}
+        {locale === "pl" && service.slug === "gwiezdne-niebo-w-samochodzie-warszawa" ? <p className="mt-5 text-sm"><Link href="/blog/jak-zaplanowac-gwiezdna-podsufitke" className="underline underline-offset-4">Poradnik: jak przygotować projekt gwiezdnej podsufitki do wyceny</Link></p> : null}
+        {locale === "pl" && service.slug === "montaz-apple-carplay-warszawa" ? <p className="mt-5 text-sm"><Link href="/blog/jak-przygotowac-auto-do-montazu-carplay" className="underline underline-offset-4">Poradnik: jakie informacje przygotować do wyceny CarPlay i Android Auto</Link></p> : null}
 
         <section className="mt-14 scroll-mt-24" aria-labelledby="enhancement-faq-heading">
           <h2 id="enhancement-faq-heading" className="mb-6 font-display text-3xl font-bold text-white">{ui.service.faq}</h2>

@@ -17,6 +17,7 @@ import { localizeSeoLandingPage } from "@/lib/seo-landing-i18n";
 import { BrandServiceBlock } from "@/components/seo/BrandServiceBlock";
 import { SeoServiceFaq } from "@/components/seo/SeoServiceFaq";
 import { ServiceLandingPrice } from "@/components/seo/landing/ServiceLandingPrice";
+import { PublicTyreEstimate, PublicMaintenanceEstimate } from "@/components/pricing/PublicServiceEstimates";
 import { ServiceLandingSteps } from "@/components/seo/landing/ServiceLandingSteps";
 import { ServiceLandingEducation } from "@/components/seo/landing/ServiceLandingEducation";
 import { ServiceLandingPhotos } from "@/components/seo/landing/ServiceLandingPhotos";
@@ -316,6 +317,8 @@ export function SeoLandingPageView({ page }: Props) {
           {contentServiceId ? (
             <>
               <ServiceLandingPrice serviceId={contentServiceId} slug={page.slug} />
+              {["opony", "wulkanizacja-warszawa", "wymiana-opon-warszawa", "sezonowa-wymiana-opon-warszawa"].includes(page.slug) ? <PublicTyreEstimate /> : null}
+              {["wymiana-oleju", "wymiana-filtrow-warszawa"].includes(page.slug) ? <PublicMaintenanceEstimate /> : null}
               <ServiceLandingPackageOffer serviceId={contentServiceId} />
               <ServiceLandingSteps
                 serviceId={contentServiceId}
