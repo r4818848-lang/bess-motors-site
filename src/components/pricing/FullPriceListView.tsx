@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Calendar, Clock, Phone, Download } from "lucide-react";
+import { Calendar, Phone, Download } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import {
-  HOURLY_RATE_PLN,
   itemsByCategory,
   publicPriceCategories,
   priceListFooterNotes,
@@ -89,6 +88,7 @@ export function FullPriceListView() {
     })
     .filter((row) => row.items.length > 0);
 
+  const categoryLabel = locale === "ru" ? "Выберите категорию" : locale === "uk" ? "Оберіть категорію" : locale === "en" ? "Choose a category" : "Wybierz kategorię";
   const scrollToCategory = (id: PriceCategoryId) => {
     document.getElementById(`price-cat-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -107,10 +107,6 @@ export function FullPriceListView() {
           {t.promoPrice.legend}
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-4 text-sm">
-          <span className="inline-flex items-center gap-2 rounded-full border border-bm-red/50 bg-bm-red/10 px-4 py-2 text-bm-red font-semibold">
-            <Clock size={16} />
-            {t.priceList.hourlyRate}: {HOURLY_RATE_PLN} zł/h
-          </span>
           <PhoneLink className="inline-flex items-center gap-2 text-white hover:text-bm-red transition-colors">
             <Phone size={16} />
             {siteConfig.phone}
@@ -137,18 +133,43 @@ export function FullPriceListView() {
         />
       </label>
       <p className="text-xs text-bm-muted mb-4">{t.priceList.jumpHint}</p>
-      <div className="flex flex-wrap gap-2 mb-8 sticky top-20 z-30 py-2 bg-bm-black/90 backdrop-blur-sm -mx-1 px-1">
-        {publicPriceCategories.map((cat) => (
-          <button
-            key={cat.id}
-            type="button"
-            onClick={() => scrollToCategory(cat.id)}
-            className="min-h-[44px] px-3 py-2 rounded-full text-[11px] font-bold uppercase tracking-wide border border-bm-border text-bm-muted hover:text-white hover:border-bm-red/40 transition-all"
+      <div>
+        {visibleCategories.length > 0 && (
+          <nav
+            aria-label={categoryLabel}
+            data-testid="price-category-navigation"
+            className="sticky top-[calc(3.5rem+env(safe-area-inset-top)+1px)] sm:top-[calc(4rem+env(safe-area-inset-top)+1px)] z-30 mb-6 bg-bm-black/95 py-2 backdrop-blur-sm"
           >
-            {pickName(cat, locale)}
-          </button>
-        ))}
-      </div>
+            <select
+              aria-label={categoryLabel}
+              data-testid="mobile-price-category"
+              className="input-premium block min-h-[44px] w-full min-w-0 bg-bm-card text-sm md:hidden"
+              defaultValue=""
+              onChange={(event) => {
+                const id = event.currentTarget.value as PriceCategoryId;
+                event.currentTarget.value = "";
+                if (id) scrollToCategory(id);
+              }}
+            >
+              <option value="" disabled>{categoryLabel}</option>
+              {visibleCategories.map(({ cat }) => (
+                <option key={cat.id} value={cat.id}>{pickName(cat, locale)}</option>
+              ))}
+            </select>
+            <div className="hidden min-w-0 gap-2 overflow-x-auto overscroll-x-contain md:flex">
+              {visibleCategories.map(({ cat }) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => scrollToCategory(cat.id)}
+                  className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full border border-bm-border px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-bm-muted transition-all hover:border-bm-red/40 hover:text-white"
+                >
+                  {pickName(cat, locale)}
+                </button>
+              ))}
+            </div>
+          </nav>
+        )}
 
       <div className="space-y-10 mb-10">
         {visibleCategories.length === 0 ? (
@@ -164,7 +185,7 @@ export function FullPriceListView() {
               initial={{ opacity: 0, y: 8 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
-              className="rounded-2xl border border-bm-border/60 overflow-hidden scroll-mt-28"
+              className="rounded-2xl border border-bm-border/60 overflow-hidden scroll-mt-[calc(8.5rem+env(safe-area-inset-top))] sm:scroll-mt-[calc(10rem+env(safe-area-inset-top))]"
             >
               <div className="bg-bm-card/80 px-4 py-3 border-b border-bm-border/60">
                 <h2 className="font-display text-lg uppercase text-bm-red">
@@ -184,6 +205,7 @@ export function FullPriceListView() {
             </motion.section>
           );
         })}
+      </div>
       </div>
 
       <PriceListCallbackCta />

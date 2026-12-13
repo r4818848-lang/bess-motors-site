@@ -78,12 +78,6 @@ export const priceListFooterNotes: { pl: string; ru: string; en?: string; uk?: s
     uk: "Ціни вже зі знижкою −15% (крім кондиціонера). Шиномонтаж — окрема сезонна акція (перекреслення = ціна до акції).",
   },
   {
-    pl: "Norma-godzina mechanika: 250 zł/h (prace rozliczane godzinowo według wyceny).",
-    ru: "Норма-час механика: 250 zł/ч (работы по часам по смете).",
-    en: "Mechanic's standard hour: PLN 250/h (works settled hourly according to the valuation).",
-    uk: "Нормальна година роботи механіка: 250 зл/год (робочий час за кошторисом).",
-  },
-  {
     pl: "Pilne zlecenia: +30% do ceny usługi.",
     ru: "Срочные работы: +30% к стоимости услуги.",
     en: "Urgent orders: +30% to the price of the service.",

@@ -24,7 +24,7 @@ import {
   defaultQuantity,
   type CartLine,
 } from "@/lib/booking-cart";
-import { getPriceItem, HOURLY_RATE_PLN } from "@/lib/price-list";
+import { getPriceItem } from "@/lib/price-list";
 import {
   serviceBasePriceId,
   resolvePriceIdsForOption,
@@ -514,10 +514,6 @@ export function SmartBookingModal({ serviceId, onClose, onSuccess }: Props) {
             {bf.viewServicePage}
           </Link>
         )}
-        <p className="text-[10px] text-bm-muted mb-3">
-          {bq.hourlyNote} {HOURLY_RATE_PLN} zł/h
-        </p>
-
         {phase !== "manager" && phase !== "acChoice" && (
           <BookingStepBack label={bq.back} onClick={goBack} className="mt-1" />
         )}
