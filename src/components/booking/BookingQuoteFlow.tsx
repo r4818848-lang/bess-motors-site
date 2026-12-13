@@ -20,7 +20,6 @@ import type { Locale } from "@/lib/i18n/types";
 import {
   publicPriceCategories,
   priceListItems,
-  HOURLY_RATE_PLN,
   itemsByCategory,
   isPublicPriceCategory,
   type PriceCategoryId,
@@ -416,10 +415,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
 
   return (
     <div id="wybor-uslug" className="scroll-mt-24 pb-52 lg:pb-8" data-testid="booking-quote-flow">
-      <p className="text-center text-sm text-bm-muted mb-2">{siteConfig.workingHours}</p>
-      <p className="text-center text-xs text-bm-muted/80 mb-6 max-w-xl mx-auto">
-        {bq.hourlyNote} <strong className="text-bm-red">{HOURLY_RATE_PLN} zł/h</strong>
-      </p>
+      <p className="text-center text-sm text-bm-muted mb-6">{siteConfig.workingHours}</p>
 
       <ol className="mb-7 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-[#1a1e26] p-3 text-xs text-bm-label sm:gap-4 sm:p-4 sm:text-sm" aria-label={progress.title}>
         {[

@@ -1,7 +1,6 @@
 import html2canvas from "html2canvas";
 import { jsPDF } from "jspdf";
 import {
-  HOURLY_RATE_PLN,
   publicPriceCategories,
   itemsByCategory,
   priceListFooterNotes,
@@ -15,7 +14,6 @@ import { SITE_PROMO_PERCENT } from "@/lib/promo-codes";
 function buildPriceListHtml(locale: "pl" | "ru"): string {
   const isRu = locale === "ru";
   const title = isRu ? "BESS MOTORS — Прайс-лист" : "BESS MOTORS — Cennik";
-  const hourly = (isRu ? "Норма-час: " : "Norma-godzina: ") + `${HOURLY_RATE_PLN} zł/h`;
   const serviceCol = isRu ? "Услуга" : "Usługa";
   const priceCol = isRu ? "Цена" : "Cena";
 
@@ -74,7 +72,6 @@ function buildPriceListHtml(locale: "pl" | "ru"): string {
   return `<style>@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&subset=latin,latin-ext&display=swap');</style>
   <div style="font-family:'Noto Sans','Segoe UI',Arial,sans-serif;background:#111;color:#fff;padding:24px;width:794px;">
     <h1 style="font-size:20px;margin:0 0 8px;color:#e10600;">${title}</h1>
-    <p style="font-size:12px;margin:0 0 8px;color:#ccc;">${hourly}</p>
     <p style="font-size:11px;margin:0 0 16px;color:#7dffb0;">${promoNote}</p>
     ${body}
   </div>`;

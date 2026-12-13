@@ -77,6 +77,34 @@ test("main navigation pages respond 200", async ({ page }) => {
   }
 });
 
+test("mobile price list keeps a compact sticky category picker and hides the hourly rate", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cennik");
+  await expect(page.getByText(/Norma-godzina|250 zł\/h/i)).toHaveCount(0);
+  const navigation = page.getByTestId("price-category-navigation");
+  const picker = page.getByTestId("mobile-price-category");
+  await expect(picker).toBeVisible();
+  await expect.poll(async () => (await navigation.boundingBox())?.height ?? 999).toBeLessThan(80);
+  await picker.selectOption("maintenance");
+  const section = page.locator("#price-cat-maintenance");
+  await expect.poll(async () => {
+    const nav = await navigation.boundingBox();
+    const target = await section.boundingBox();
+    return !!nav && !!target && target.y >= nav.y + nav.height - 2 && target.y < 400;
+  }).toBe(true);
+  await expect(section.getByText("Wymiana oleju i filtra oleju", { exact: true })).toBeVisible();
+  await page.evaluate(() => window.scrollBy(0, 250));
+  await expect.poll(async () => (await navigation.boundingBox())?.y ?? 999).toBeLessThan(100);
+  await expect.poll(async () => (await navigation.boundingBox())?.y ?? -999).toBeGreaterThanOrEqual(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test("public booking does not advertise an hourly rate", async ({ page }) => {
+  await page.goto("/booking");
+  await expect(page.getByTestId("booking-quote-flow")).toBeVisible();
+  await expect(page.getByText(/Norma-godzina|250 zł\/h/i)).toHaveCount(0);
+});
+
 test("homepage preloads the approved hero poster, not the legacy banner", async ({ request }) => {
   const html = await (await request.get("/")).text();
   const imagePreloads = [...html.matchAll(/<link rel="preload" as="image"[^>]*>/g)].map((m) => m[0]);
