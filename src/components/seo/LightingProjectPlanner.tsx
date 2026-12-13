@@ -41,7 +41,7 @@ export function LightingProjectPlanner({ mode, locale }: { mode: Mode; locale: L
   return <section id="konfigurator" className="mt-12 scroll-mt-24 rounded-2xl border border-white/15 bg-[#171b23] p-5 sm:p-7" aria-labelledby="planner-heading" data-testid={"lighting-planner-" + mode}>
     <h2 id="planner-heading" className="font-display text-2xl font-bold text-white">{c[mode]}</h2>
     <div className="mt-5 grid gap-6 lg:grid-cols-2">
-      <svg viewBox="0 0 360 184" role="img" aria-label={c.notice} data-testid="planner-preview" className="w-full" rounded-xl border border-white/10 bg-[#080b11]">
+      <svg viewBox="0 0 360 184" role="img" aria-label={c.notice} data-testid="planner-preview" className="w-full rounded-xl border border-white/10 bg-[#080b11]">
         {mode === "ambient" ? <>
           <path d="M22 48 Q180 -2 338 48 L322 150 Q180 174 38 150Z" fill="#222936" stroke="#64748b" strokeWidth="2"/>
           <path d="M54 68 Q180 38 306 68 L296 101 Q180 85 64 101Z" fill="#101620" stroke="#596578"/>
