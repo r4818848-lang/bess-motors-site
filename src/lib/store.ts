@@ -900,8 +900,8 @@ export interface Database {
 const defaultDb: Database = {
   users: [
     { id: "admin-1", phone: "+48888838688", name: "Administrator BESS MOTORS", role: "admin", createdAt: "2024-01-01" },
-    { id: "mech-1", phone: "+48792929884", name: "Siergiej", role: "mechanic", password: "11788245", createdAt: "2024-01-01" },
-    { id: "mech-2", phone: "+48911122233", name: "Piotr Nowak", role: "mechanic", password: "1234", createdAt: "2024-02-01" },
+    { id: "mech-1", phone: "+48792929884", name: "Siergiej", role: "mechanic", createdAt: "2024-01-01" },
+    { id: "mech-2", phone: "+48911122233", name: "Piotr Nowak", role: "mechanic", createdAt: "2024-02-01" },
   ],
   vehicles: [],
   workOrders: [],
@@ -1102,18 +1102,7 @@ export function loadDb(): Database {
       return purged;
     }
 
-    // Safe one-time update of the default mechanic profile/credentials.
-    // Only apply when the DB still uses the previous baked-in demo mechanic.
-    const u = db.users.find((x) => x.id === "mech-1" && x.role === "mechanic");
-    if (u && u.phone === "+48987654321" && u.name === "Jan Kowalski") {
-      u.phone = "+48792929884";
-      u.name = "Siergiej";
-      u.password = "11788245";
-      delete u.passwordHash;
-      const mp = db.mechanics.find((x) => x.id === "mech-1");
-      if (mp && mp.name === "Jan Kowalski") mp.name = "Siergiej";
-      saveDb(db);
-    }
+    // Legacy demo credential rewrite removed. Existing cloud staff records are not modified here.
 
     if (!localStorage.getItem(PURGE_TEST_DATA_MIGRATION_KEY)) {
       const { db: cleaned, removedAppointmentIds } = purgeTestRecordsFromDb(db);

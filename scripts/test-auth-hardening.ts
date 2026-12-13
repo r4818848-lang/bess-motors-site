@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { SignJWT } from "jose";
 import { getJwtSecretBytes } from "../src/lib/server/jwt-secret";
@@ -6,6 +7,13 @@ import { verifyToken } from "../src/lib/server/verify-session";
 import { rateLimit } from "../src/lib/api-rate-limit";
 
 async function main() {
+  const siteSource = readFileSync("src/lib/site.ts", "utf8");
+  const storeSource = readFileSync("src/lib/store.ts", "utf8");
+  assert.match(siteSource, /adminPassword:\s*"",/);
+  const seed = storeSource.slice(storeSource.indexOf("const defaultDb: Database = {"), storeSource.indexOf("  vehicles: [],", storeSource.indexOf("const defaultDb: Database = {")));
+  assert.ok(seed.includes("users: ["));
+  assert.doesNotMatch(seed, /\bpassword\s*:/);
+  assert.doesNotMatch(storeSource, /u\.password\s*=\s*["']/);
   const old = { jwt:process.env.JWT_SECRET, env:process.env.VERCEL_ENV };
   try {
     process.env.VERCEL_ENV="production";
