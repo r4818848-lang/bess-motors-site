@@ -43,3 +43,6 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# Generated responsive workshop photos (from checked-in originals)
+/public/generated/workshop-media/

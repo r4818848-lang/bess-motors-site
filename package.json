@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/prepare-workshop-images.mjs && next dev",
     "dev:clean": "node -e \"try{require('fs').rmSync('.next',{recursive:true,force:true})}catch(e){}\" && next dev",
     "clean:cache": "node -e \"const fs=require('fs');for(const d of ['.next','test-results','playwright-report','tsconfig.tsbuildinfo']){try{fs.rmSync(d,{recursive:true,force:true})}catch(e){}}\"",
-    "build": "next build",
+    "build": "node scripts/prepare-workshop-images.mjs && next build",
     "start": "next start",
     "lint": "next lint",
     "validate:prices": "node scripts/validate-prices.mjs",

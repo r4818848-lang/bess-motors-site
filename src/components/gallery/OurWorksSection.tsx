@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { preparedWorkshopLoader } from "@/lib/static-workshop-images";
 import Link from "next/link";
 import { Play, X, ExternalLink, Instagram, ZoomIn } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
@@ -54,6 +55,7 @@ function WorkMedia({
       <div className={`relative w-full aspect-[9/16] max-h-[70vh] bg-black ${className}`}>
         <Image
           src={work.posterSrc}
+          loader={preparedWorkshopLoader(work.posterSrc)}
           alt={work.title.pl}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
@@ -100,6 +102,7 @@ function WorkCard({
       >
         <Image
           src={work.posterSrc}
+          loader={preparedWorkshopLoader(work.posterSrc)}
           alt={work.title[lang]}
           fill
           sizes="(max-width: 768px) 100vw, 33vw"
@@ -303,6 +306,7 @@ export function BookingWorkVideoTeaser({ serviceId }: { serviceId: ServiceId }) 
           <span className="relative h-20 w-14 shrink-0 overflow-hidden rounded-lg">
             <Image
               src={work.posterSrc}
+          loader={preparedWorkshopLoader(work.posterSrc)}
               alt={work.title[lang]}
               fill
               sizes="56px"
@@ -369,6 +373,7 @@ export function ServiceWorkVideo({ serviceId, className = "" }: InlineProps) {
               >
                 <Image
                   src={featured.posterSrc}
+                  loader={preparedWorkshopLoader(featured.posterSrc)}
                   alt={featured.title[lang]}
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
@@ -423,6 +428,7 @@ export function ServiceWorkVideo({ serviceId, className = "" }: InlineProps) {
               >
                 <Image
                   src={work.posterSrc}
+          loader={preparedWorkshopLoader(work.posterSrc)}
                   alt={work.title[lang]}
                   fill
                   sizes="(max-width: 640px) 50vw, 200px"
