@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { BookingStepBack } from "@/components/booking/BookingStepBack";
 import { useI18n } from "@/lib/i18n/context";
-import { contentLocale, pickName } from "@/lib/i18n/locale-utils";
+import { pickName } from "@/lib/i18n/locale-utils";
 import type { Locale } from "@/lib/i18n/types";
 import {
   publicPriceCategories,
@@ -299,7 +299,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
     uk: { title: "Етапи запису", services: "Авто й послуга", phone: "Час і контакти", done: "Підтвердження" },
     en: { title: "Booking steps", services: "Car and service", phone: "Time and contact", done: "Confirmation" },
   }[locale];
-  const contentLoc = contentLocale(locale);
+  const categoryLabel = { pl: "Wybierz kategorię", ru: "Выберите категорию", uk: "Оберіть категорію", en: "Choose a category" }[locale];
   const [category, setCategory] = useState<PriceCategoryId>("maintenance");
   const [cart, setCart] = useState<CartLine[]>([]);
   const [date, setDate] = useState<Date | null>(null);
@@ -408,13 +408,13 @@ export function BookingQuoteFlow({ onDone }: Props) {
     setPhase("phone");
     if (typeof window !== "undefined") {
       window.requestAnimationFrame(() => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        document.getElementById("wybor-uslug")?.scrollIntoView({ block: "start", behavior: "smooth" });
       });
     }
   };
 
   return (
-    <div id="wybor-uslug" className="scroll-mt-24 pb-52 lg:pb-8" data-testid="booking-quote-flow">
+    <div id="wybor-uslug" className="scroll-mt-[calc(5rem+env(safe-area-inset-top))] pb-28 lg:pb-8" data-testid="booking-quote-flow">
       <p className="text-center text-sm text-bm-muted mb-6">{siteConfig.workingHours}</p>
 
       <ol className="mb-7 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-[#1a1e26] p-3 text-xs text-bm-label sm:gap-4 sm:p-4 sm:text-sm" aria-label={progress.title}>
@@ -458,33 +458,55 @@ export function BookingQuoteFlow({ onDone }: Props) {
                   setNote(label);
                 }}
               />
-              <div className="flex flex-wrap gap-2 mb-6">
-                {publicPriceCategories.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setCategory(cat.id)}
-                    className={`min-h-10 rounded-full border px-3 py-2 text-[11px] font-bold uppercase tracking-wide transition-colors ${
-                      category === cat.id
-                        ? "bg-bm-red/20 border-bm-red text-bm-red shadow-neon-sm"
-                        : "border-bm-border text-bm-muted hover:text-white"
-                    }`}
+              <div>
+                <nav aria-label={categoryLabel} data-testid="booking-category-nav"
+                  className="sticky top-[calc(3.5rem+env(safe-area-inset-top)+1px)] sm:top-[calc(4rem+env(safe-area-inset-top)+1px)] z-30 mb-3 bg-[#10141b] py-2 lg:static lg:mb-6 lg:bg-transparent lg:py-0">
+                  <select
+                    aria-label={categoryLabel}
+                    data-testid="booking-mobile-category"
+                    value={category}
+                    onChange={(event) => {
+                      setCategory(event.currentTarget.value as PriceCategoryId);
+                      window.requestAnimationFrame(() => {
+                        document.getElementById("booking-service-list")?.scrollIntoView({ block: "start", behavior: "auto" });
+                      });
+                    }}
+                    className="block min-h-11 w-full min-w-0 rounded-xl border border-bm-border bg-bm-card px-3 py-2 text-base font-semibold text-white lg:hidden"
                   >
-                    {contentLoc === "ru" ? cat.nameRu : cat.namePl}
-                  </button>
-                ))}
-              </div>
-              <div className="grid sm:grid-cols-2 gap-3">
-                {itemsByCategory(category).map((item) => (
-                  <ServiceCard
-                    key={item.id}
-                    item={item}
-                    locale={locale}
-                    labels={labels}
-                    inCart={cartIds.has(item.id)}
-                    onAdd={(qty) => addItem(item, qty)}
-                  />
-                ))}
+                    {publicPriceCategories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>{pickName(cat, locale)}</option>
+                    ))}
+                  </select>
+                  <div className="hidden flex-wrap gap-2 lg:flex">
+                    {publicPriceCategories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setCategory(cat.id)}
+                        aria-pressed={category === cat.id}
+                        className={`min-h-10 rounded-full border px-3 py-2 text-[11px] font-bold uppercase tracking-wide transition-colors ${
+                          category === cat.id
+                            ? "bg-bm-red/20 border-bm-red text-bm-red shadow-neon-sm"
+                            : "border-bm-border text-bm-muted hover:text-white"
+                        }`}
+                      >
+                        {pickName(cat, locale)}
+                      </button>
+                    ))}
+                  </div>
+                </nav>
+                <div id="booking-service-list" data-testid="booking-service-list" className="grid scroll-mt-[calc(8.5rem+env(safe-area-inset-top))] gap-3 sm:grid-cols-2 sm:scroll-mt-[calc(10rem+env(safe-area-inset-top))]">
+                  {itemsByCategory(category).map((item) => (
+                    <ServiceCard
+                      key={item.id}
+                      item={item}
+                      locale={locale}
+                      labels={labels}
+                      inCart={cartIds.has(item.id)}
+                      onAdd={(qty) => addItem(item, qty)}
+                    />
+                  ))}
+                </div>
               </div>
               {cart.length > 0 && (
                 <div className="lg:hidden mt-6">
@@ -598,41 +620,27 @@ export function BookingQuoteFlow({ onDone }: Props) {
         )}
       </AnimatePresence>
 
-      {(phase === "services" || phase === "phone") && (
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-[100] glass-red border-t border-bm-red/40 shadow-[0_-8px_32px_rgba(0,0,0,0.85)] safe-area-pb">
-          {cart.length > 0 && (
-            <div className="max-h-44 overflow-y-auto border-b border-bm-border/40 px-3 py-2 space-y-1">
-              {cart.map((line) => (
-                <div key={line.id} className="flex justify-between text-xs gap-2">
-                  <span className="text-bm-silver truncate">{line.label}</span>
-                  <span className="font-mono text-bm-red shrink-0">
-                    {line.isFree ? labels.free : formatPln(line.lineTotal)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-          <div className="p-3 flex items-center justify-between gap-3">
+      {phase === "services" && (
+        <div data-testid="booking-mobile-cart" className="fixed inset-x-0 bottom-0 z-[100] border-t border-bm-red/40 bg-[#151922] shadow-[0_-8px_32px_rgba(0,0,0,0.65)] safe-area-pb lg:hidden">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 pt-2">
             <div className="min-w-0">
-              <p className="text-[10px] uppercase text-bm-muted tracking-wide">
+              <p className="text-[10px] uppercase tracking-wide text-bm-muted">
                 {labels.cartTitle} ({cart.length})
               </p>
-              <p className="font-display text-xl font-bold text-bm-red font-mono">
+              <p className="font-mono text-lg font-bold text-bm-red">
                 {formatPln(total)}
               </p>
             </div>
-            {phase === "services" ? (
-              <Button
-                type="button"
-                className="shrink-0"
-                data-fbq-track="InitiateCheckout"
-                disabled={cart.length === 0}
-                onClick={goToPhone}
-              >
-                {bq.continue}
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            ) : null}
+            <Button
+              type="button"
+              className="min-h-11 max-w-[65%] shrink-0 text-center disabled:cursor-not-allowed disabled:opacity-50"
+              data-fbq-track="InitiateCheckout"
+              disabled={cart.length === 0}
+              onClick={goToPhone}
+            >
+              {bq.continue}
+              <ChevronRight className="h-4 w-4 shrink-0" />
+            </Button>
           </div>
         </div>
       )}
