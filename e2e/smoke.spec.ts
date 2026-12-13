@@ -29,6 +29,9 @@ test("optional analytics stay unloaded when consent is denied", async ({ page })
 });
 
 test("optional analytics load after consent", async ({ page }) => {
+  // Synthetic visits must not send requests to live analytics/advertising accounts.
+  // Keep the real application bootstrap and assertions; intercept only provider requests.
+  await page.route(url => /(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net|googleadservices\.com|facebook\.com|facebook\.net|mc\.yandex\.ru|mc\.yandex\.com)$/.test(url.hostname), route => route.abort());
   await page.addInitScript(() => {
     localStorage.setItem("bess-cookie-consent", "granted");
   });
@@ -40,6 +43,19 @@ test("optional analytics load after consent", async ({ page }) => {
   await expect(page.locator('script#bess-google-gtag-config')).toHaveCount(1);
   await expect(page.locator('script#google-ads-gtag')).toHaveCount(0);
   await expect(page.locator('script#ga4')).toHaveCount(0);
+  // A real UI click must enqueue the canonical event even with external collectors blocked.
+  const link = page.locator('a[href^="tel:"][data-fbq-track="Contact"]').filter({ visible: true }).first();
+  await expect(link).toBeVisible();
+  await link.evaluate(el => el.addEventListener("click", event => event.preventDefault(), { once: true }));
+  await link.click();
+  await expect.poll(() => page.evaluate(() => {
+    const layer = (window as Window & { dataLayer?: unknown[] }).dataLayer ?? [];
+    return layer.some(entry => {
+      if (!entry || typeof entry !== "object") return false;
+      const args = entry as ArrayLike<unknown>;
+      return args[0] === "event" && args[1] === "click_phone";
+    });
+  })).toBe(true);
 });
 
 test("main navigation pages respond 200", async ({ page }) => {
