@@ -4,21 +4,35 @@ import { buildCartLine, formatPln } from "../src/lib/booking-cart";
 import { expectMobileLayout } from "./mobile-layout-helpers";
 
 test.describe("Customer conversion (synthetic, no live lead delivery)",()=>{
-  test.use({isMobile:true,hasTouch:true});
+  test.use({isMobile:true,hasTouch:true,serviceWorkers:"block"});
   test.beforeEach(async({page})=>{
     await page.addInitScript(()=>{
+      // WebKit can bypass Playwright routes for requests from SW-controlled pages.
+      // Synthetic lead tests must never contact the real submission API. Do not
+      // change the production PWA registration or SW behaviour.
+      if ("serviceWorker" in navigator) {
+        Object.defineProperty(navigator.serviceWorker, "register", {
+          configurable: true, value: () => Promise.reject(new Error("PWA disabled for synthetic network test")),
+        });
+      }
       localStorage.setItem("bess-cookie-consent","denied");
       if(!localStorage.getItem("bess-locale")) localStorage.setItem("bess-locale","pl");
     });
     await page.setViewportSize({width:390,height:700});
+    // Fail closed on any unmocked inquiry in this suite; test-specific routes take precedence.
+    await page.context().route(url => url.pathname === "/api/call-request", route => route.abort("blockedbyclient"));
     await page.route(url=>/(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net|googleadservices\.com|facebook\.com|facebook\.net|mc\.yandex\.ru|mc\.yandex\.com)$/.test(url.hostname),route=>route.abort());
   });
 
   test("calculator quantities reach the booking and retries keep data",async({page})=>{
     const date="2027-01-05",time="10:00";
-    await page.route("**/api/appointments/availability?**",route=>route.fulfill({json:{verified:true,available:[{date,time,available:true}]}}));
+    let calendarRequests=0;
+    await page.route(url=>url.pathname==="/api/appointments/availability",route=>{
+      calendarRequests++;
+      return route.fulfill({status:200,json:{verified:true,available:[{date,time,available:true}]}});
+    });
     const payloads:Record<string,unknown>[]=[];
-    await page.route("**/api/call-request",async route=>{
+    await page.route(url=>url.pathname==="/api/call-request",async route=>{
       payloads.push(route.request().postDataJSON());
       await route.fulfill(payloads.length===1?{status:502,json:{ok:false,error:"cloud_failed"}}:{json:{ok:true,cloud:true}});
     });
@@ -33,6 +47,8 @@ test.describe("Customer conversion (synthetic, no live lead delivery)",()=>{
     await expect(page.getByTestId("booking-mobile-cart")).toContainText(total);
     await page.getByTestId("booking-mobile-cart").getByRole("button").click();
     await page.getByTestId("booking-phone").fill("500600700");
+    await expect.poll(()=>calendarRequests,{message:"Calendar request must reach the synthetic route"}).toBeGreaterThan(0);
+    await expect(page.getByTestId("arrival-"+date+"-"+time)).toBeVisible();
     await page.getByTestId("arrival-"+date+"-"+time).click();
     await page.getByTestId("booking-submit").click();
     await expect(page.getByTestId("booking-submit-error")).toBeVisible();
@@ -45,7 +61,7 @@ test.describe("Customer conversion (synthetic, no live lead delivery)",()=>{
   });
 
   test("an unverified calendar never offers fake times",async({page})=>{
-    await page.route("**/api/appointments/availability?**",route=>route.fulfill({json:{verified:false,available:[{date:"2027-01-05",time:"10:00",available:true}]}}));
+    await page.route(url=>url.pathname==="/api/appointments/availability",route=>route.fulfill({json:{verified:false,available:[{date:"2027-01-05",time:"10:00",available:true}]}}));
     await page.goto("/booking?items=spark_plugs");
     await page.getByTestId("booking-mobile-cart").getByRole("button").click();
     await expect(page.getByTestId("preferred-arrival")).toContainText("Nie możemy teraz sprawdzić kalendarza");
@@ -54,7 +70,7 @@ test.describe("Customer conversion (synthetic, no live lead delivery)",()=>{
 
   test("VIN optional with make, model, problem; photo handoff is explicit",async({page})=>{
     let payload:Record<string,unknown>|undefined;
-    await page.route("**/api/call-request",async route=>{
+    await page.route(url=>url.pathname==="/api/call-request",async route=>{
       payload=route.request().postDataJSON();
       await route.fulfill({json:{ok:true,cloud:true}});
     });
@@ -67,6 +83,7 @@ test.describe("Customer conversion (synthetic, no live lead delivery)",()=>{
     await form.getByTestId("vin-photo-whatsapp").check();
     await expect(form.locator('input[type="file"]')).toHaveCount(0);
     await form.locator('button[type="submit"]').click();
+    await expect.poll(()=>payload?.comment,{message:"VIN inquiry must reach the synthetic route"}).toContain("Synthetic diagnostic check");
     await expect(page.getByTestId("vin-photo-send-link")).toBeVisible();
     expect(payload?.comment).toContain("Synthetic diagnostic check");
     expect(payload?.comment).toContain("WhatsApp");
