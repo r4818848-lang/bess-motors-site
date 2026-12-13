@@ -91,6 +91,8 @@ export async function createCallRequest(params: {
       };
     }
 
+    // A client-side storage failure after a confirmed cloud save must not report a failed inquiry.
+    try {
     const db = loadDb();
     const user = db.currentUserId
       ? db.users.find((u) => u.id === db.currentUserId)
@@ -111,6 +113,8 @@ export async function createCallRequest(params: {
       createdAt: new Date().toISOString(),
     });
     saveDb(db, { skipCloudPush: true });
+    } catch { /* The authoritative CRM write is already confirmed. */ }
+    inquiryIds.delete([phone, params.source ?? "website", params.serviceLabel, params.vin ?? ""].join("|"));
     return { ok: true, cloudOk: true };
   } catch {
     return { ok: false, cloudOk: false, error: "network" };

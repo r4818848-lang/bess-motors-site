@@ -4,6 +4,7 @@ import { normalizePhone } from "@/lib/server/normalize-phone";
 import { normalizeMarketingAttribution, safeLandingPath } from "@/lib/utm";
 import { finishClaimedLeadNotice, productionLeadChatIds } from "@/lib/server/telegram-cron/lead-notifications";
 import { acceptWebsiteInquiry, formatLeadMessage, normalizeSiteLocale, type LeadNoticeClaim } from "@/lib/service-leads";
+import { parseWebsiteInquiryBody, readInquiryJson } from "@/lib/inquiry-input";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -13,31 +14,15 @@ function normalizeVin(raw: string | undefined): string {
 }
 
 export async function POST(req: Request) {
-  let body: {
-    phone?: string;
-    clientName?: string;
-    serviceId?: string;
-    serviceLabel?: string;
-    comment?: string;
-    vin?: string;
-    vehicleLabel?: string;
-    source?: string;
-    clientRequestId?: string;
-    siteLocale?: string;
-    sourceUrl?: string;
-    marketing?: unknown;
-    plate?: string;
-    make?: string;
-    model?: string;
-    desiredDate?: string;
-    desiredTime?: string;
-    services?: { id?: string; label?: string; quantity?: number }[];
-  };
+  let raw: unknown;
   try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
+    raw = await readInquiryJson(req);
+  } catch (error) {
+    const tooLarge = error instanceof Error && error.message === "too_large";
+    return NextResponse.json({ ok: false, error: tooLarge ? "too_large" : "invalid" }, { status: tooLarge ? 413 : 400 });
   }
+  const body = parseWebsiteInquiryBody(raw);
+  if (!body) return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
 
   const phone = normalizePhone(body.phone ?? "");
   if (phone.length < 9) {
@@ -105,12 +90,17 @@ export async function POST(req: Request) {
     const { cloudGetCrmStore } = await import("@/lib/server/crm-cloud");
     const snap = await cloudGetCrmStore();
     const lead = snap?.doc?.leads?.find((item) => item.id === leadId);
-    const notice = await finishClaimedLeadNotice(
-      leadId,
-      lead ? formatLeadMessage(lead) : `<b>Новая заявка</b>\nID: <code>${leadId}</code>`,
-      claims
-    );
-    telegramOk = notice.failed.length === 0 && notice.delivered.length === claims.length;
+    try {
+      const notice = await finishClaimedLeadNotice(
+        leadId,
+        lead ? formatLeadMessage(lead) : "Новая заявка — подробности в CRM",
+        claims
+      );
+      telegramOk = notice.failed.length === 0 && notice.delivered.length === claims.length;
+    } catch {
+      // The CRM write already succeeded. The existing per-recipient lease/retry handles delivery.
+      console.warn("[call-request] telegram delivery interrupted after CRM save");
+    }
     if (!telegramOk) {
       console.warn("[call-request] telegram notify failed (check TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID)");
     }

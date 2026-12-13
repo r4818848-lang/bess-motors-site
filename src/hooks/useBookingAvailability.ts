@@ -15,8 +15,12 @@ export function useBookingAvailability(days = BOOKING_HORIZON_DAYS) {
     setLoading(true);
     setLoaded(false);
     fetch(`/api/appointments/availability?days=${days}`)
-      .then((r) => r.json())
-      .then((data: { slots?: SlotRow[] }) => {
+      .then((r) => {
+        if (!r.ok) throw new Error("availability_unavailable");
+        return r.json();
+      })
+      .then((data: { slots?: SlotRow[]; verified?: boolean }) => {
+        if (!Array.isArray(data.slots) || data.verified === false) throw new Error("availability_unverified");
         if (cancelled) return;
         const map = new Map<string, boolean>();
         for (const s of data.slots ?? []) {
@@ -63,9 +67,7 @@ export function useBookingAvailability(days = BOOKING_HORIZON_DAYS) {
     [availability, loading, loaded, datesWithSlots]
   );
 
-  const freeSlotCount = loaded && availability.size
-    ? [...availability.values()].filter(Boolean).length
-    : null;
+  const freeSlotCount = loaded ? [...availability.values()].filter(Boolean).length : null;
 
   return { isSlotAvailable, isDateInHorizon, loading, loaded, freeSlotCount, availabilityError: !loading && !loaded };
 }
