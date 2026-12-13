@@ -3,6 +3,8 @@ import { SignJWT } from "jose";
 import { normalizePhone } from "@/lib/server/normalize-phone";
 import { getJwtSecretBytes } from "@/lib/server/jwt-secret";
 import { verifyToken } from "@/lib/server/verify-session";
+import { cloudGetCrmStore } from "@/lib/server/crm-cloud";
+import { activeCrmMechanic } from "@/lib/server/crm-mechanic-authority";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -40,6 +42,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
 
+  if(session.role==="mechanic"){
+    const snapshot=await cloudGetCrmStore();
+    if(!activeCrmMechanic(snapshot?.doc,session))return NextResponse.json({ok:false,error:"unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  }
   let userId = session.sub;
   if (session.role === "admin" && userId === "admin") {
     userId = "admin-1";
