@@ -260,7 +260,7 @@ export function Header() {
             role="dialog"
             aria-modal="true"
             aria-label={panel === "search" ? copy.finder : copy.catalogue}
-            className="absolute inset-x-0 top-[max(3.5rem,env(safe-area-inset-top))] mx-auto max-h-[calc(100dvh-3.5rem)] w-full overflow-y-auto border-t border-white/10 bg-[#101319] shadow-[0_24px_80px_rgba(0,0,0,.6)] sm:top-16 sm:max-h-[calc(100dvh-4rem)] lg:top-16 lg:max-w-6xl lg:rounded-b-[28px] lg:border lg:border-white/10"
+            className="absolute inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] mx-auto max-h-[calc(100dvh-3.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full overflow-y-auto overscroll-contain border-t border-white/10 bg-[#101319] shadow-[0_24px_80px_rgba(0,0,0,.6)] sm:top-[calc(4rem+env(safe-area-inset-top))] sm:max-h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] lg:max-w-6xl lg:rounded-b-[28px] lg:border lg:border-white/10"
           >
             <div className="mx-auto max-w-6xl px-4 py-5 sm:px-7 sm:py-7">
               <div className="flex items-start justify-between gap-4">

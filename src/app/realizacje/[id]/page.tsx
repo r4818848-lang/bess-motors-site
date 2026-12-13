@@ -33,7 +33,7 @@ export default async function RealizacjaPage({ params }: Params) {
   const loaded = await getCase(id);
   if (!loaded.ok && loaded.error === "STORAGE_UNAVAILABLE") {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-16">
+      <main className="mx-auto max-w-3xl px-4 pb-24 pt-[calc(6rem+env(safe-area-inset-top))]">
         <h1 className="font-display text-3xl uppercase">Realizacje</h1>
         <p>STORAGE_UNAVAILABLE</p>
       </main>
@@ -45,7 +45,7 @@ export default async function RealizacjaPage({ params }: Params) {
   const title = caseTitle(story);
   const photo = story.photoIds[0];
   return (
-    <main className="mx-auto max-w-3xl px-4 py-16">
+    <main className="mx-auto max-w-3xl px-4 pb-24 pt-[calc(6rem+env(safe-area-inset-top))]">
       <h1 className="font-display text-3xl uppercase">{title}</h1>
       {photo ? (
         <Image
