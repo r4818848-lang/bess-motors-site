@@ -1,6 +1,7 @@
 import ICAL from "ical.js";
 import { createHash } from "node:crypto";
 import { DAVClient } from "tsdav";
+import { ExchangeError, createICloudTransport, readICloudCredentials } from "./icloud-transport";
 import { formatWarsawDateKey } from "@/lib/date-key";
 import { minutesToClock, warsawCivilToUtc, warsawParts } from "@/lib/workshop-schedule";
 import { getSupabaseConfig } from "./supabase-config";
@@ -66,33 +67,23 @@ export function decodeVisit(raw: string) {
   return { uid:event.uid, slot, notes:event.description || "", cancelled: events[0].getFirstPropertyValue("status")==="CANCELLED" };
 }
 
-class ExchangeError extends Error {}
 export function exchangeErrorCode(error: unknown): string {
   return error instanceof ExchangeError ? error.message : "icloud_unavailable";
 }
 export async function syncICloud() {
-  const login=process.env.BESS_ICLOUD_USER?.trim(), password=process.env.BESS_ICLOUD_APP_PASSWORD?.trim();
-  if (!login || !password) throw new ExchangeError("icloud_authorization_required");
+  const { login, password } = readICloudCredentials(process.env);
   const cfg = getSupabaseConfig();
   const snap = await cloudGetCrmStore();
   if (!cfg || !snap) throw new ExchangeError("crm_unavailable");
   let stage = "discovery";
   let failure: string | undefined;
-  const safeFetch: typeof fetch = async (input,init) => {
-    let url=new URL(input instanceof Request ? input.url : input.toString());
-    const signal=AbortSignal.timeout(10000);
-    for (let hop=0; hop<4; hop++) {
-      if (url.protocol !== "https:" || !url.hostname.endsWith(".icloud.com") || url.port || url.username || url.password) throw new ExchangeError("icloud_invalid_host");
-      const res=await fetch(url,{...init,redirect:"manual",cache:"no-store",signal});
-      if ([301,302,307,308].includes(res.status) && init?.redirect!=="manual" && res.headers.has("location")) {
-        url=new URL(res.headers.get("location")!,url);
-        continue;
-      }
-      failure=res.status>=400 ? stage+"_http_"+res.status : undefined;
-      return res;
+  const safeFetch = createICloudTransport({login,password}, fetch, event => {
+    failure = event.status >= 400 ? stage + "_http_" + event.status : undefined;
+    if (event.status === 401) {
+      // Only safe categories; never print credentials, paths, response bodies or headers.
+      console.warn("[icloud] auth_401", JSON.stringify({stage,...event}));
     }
-    throw new ExchangeError("icloud_redirect_limit");
-  };
+  });
   async function davStep<T>(name:string,fn:()=>Promise<T>):Promise<T> {
     stage=name; failure=undefined;
     try { return await fn(); }

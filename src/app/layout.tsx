@@ -150,6 +150,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 security_storage: 'granted',
                 wait_for_update: 500
               });
+              // A returning visitor's saved consent must precede queued GA events.
+              try {
+                if (localStorage.getItem('bess-cookie-consent') === 'granted') {
+                  gtag('consent', 'update', {
+                    ad_storage: 'granted',
+                    ad_user_data: 'granted',
+                    ad_personalization: 'granted',
+                    analytics_storage: 'granted'
+                  });
+                }
+              } catch(e) {}
             `,
           }}
         />
