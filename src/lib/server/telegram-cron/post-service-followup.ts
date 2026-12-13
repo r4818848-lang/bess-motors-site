@@ -1,85 +1,63 @@
-import { cloudPutCrmStore } from "@/lib/server/crm-cloud";
+import { cloudMutateCrmStore } from "@/lib/server/crm-cloud-mutate";
 import { sendTelegramMessage } from "@/lib/server/telegram-api";
 import { canSendBotNotify } from "@/lib/server/telegram-bot/bot-notify-guard";
 import { getClientBotLabels, type BotLocale } from "@/lib/server/telegram-bot/client-i18n";
 import { isQuietHours } from "@/lib/quiet-hours";
+import { duePostServiceStage, reserveFollowupInSettings, type FollowupStage } from "@/lib/post-service-followup-plan";
+import { telegramText } from "@/lib/service-leads";
 import type { Database, User, WorkOrder } from "@/lib/store";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-type Stage = { days: number; field: keyof WorkOrder; cb: string };
-
-const STAGES: Stage[] = [
-  { days: 3, field: "postFollowup3dSentAt", cb: "cl:fu:ok:3" },
-  { days: 7, field: "postFollowup7dSentAt", cb: "cl:fu:ok:7" },
-  { days: 14, field: "postFollowup14dSentAt", cb: "cl:fu:ok:14" },
-];
-
-function daysSinceDelivered(order: WorkOrder, now: Date): number {
-  const base = order.updatedAt || order.createdAt;
-  const t = new Date(base).getTime();
-  if (Number.isNaN(t)) return 0;
-  return Math.floor((now.getTime() - t) / DAY_MS);
-}
-
-function followupText(locale: BotLocale, order: WorkOrder, days: number): string {
+function followupText(locale: BotLocale, order: WorkOrder): string {
   const L = getClientBotLabels(locale);
-  const q =
-    locale === "pl"
-      ? `Minęło ${days} dni od odbioru <b>${order.number}</b>. Wszystko OK z autem?`
-      : locale === "en"
-        ? `${days} days since pickup <b>${order.number}</b>. Everything OK?`
-        : `Прошло ${days} дн. после выдачи <b>${order.number}</b>. Всё в порядке с авто?`;
-  return `🔧 <b>${L.postFollowupTitle}</b>\n\n${q}`;
+  const number=telegramText(order.number,100);
+  const q = locale==="pl" ? "Jak samochód po odbiorze <b>"+number+"</b>? Wszystko OK?"
+    : locale==="en" ? "How is your car after picking up <b>"+number+"</b>? Everything OK?"
+    : locale==="uk" ? "Як автомобіль після видачі <b>"+number+"</b>? Усе гаразд?"
+    : "Как автомобиль после выдачи <b>"+number+"</b>? Всё в порядке?";
+  return "🔧 <b>"+L.postFollowupTitle+"</b>\n\n"+q;
 }
-
 function followupKeyboard(locale: BotLocale, stageCb: string, orderId: string) {
   const L = getClientBotLabels(locale);
-  return {
-    inline_keyboard: [
-      [
-        { text: L.postFollowupOk, callback_data: stageCb },
-        { text: L.postFollowupIssue, callback_data: `cl:fu:issue:${orderId}` },
-      ],
-      [{ text: L.menu, callback_data: "cl:menu" }],
-    ],
-  };
+  return { inline_keyboard: [
+    [{text:L.postFollowupOk,callback_data:stageCb},{text:L.postFollowupIssue,callback_data:"cl:fu:issue:"+orderId}],
+    [{text:L.menu,callback_data:"cl:menu"}],
+  ]};
+}
+function allowed(user: User|undefined, now:Date): user is User & {telegramChatId:string} {
+  return !!user?.telegramChatId && user.role==="client" && canSendBotNotify(user,"status") && !isQuietHours(now,user.botQuietHours!==false);
 }
 
 export async function runPostServiceFollowups(db: Database): Promise<number> {
-  const now = new Date();
-  let sent = 0;
-
-  for (const order of db.workOrders) {
-    if (order.status !== "delivered") continue;
-    const user = db.users.find((u) => u.id === order.userId && u.role === "client");
-    if (!user?.telegramChatId) continue;
-    if (!canSendBotNotify(user, "status")) continue;
-    if (isQuietHours(now, user.botQuietHours !== false)) continue;
-
-    const elapsed = daysSinceDelivered(order, now);
-    const loc = user.telegramLocale ?? "pl";
-
-    for (const stage of STAGES) {
-      if (elapsed < stage.days) continue;
-      if (order[stage.field]) continue;
-
-      const text = followupText(loc, order, stage.days);
-      const id = await sendTelegramMessage(
-        user.telegramChatId,
-        text,
-        followupKeyboard(loc, `${stage.cb}:${order.id}`, order.id)
-      );
-      if (id) {
-        if (stage.field === "postFollowup3dSentAt") order.postFollowup3dSentAt = now.toISOString();
-        if (stage.field === "postFollowup7dSentAt") order.postFollowup7dSentAt = now.toISOString();
-        if (stage.field === "postFollowup14dSentAt") order.postFollowup14dSentAt = now.toISOString();
-        sent++;
-        break;
-      }
-    }
+  const now=new Date();
+  let sent=0;
+  for(const candidate of db.workOrders) {
+    if(!duePostServiceStage(candidate,now) || !allowed(db.users.find(u=>u.id===candidate.userId),now)) continue;
+    const claimed:{value?:{order:WorkOrder;user:User & {telegramChatId:string};stage:FollowupStage}}={};
+    const claim=await cloudMutateCrmStore(live=>{
+      claimed.value=undefined;
+      const order=live.workOrders.find(o=>o.id===candidate.id);
+      if(!order) return "skip";
+      const user=live.users.find(u=>u.id===order.userId);
+      const stage=duePostServiceStage(order,now);
+      if(!stage || !allowed(user,now) || !reserveFollowupInSettings(live.settings,order,stage,now)) return "skip";
+      claimed.value={order,user,stage};
+      return "claimed";
+    },{skipAutomation:true});
+    const entry=claimed.value;
+    if(!claim.ok || claim.result!=="claimed" || !entry) continue;
+    const loc=entry.user.telegramLocale??"pl";
+    const id=await sendTelegramMessage(entry.user.telegramChatId,followupText(loc,entry.order),
+      followupKeyboard(loc,entry.stage.cb+":"+entry.order.id,entry.order.id));
+    if(id===null) continue;
+    sent++;
+    await cloudMutateCrmStore(live=>{
+      const row=live.workOrders.find(o=>o.id===entry.order.id);
+      if(!row || row[entry.stage.field]) return "skip";
+      row[entry.stage.field]=now.toISOString();
+      const stamp=Date.parse(row.updatedAt);
+      row.updatedAt=new Date(Math.max(now.getTime(),Number.isFinite(stamp)?stamp:0)+1).toISOString();
+      return "saved";
+    },{skipAutomation:true});
   }
-
-  if (sent > 0) await cloudPutCrmStore(db);
   return sent;
 }

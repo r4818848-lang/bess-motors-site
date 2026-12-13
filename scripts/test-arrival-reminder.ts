@@ -297,3 +297,25 @@ async function main(): Promise<void> {
 }
 
 void main();
+
+
+// Pure post-service planning: no sends, no backlog, no repeat for one user.
+import { duePostServiceStage, reserveFollowupInSettings } from "../src/lib/post-service-followup-plan";
+import type { WorkOrder as FollowupOrder } from "../src/lib/store";
+const followNow=new Date("2026-12-13T10:00:00Z");
+const closed={id:"qa-order",userId:"qa-user",status:"delivered",completedAt:"2026-12-10",updatedAt:"2026-12-13T09:00:00Z"} as FollowupOrder;
+assert.equal(duePostServiceStage(closed,followNow)?.days,3);
+assert.equal(duePostServiceStage({...closed,completedAt:"2026-12-06"},followNow)?.days,7);
+assert.equal(duePostServiceStage({...closed,completedAt:"2026-11-29"},followNow)?.days,14);
+assert.equal(duePostServiceStage({...closed,completedAt:"2026-01-01"},followNow),null);
+assert.equal(duePostServiceStage({...closed,completedAt:undefined},followNow),null);
+assert.equal(duePostServiceStage({...closed,completedAt:"2026-02-31"},followNow),null);
+assert.equal(duePostServiceStage({...closed,postFollowup3dSentAt:followNow.toISOString()},followNow),null);
+const followSettings:{cronHoldUntil?:Record<string,string>}={cronHoldUntil:{otherJob:"2026-01-01T00:00:00Z"}};
+const followStage=duePostServiceStage(closed,followNow)!;
+assert.equal(reserveFollowupInSettings(followSettings,closed,followStage,followNow),true);
+assert.equal(reserveFollowupInSettings(followSettings,closed,followStage,followNow),false);
+assert.equal(reserveFollowupInSettings(followSettings,{...closed,id:"qa-order-2"},followStage,followNow),false);
+assert.equal(followSettings.cronHoldUntil?.otherJob,"2026-01-01T00:00:00Z");
+assert.equal(reserveFollowupInSettings(followSettings,{...closed,id:"qa-order-2",userId:"another"},followStage,followNow),true);
+console.log("Post-service reminders: exact completed dates, bounded catch-up, atomic lease plan OK");
