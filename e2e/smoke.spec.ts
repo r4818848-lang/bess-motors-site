@@ -389,6 +389,35 @@ test("BESS 3.0 portfolio shows real before and after work photos", async ({ page
   await expect(cases.locator('a[href="/gallery?tab=repairs"]').first()).toBeVisible();
 });
 
+test("documented gallery work is present in HTML and linked to existing public service galleries", async ({ page, request }) => {
+  const cases = [
+    { title: "BMW X7", image: "/media/bmw-x7/front.webp", target: "/hamulce#bmw-x7" },
+    { title: "Audi A6", image: "/images/works/before-after/audi-a6-suspension/after/01.jpg", target: "/naprawa-zawieszenia-warszawa#landing-photos-heading" },
+    { title: "Mercedes-AMG G 63", image: "/media/g63/headliner.webp", target: "/gwiezdne-niebo-w-samochodzie-warszawa#mercedes-amg-g63" },
+  ];
+  const response = await request.get("/gallery");
+  expect(response.ok()).toBeTruthy();
+  const html = await response.text();
+  for (const work of cases) {
+    expect(html).toContain(work.title);
+    expect(html).toContain('href="' + work.target + '"');
+    expect((await request.get(work.image)).ok(), work.image).toBeTruthy();
+    const [url, anchor] = work.target.split("#");
+    const landing = await request.get(url);
+    expect(landing.ok(), url).toBeTruthy();
+    expect(await landing.text()).toContain('id="' + anchor + '"');
+  }
+  await page.goto("/gallery");
+  const section = page.getByTestId("gallery-documented-work");
+  await expect(section.getByTestId("documented-work-card")).toHaveCount(3);
+  for (const card of await section.getByTestId("documented-work-card").all()) {
+    await expect(card.locator("img")).toHaveAttribute("loading", "lazy");
+    await expect(card.getByRole("link")).toHaveCount(1);
+  }
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).toMatch(/\/gallery<\/loc>\s*<lastmod>2026-12-13/);
+});
+
 test("portfolio repairs tab has usable before-after images and expandable detail", async ({ page }) => {
   await page.goto("/gallery?tab=repairs");
   const cases = page.getByTestId("repair-portfolio-case");
