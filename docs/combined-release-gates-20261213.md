@@ -13,3 +13,26 @@ No merge or production data write is authorized by this document.
 - Dependencies: the separate candidate job generates pinned package files in temporary storage, installs without lifecycle scripts and reports both audits. It never writes to the branch. Review and apply the lockfiles only after inspecting exact resolved versions, integrity, sources and audit output; rerun complete CI. Existing dependency-security gate is not weakened.
 
 - Private-photo release gate update: add the real local Supabase Auth/Storage HTTP test (no cloud resources); successful RLS tests alone do not prove application authorization. Full staff CRM snapshots currently expose user credential fields and allow assignment/identity mutation, so the pilot must remain disabled until these access boundaries are hardened and tested. Keep production off and do not call the legacy snapshot behavior secure.
+
+## Unified acceptance revision
+
+The final isolated CI gate `system-acceptance` requires all five constituent jobs:
+dependency audit (zero findings, complete reports), unit and synthetic RLS,
+real disposable Supabase Storage/Auth HTTP, real disposable PostgreSQL scheduler
+ledger/schema/handler tests, and desktop/mobile browser tests including SEO and
+lab timing. The three transactional scheduler scripts run against a dedicated
+local runner database; no hosted database credentials or real customer copy.
+The standalone iCloud read-only probe checks credentials and a unique BESS MOTORS
+calendar without CRM writes or calendar event writes. Its automated test uses
+synthetic responses and explicitly rejects DAV write methods.
+
+Separate live acceptance is still mandatory. The CI gate must not be interpreted
+as a production-release approval or evidence of live iCloud, GA4, paid orders,
+field performance, physical device upload, verified client enrollment,
+revocation of old sessions, actual staff shifts or equipment permits.
+The owner must establish and document those real-world facts using authorized
+interfaces, never by inventing records or sending fake live conversions.
+
+Production and private-photo/scheduler write switches remain unchanged. No
+actual secret, personal data, live connector report or internal account
+identifier is committed to this public repository.

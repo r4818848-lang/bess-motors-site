@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "pg";
+import { schedulerFixtureUrl } from "./scheduler-fixture-connection";
 import { arrivalTimes } from "../src/lib/arrival-window";
 import { issueTokenForUser } from "../src/lib/auth";
 import type { Database, User } from "../src/lib/store";
@@ -24,6 +25,7 @@ delete process.env.SCHEDULER_UNIFIED_CALENDAR;
 delete process.env.SCHEDULER_CRM_COPY_URL;
 delete process.env.SCHEDULER_CRM_URL;
 delete process.env.SCHEDULER_PRODUCTION_DB_PERMIT;
+if(process.env.BESS_SCHEDULER_DISPOSABLE_CI==="1")process.env.SCHEDULER_CRM_COPY_URL=schedulerFixtureUrl("bess_crm_copy_test");
 
 const results: Record<string, string> = {};
 
@@ -52,7 +54,7 @@ function publicSlot(): { date: string; time: string } | null {
 }
 
 async function bootstrap(): Promise<void> {
-  const admin = new Client({ connectionString: "postgresql://ubuntu@/postgres?host=/var/run/postgresql" });
+  const admin = new Client({ connectionString: schedulerFixtureUrl("postgres") });
   await admin.connect();
   await admin.query("select pg_terminate_backend(pid) from pg_stat_activity where datname = 'bess_crm_copy_test' and pid <> pg_backend_pid()");
   await admin.query("drop database if exists bess_crm_copy_test");
@@ -662,8 +664,8 @@ async function main(): Promise<void> {
   results.restart = "просроченная отправка подхвачена после перезапуска";
 
   await admin.query("insert into scheduler_notification_log (event_key, status) values ('race-note', 'pending')");
-  const claimLeft = new Client({ connectionString: "postgresql://ubuntu@/bess_crm_copy_test?host=/var/run/postgresql" });
-  const claimRight = new Client({ connectionString: "postgresql://ubuntu@/bess_crm_copy_test?host=/var/run/postgresql" });
+  const claimLeft = new Client({ connectionString: schedulerFixtureUrl("bess_crm_copy_test") });
+  const claimRight = new Client({ connectionString: schedulerFixtureUrl("bess_crm_copy_test") });
   await claimLeft.connect();
   await claimRight.connect();
   const [claimedLeft, claimedRight] = await Promise.all([
@@ -703,7 +705,8 @@ async function main(): Promise<void> {
     workMinutes: 30,
     mechanicId: "mech-1",
   }, new Date(morning.getTime() + 31));
-  delete process.env.SCHEDULER_CRM_COPY_URL;
+  if(process.env.BESS_SCHEDULER_DISPOSABLE_CI==="1")process.env.SCHEDULER_CRM_COPY_URL=schedulerFixtureUrl("bess_crm_copy_test");
+  else delete process.env.SCHEDULER_CRM_COPY_URL;
   assert.equal(disconnected.ok, false);
   if (!disconnected.ok) assert.equal(disconnected.status, 503);
   const disconnectedDoc = await load(admin);

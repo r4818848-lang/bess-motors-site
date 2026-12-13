@@ -23,8 +23,9 @@ import {
 } from "../src/lib/smart-scheduler/postgres";
 import { resourceReady } from "../src/lib/smart-scheduler/settings";
 import type { Client } from "pg";
+import { schedulerFixtureUrl } from "./scheduler-fixture-connection";
 
-process.env.SCHEDULER_DATABASE_URL = "postgresql://ubuntu@/bess_scheduler_test?host=/var/run/postgresql";
+process.env.SCHEDULER_DATABASE_URL = schedulerFixtureUrl("bess_scheduler_test");
 delete process.env.VERCEL_ENV;
 delete process.env.SUPABASE_URL;
 

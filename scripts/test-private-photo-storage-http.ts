@@ -157,6 +157,93 @@ async function main() {
     const rows = await db.query("select name from storage.objects where bucket_id=$1 order by name", [PRIVATE_PHOTO_BUCKET]);
     assert.equal(rows.rowCount, 2, "no unauthorized, invalid or oversized object persisted");
     console.log("Private photo HTTP: real isolated Supabase Auth/Storage, private RLS, no public/signed access, retry protection, bucket limits and synthetic application attachment passed");
+    // Exercise the real application photo route, CRM REST snapshot and SQL CAS
+    // together. The synthetic HTTPS origin is intercepted in-process and only
+    // forwarded to the previously verified loopback Supabase instance.
+    await db.query(readFileSync("supabase/crm_store.sql","utf8"));
+    await db.query(readFileSync("supabase/appointments.sql","utf8"));
+    await db.query(readFileSync("supabase/lock-crm-personal-access.sql","utf8"));
+    await db.query(readFileSync("supabase/migrations/20261122033000_commit_crm_snapshot_updates.sql","utf8"));
+    crm.appointments=[];
+    crm.users=crm.users.map(u=>({...u,name:"Synthetic "+u.id,createdAt:"2026-01-01",phone:u.phone??(u.id==="fixture-client"?"+48000000103":"+48000000104")}));
+    const fixture={...crm,passwordResets:[],mechanics:[],leads:[],settings:{automationDisabled:true}};
+    await db.query("insert into public.crm_store(id,doc) values ('main',$1)",[JSON.stringify(fixture)]);
+    await db.query("notify pgrst, 'reload schema'");
+    const nativeFetch=globalThis.fetch;
+    const fakeOrigin="https://bess-disposable-fixture.supabase.co";
+    const envKeys=["SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY","JWT_SECRET","WORK_ORDER_PRIVATE_PHOTOS","NODE_ENV"] as const;
+    const oldEnv=Object.fromEntries(envKeys.map(key=>[key,process.env[key]]));
+    const {SignJWT}=await import("jose");
+    const {GET,POST}=await import("../src/app/api/crm/work-order-photos/route");
+    const {GET:staffGet}=await import("../src/app/api/crm-db/route");
+    const {cloudGetCrmStore,patchCrmIfUnchanged}=await import("../src/lib/server/crm-cloud");
+    const signingKey=randomBytes(32).toString("hex");
+    try {
+      if(process.env.VERCEL_ENV||process.env.SUPABASE_URL||process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.JWT_SECRET)
+        throw new Error("refusing configured hosted environment");
+      process.env.SUPABASE_URL=fakeOrigin;
+      process.env.SUPABASE_SERVICE_ROLE_KEY=local.serviceKey;
+      process.env.JWT_SECRET=signingKey;
+      process.env.WORK_ORDER_PRIVATE_PHOTOS="local";
+      Object.assign(process.env,{NODE_ENV:"test"});
+      globalThis.fetch=async(input,init)=>{
+        const url=new URL(input instanceof Request?input.url:input.toString());
+        if(url.origin!==fakeOrigin||!(/^\/(storage|rest)\/v1\//.test(url.pathname)))throw new Error("non-fixture network refused");
+        return nativeFetch(local.origin+url.pathname+url.search,{...init,redirect:"manual",signal:AbortSignal.timeout(15000)});
+      };
+      // Wait for PostgREST to discover the new schema, not for any hosted service.
+      let snap:Awaited<ReturnType<typeof cloudGetCrmStore>>=null;
+      for(let attempt=0;attempt<20&&!snap;attempt++){
+        snap=await cloudGetCrmStore();
+        if(!snap)await new Promise(r=>setTimeout(r,250));
+      }
+      assert.ok(snap,"fixture CRM REST read");
+      const token=async(sub:string,role:string,phone:string)=>new SignJWT({role,phone}).setProtectedHeader({alg:"HS256"}).setSubject(sub).setIssuedAt().setExpirationTime("5m").sign(new TextEncoder().encode(signingKey));
+      const staffToken=await token("fixture-mech","mechanic","+48000000101");
+      const otherToken=await token("other-mech","mechanic","+48000000102");
+      const clientToken=await token("fixture-client","client","+48000000103");
+      const stalePhone=await token("fixture-mech","mechanic","+48000000999");
+      const api="http://127.0.0.1/api/crm/work-order-photos";
+      const fileId="private-photo-"+randomUUID();
+      const uploadId=fileId.slice("private-photo-".length);
+      const uploadUrl=api+"?orderId=fixture-order&category=document&uploadId="+uploadId;
+      const downloadUrl=api+"?orderId=fixture-order&fileId="+fileId;
+      const request=(url:string,bearer?:string,method="GET",body?:Uint8Array)=>new Request(url,{method,headers:bearer?{Authorization:"Bearer "+bearer}:{},body:body?new Uint8Array(body):undefined});
+      assert.equal((await POST(request(uploadUrl,undefined,"POST",blue))).status,401);
+      assert.equal((await POST(request(uploadUrl,clientToken,"POST",blue))).status,403);
+      assert.equal((await POST(request(uploadUrl,otherToken,"POST",blue))).status,404);
+      assert.equal((await POST(request(uploadUrl,stalePhone,"POST",blue))).status,404);
+      const attached=await POST(request(uploadUrl,staffToken,"POST",blue));
+      assert.equal(attached.status,200,"actual photo route writes real Storage and CRM CAS");
+      const body=await attached.json();
+      assert.equal(body.file.id,fileId);
+      assert.equal(body.file.privatePhotoOwner,"fixture-client");
+      assert.equal(body.file.dataUrl,undefined);
+      assert.equal(body.file.storageUrl,undefined);
+      assert.equal((await POST(request(uploadUrl,staffToken,"POST",blue))).status,200,"idempotent route retry");
+      const downloaded=await GET(request(downloadUrl,staffToken));
+      assert.equal(downloaded.status,200);
+      assert.equal(downloaded.headers.get("content-type"),"image/jpeg");
+      assert.equal(downloaded.headers.get("cache-control"),"private, no-store");
+      assert.ok((await downloaded.arrayBuffer()).byteLength>0);
+      assert.equal((await GET(request(downloadUrl,otherToken))).status,404);
+      assert.equal((await GET(request(downloadUrl,clientToken))).status,403);
+      assert.equal((await GET(request(downloadUrl,stalePhone))).status,404);
+      const latest=await cloudGetCrmStore();
+      assert.ok(latest);
+      assert.equal(latest.doc.workOrders[0].files.filter(f=>f.id===fileId).length,1);
+      assert.equal(await patchCrmIfUnchanged(snap.doc,snap.updatedAt),"stale","stale CRM snapshot cannot erase newly attached photo");
+      const staffView=await staffGet(request("http://127.0.0.1/api/crm-db",staffToken));
+      assert.equal(staffView.status,200);
+      const safeDoc=(await staffView.json()).db;
+      assert.ok(safeDoc.users.every((u:Record<string,unknown>)=>!("password" in u)&&!("passwordHash" in u)));
+      assert.equal((await staffGet(request("http://127.0.0.1/api/crm-db",clientToken))).status,403);
+      console.log("Combined CRM/Storage HTTP acceptance: actual route, synthetic JWT roles, real SQL CAS, safe staff view, idempotency and unauthorized access passed");
+    } finally {
+      globalThis.fetch=nativeFetch;
+      for(const key of envKeys){if(oldEnv[key]===undefined)delete process.env[key];else Object.assign(process.env,{[key]:oldEnv[key]});}
+    }
+
   } finally {
     await db.end();
   }

@@ -39,9 +39,12 @@ jobs:
               const advisories = (v.via || []).filter(i => typeof i !== 'string').map(i => ({title:i.title,url:i.url,range:i.range}));
               console.log('AUDIT ISSUE',JSON.stringify({name,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,advisories}));
             }
-            if (data.error) { console.log('AUDIT ERROR', JSON.stringify(data.error)); process.exitCode = 1; }
-            if (file === 'audit-prod.json' && Number(data.metadata?.vulnerabilities?.critical || 0) > 0) {
-              console.error('BLOCKING DEPENDENCY RELEASE: critical production vulnerability detected');
+            const counts = data.metadata?.vulnerabilities;
+            if (data.error || !counts || !['info','low','moderate','high','critical','total'].every(key => Number.isSafeInteger(counts[key]) && counts[key] >= 0)) {
+              console.error('BLOCKING DEPENDENCY RELEASE: audit report incomplete or unavailable');
+              process.exitCode = 1;
+            } else if (counts.total !== 0 || records.length !== 0 || ['info','low','moderate','high','critical'].some(key => counts[key] !== 0)) {
+              console.error('BLOCKING DEPENDENCY RELEASE: unresolved vulnerabilities in ' + file);
               process.exitCode = 1;
             }
           }
@@ -94,6 +97,51 @@ jobs:
           PGHOST: 127.0.0.1
         run: npx --no-install tsx scripts/test-private-photo-rls.ts
 
+  scheduler-postgres-integration:
+    # Dedicated disposable database; never use a hosted Supabase or real CRM snapshot.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Create disposable scheduler database
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -d postgres -c "create database bess_scheduler_test"
+      - name: Transactional ledger, CRM schema and all booking handlers
+        env:
+          CI: "true"
+          BESS_SCHEDULER_DISPOSABLE_CI: "1"
+        run: npm run test:scheduler:integration
   private-storage-http:
     # Entire stack and all credentials are generated on this disposable runner.
     # No Supabase access token, cloud project, real customer data or deployment.
@@ -215,3 +263,32 @@ jobs:
             playwright-report/
             playwright-mobile-report/
           retention-days: 7
+
+  system-acceptance:
+    # One terminal CI verdict for the exact combined revision.
+    # This gate validates isolated code and integration tests, NOT live credentials,
+    # physical devices, staff availability, field CWV or external analytics.
+    needs: [dependency-security, unit, scheduler-postgres-integration, private-storage-http, e2e]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Require every constituent job to succeed
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+          TESTED_SHA: ${{ github.sha }}
+        run: |
+          node --input-type=module <<'NODE'
+          const results=JSON.parse(process.env.JOB_RESULTS);
+          const expected=['dependency-security','unit','scheduler-postgres-integration','private-storage-http','e2e'];
+          for(const name of expected) console.log(name+': '+(results[name]?.result??'missing'));
+          if(expected.some(name=>results[name]?.result!=='success')) {
+            console.error('Combined isolated acceptance FAILED');
+            process.exitCode=1;
+          } else {
+            console.log('Combined isolated acceptance PASSED: '+process.env.TESTED_SHA);
+            console.log('External production acceptance is separately required; no deployment authorized.');
+          }
+          NODE
