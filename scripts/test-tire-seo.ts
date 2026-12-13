@@ -78,7 +78,10 @@ assert.equal(
   sitemapLastModifiedFor("/wulkanizacja-warszawa").toISOString(),
   "2026-12-13T00:00:00.000Z"
 );
-assert.equal(sitemapLastModifiedFor("/cennik").toISOString(), "2026-11-11T11:30:00.000Z");
+// PR #109 materially changed the public calculator and booking page on 13 December.
+for (const path of ["/", "/cennik", "/booking"]) {
+  assert.equal(sitemapLastModifiedFor(path).toISOString(), "2026-12-13T00:00:00.000Z");
+}
 
 for (const slug of ["wulkanizacja-warszawa", "wymiana-opon-warszawa", "sezonowa-wymiana-opon-warszawa"] as const) {
   const table = EXTRA_SEO_SERVICE_PROFILES_BATCH2[slug]?.price?.priceTable ?? [];
