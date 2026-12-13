@@ -131,3 +131,44 @@ assert.deepEqual(localLinks.slice(0, 4), [
 const oilLinks = getRelatedLandingLinks("wymiana-oleju").map(link => link.slug);
 assert.equal(oilLinks[oilLinks.length - 1], "wymiana-oleju-skrzynia-automatyczna-warszawa");
 console.log("tire seo checks passed");
+
+import { MAINTENANCE_ESTIMATE_IDS, maintenanceEstimate, publicEstimatePrice, tyreEstimate } from "../src/lib/public-estimates";
+import { TIRE_PUBLIC_RIM_SIZES } from "../src/lib/tire-quick-book";
+import { blogPosts, getBlogPost } from "../src/lib/blog-posts";
+import { buildBookingUrl } from "../src/lib/booking-url";
+
+const emptyTyre = { rim: "R18", wheels: 4, runFlat: 0, tpms: 0, disposal: 0, storage: "none" as const };
+for (const rim of TIRE_PUBLIC_RIM_SIZES) {
+  const price = getPriceItem("tire_change_" + rim.toLowerCase())?.basePrice;
+  assert.ok(price !== undefined && price > 0, rim);
+  assert.equal(tyreEstimate({...emptyTyre, rim})?.total, price);
+}
+assert.equal(tyreEstimate(emptyTyre)?.total, 220);
+assert.equal(tyreEstimate({...emptyTyre, runFlat: 4, tpms: 2, disposal: 1, storage: "loose"})?.total, 595);
+assert.equal(tyreEstimate({...emptyTyre, storage: "rims"})?.total, 520);
+for (const invalid of [{rim: "R24"}, {rim: "R99"}, {wheels: 1}, {runFlat: 5}, {tpms: -1}, {disposal: 1.5}]) {
+  assert.equal(tyreEstimate({...emptyTyre, ...invalid}), null);
+}
+assert.equal(publicEstimatePrice("tire_change_r24"), null);
+assert.equal(publicEstimatePrice("alignment"), null);
+assert.equal(maintenanceEstimate(["oil_filter"]).total, 80);
+assert.equal(maintenanceEstimate(["oil_filter", "oil_filter", "alignment", "unknown"]).total, 80);
+const maintenance = maintenanceEstimate(MAINTENANCE_ESTIMATE_IDS);
+assert.equal(maintenance.lines.length, 4);
+assert.equal(maintenance.total, MAINTENANCE_ESTIMATE_IDS.reduce((sum,id)=>sum+getPriceItem(id)!.basePrice,0));
+assert.equal(buildBookingUrl(maintenance.lines.map(line=>line.id)), "/booking?items=oil_filter,air_filter,cabin_filter,fuel_filter");
+assert.equal(maintenanceEstimate([]).total, 0);
+assert.equal(blogPosts.length, 14);
+assert.equal(new Set(blogPosts.map(post=>post.slug)).size, blogPosts.length);
+for (const post of blogPosts) {
+  assert.ok(post.title && post.excerpt && post.body);
+  assert.ok(!post.updatedAt || post.updatedAt >= post.date, post.slug);
+  for(const section of post.sections ?? []) {
+    assert.ok(section.heading && (section.paragraphs.length || section.bullets?.length), post.slug);
+  }
+  for(const link of post.relatedHrefs ?? []) assert.ok(link.href.startsWith("/") && !link.href.startsWith("//"), post.slug);
+}
+assert.match(getBlogPost("ile-kosztuje-wymiana-oleju")!.body, /80 zł/);
+assert.match(getBlogPost("wulkanizacja-sezonowa")!.sections!.flatMap(s=>s.paragraphs).join(" "), /R18 — 220 zł/);
+assert.match(getBlogPost("nabijanie-klimatyzacji-cena-warszawa")!.body, /Dostępność obsługi R1234yf potwierdź/);
+console.log("customer estimate and editorial checks passed");
