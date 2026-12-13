@@ -748,8 +748,8 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
         body: L("Nie każde uszkodzenie da się bezpiecznie naprawić. Oceniamy miejsce przebicia (bieżnik vs bok) i decydujemy, czy wulkanizacja opony ma sens.", "Оцениваем место повреждения и безопасность ремонта.", "Not every damage can be repaired safely. We check the location (tread vs sidewall) and decide if repair makes sense.", "Оцениваем место повреждения і безопасность ремонта."),
       },
       {
-        title: L("Kiedy jechać natychmiast?", "Когда ехать сразу", "When to come immediately?", "Коли ехать сразу"),
-        body: L("Spadek ciśnienia, kontrolka TPMS, głośne syczenie, opona „na felgach”. Lepiej nie jechać daleko na uszkodzonej oponie.", "Падение давления, TPMS, шипение — не ехать далеко.", "Pressure loss, TPMS light, loud hissing, or driving on a flat — do not continue far on a damaged tyre.", "Падение давления, TPMS, шипение — не ехать далеко."),
+        title: L("Co zrobić, gdy opona traci ciśnienie?", "Что делать при потере давления в шине?", "What should I do if a tyre loses pressure?", "Що робити, якщо шина втрачає тиск?"),
+        body: L("Przy szybkim spadku ciśnienia lub jeździe na pustej oponie zatrzymaj się w bezpiecznym miejscu. Nie kontynuuj jazdy na uszkodzonej oponie; skorzystaj z koła zapasowego lub pomocy drogowej. Przy oponie RunFlat przestrzegaj instrukcji producenta.", "При быстрой потере давления или полностью спущенной шине остановитесь в безопасном месте. Не продолжайте движение на повреждённой шине; используйте запасное колесо или дорожную помощь. Для RunFlat соблюдайте инструкции производителя.", "If pressure drops rapidly or the tyre is flat, stop somewhere safe. Do not continue driving on a damaged tyre; use a spare wheel or roadside assistance. Follow the manufacturer’s instructions for run-flat tyres.", "У разі швидкої втрати тиску або спущеної шини зупиніться у безпечному місці. Не продовжуйте рух на пошкодженій шині; скористайтеся запасним колесом або допомогою на дорозі. Для RunFlat дотримуйтеся інструкцій виробника."),
       },
       {
         title: L("Jak wygląda naprawa", "Как проходит ремонт", "How repair works", "Как проходит ремонт"),
@@ -811,7 +811,7 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
       },
       {
         title: L("Czas i koszt", "Срок и цена", "Time and cost", "Тривалість і вартість"),
-        body: L("1–2 h na oś. Robocizna od 100 zł + klocki. Potwierdzamy zakres przed montażem.", "1–2 ч на ось. Работа от 100 zł + колодки.", "Typically 1–2 hours per axle. Labour starts at 100 zł plus pads; we confirm the scope before fitting.", "Зазвичай 1–2 години на вісь. Робота від 100 zł плюс колодки. Обсяг погоджуємо до монтажу."),
+        body: L("1–2 h na oś. Robocizna za przednie klocki od 100 zł z kodem BessMotors; części osobno. Potwierdzamy zakres przed montażem.", "1–2 ч на ось. Работа по передним колодкам от 100 zł с кодом BessMotors; детали отдельно. Объём согласуем до монтажа.", "Typically 1–2 hours per axle. Front brake-pad labour starts at 100 zł with the BessMotors code; parts are separate. We confirm the scope before fitting.", "Зазвичай 1–2 години на вісь. Робота із заміни передніх колодок від 100 zł з кодом BessMotors; запчастини окремо. Обсяг погоджуємо до монтажу."),
       },
       {
         title: L("Dlaczego BESS MOTORS", "Почему BESS MOTORS", "Why BESS MOTORS", "Чому BESS MOTORS"),
