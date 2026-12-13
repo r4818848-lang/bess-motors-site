@@ -6,6 +6,8 @@ const isCI = !!process.env.CI;
 export default defineConfig({
   testDir: "e2e",
   testMatch: /smart-scheduler-readonly\.spec\.ts/,
+  // Do not clear the main suite’s public quality metrics during this second run.
+  outputDir: "test-results-readonly",
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : [["list"], ["html", { open: "on-failure" }]],
