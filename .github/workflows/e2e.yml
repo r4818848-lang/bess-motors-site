@@ -120,9 +120,19 @@ jobs:
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
         run: npm run test:e2e
 
+      - name: Install WebKit for mobile Safari checks
+        run: npx playwright install --with-deps webkit
+
+      - name: Run Android Chrome and iPhone WebKit layout and booking checks
+        env:
+          CI: "true"
+        run: npx playwright test -c playwright.mobile.config.ts
+
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            playwright-mobile-report/
           retention-days: 7

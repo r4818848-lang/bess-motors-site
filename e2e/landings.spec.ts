@@ -9,16 +9,18 @@ test.describe("SEO landing pages", () => {
   });
 
   for (const slug of seoLandingSlugs) {
-    test(`/${slug} — hero, CTA, FAQ`, async ({ page }) => {
+    test(`/${slug} — hero, CTA, FAQ`, async ({ page }, testInfo) => {
       const res = await page.goto(`/${slug}`);
       expect(res?.ok()).toBeTruthy();
 
       await expect(page.locator("h1").first()).toBeVisible();
 
-      const bookCta = page
+      const bookCtas = page
         .getByRole("button", { name: /Umów wizytę/i })
-        .or(page.getByRole("link", { name: /Umów|Zapisz online/i }))
-        .first();
+        .or(page.getByRole("link", { name: /Umów|Zapisz online/i }));
+      const bookCta = testInfo.project.name === "chromium"
+        ? bookCtas.first()
+        : bookCtas.filter({ visible: true }).first();
       await expect(bookCta).toBeVisible();
 
       const faqHeading = page.getByRole("heading", { name: /FAQ|Najczęściej/i }).first();
@@ -27,7 +29,9 @@ test.describe("SEO landing pages", () => {
       }
 
       // Every service landing also has a mobile layout regression check.
-      await page.setViewportSize({ width: 390, height: 700 });
+      if (testInfo.project.name === "chromium") {
+        await page.setViewportSize({ width: 390, height: 700 });
+      }
       await expectMobileLayout(page);
     });
   }
