@@ -48,7 +48,7 @@ jobs:
           import fs from 'node:fs';
           const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
           for (const [k,v] of Object.entries(lock.packages)) {
-            if (/(?:^|\\/)node_modules\\/(cross-spawn|brace-expansion|dompurify|postcss|xlsx)$/.test(k))
+            if (k.includes('node_modules/') && ['cross-spawn','brace-expansion','dompurify','postcss','xlsx'].includes(k.split('/').pop()))
               console.log('CANDIDATE PACKAGE',k,v.version,Boolean(v.integrity));
           }
           for (const file of ['audit-prod.json','audit-all.json']) {
