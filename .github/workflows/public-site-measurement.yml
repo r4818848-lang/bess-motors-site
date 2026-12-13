@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   pagespeed:
-    if: github.event.pull_request.head.ref == 'seo/live-measurement-diagnostic-2026-12-13' && github.event.pull_request.head.repo.full_name == github.repository
+    if: false # Public PageSpeed API returned 429 on the first diagnostic; do not retry.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -74,6 +74,47 @@ jobs:
           const hosts = new Set(["www.bess-motors.com","bess-motors.com"]);
           const browser = await chromium.launch({headless:true});
           const timestamp = new Date().toISOString();
+          // Run the real public GA loader in isolation; never forward measurement requests.
+          async function checkRealGoogleLoader() {
+            const context = await browser.newContext({...devices["Pixel 7"],locale:"pl-PL",serviceWorkers:"block"});
+            const hits=[], violations=[], scripts=[];
+            try {
+              await context.addInitScript(()=>{
+                window.__diagnosticCsp=[];
+                document.addEventListener("securitypolicyviolation",e=>window.__diagnosticCsp.push(e.violatedDirective));
+              });
+              await context.route("**/*",async route=>{
+                const req=route.request(),u=new URL(req.url());
+                const googleCollector=/(^|\.)google-analytics\.com$/.test(u.hostname)||u.hostname==="analytics.google.com";
+                if (googleCollector) {
+                  const post=new URLSearchParams(req.postData()??"");
+                  const id=u.searchParams.get("tid")??post.get("tid");
+                  const event=u.searchParams.get("en")??post.get("en");
+                  hits.push({host:u.hostname,path:u.pathname,expectedId:id===expected,event:event==="page_view"?"page_view":event?"other":null});
+                  return route.fulfill({status:204,headers:{"access-control-allow-origin":"*"}});
+                }
+                if(u.protocol==="https:"&&hosts.has(u.hostname)&&["GET","HEAD"].includes(req.method()))return route.continue();
+                if(u.protocol==="https:"&&u.hostname==="www.googletagmanager.com"&&req.method()==="GET"&&/^\/(gtag\/(js|destination)|gtm\.js)$/.test(u.pathname)){
+                  scripts.push({path:u.pathname,requested:true});
+                  return route.continue();
+                }
+                return route.abort();
+              });
+              const page=await context.newPage();
+              page.on("response",response=>{try{const u=new URL(response.url());if(u.hostname==="www.googletagmanager.com")scripts.push({path:u.pathname,status:response.status()});}catch{}});
+              const response=await page.goto(origin+"/",{waitUntil:"domcontentloaded",timeout:35000});
+              if(!response?.ok())throw Error("public response");
+              await page.waitForTimeout(2000);
+              const before=hits.length;
+              const accept=page.locator("[data-cookie-dialog] button").first();
+              if(await accept.isVisible())await accept.click({timeout:5000});
+              await page.waitForTimeout(12000);
+              const evidence=await page.evaluate(()=>({consent:localStorage.getItem("bess-cookie-consent"),csp:window.__diagnosticCsp??[]}));
+              console.log("GA_TRANSPORT_RESULT",JSON.stringify({timestamp,before,hits,scripts,consent:evidence.consent,csp:evidence.csp,collectorRequestsIntercepted:true}));
+            }catch(error){console.log("GA_TRANSPORT_RESULT",JSON.stringify({timestamp,available:false,error:error.name}));}
+            finally{await context.close();}
+          }
+
           async function contextFor(mobile) {
             const context = await browser.newContext({
               ...(mobile ? devices["Pixel 7"] : devices["Desktop Chrome"]),
@@ -190,12 +231,9 @@ jobs:
           try {
             await tagCheck(false);
             await tagCheck(true);
+            await checkRealGoogleLoader();
             for (let n=1;n<=3;n++) {
-              await lab("/",true,n);
-              await lab("/",false,n);
-            }
-            for (const path of ["/wulkanizacja-warszawa","/wymiana-opon-warszawa","/wymiana-oleju","/hamulce","/booking"]) {
-              await lab(path,true,1);
+              for (const path of ["/","/wulkanizacja-warszawa","/wymiana-opon-warszawa"]) await lab(path,true,n);
             }
           } finally {await browser.close();}
           NODE
