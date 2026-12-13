@@ -27,7 +27,7 @@ function category(post: BlogPost): NonNullable<BlogPost["category"]> {
 export default function BlogPage() {
   const sections = groups.map(([id, name]) => ({id, name, posts: blogPosts.filter(p => category(p) === id).sort((a,b) => b.date.localeCompare(a.date))})).filter(g => g.posts.length);
   return (
-    <main lang="pl" className="pt-28 pb-20 px-4 max-w-5xl mx-auto">
+    <div lang="pl" className="pt-28 pb-20 px-4 max-w-5xl mx-auto">
       <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bm-red">BESS MOTORS</p>
       <h1 className="mt-3 font-display text-4xl uppercase text-white">Blog — porady serwisowe</h1>
       <div className="mt-4 h-1 w-16 bg-bm-red" />
@@ -50,6 +50,6 @@ export default function BlogPage() {
           </li>)}
         </ul>
       </section>)}
-    </main>
+    </div>
   );
 }
