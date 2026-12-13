@@ -12,7 +12,7 @@ export function TirePromoPhotoStrip({ className = "" }: { className?: string }) 
   const photos = TIRE_SERVICE_PHOTOS.slice(0, 3);
 
   return (
-    <div className={`grid grid-cols-3 gap-2 sm:gap-3 ${className}`.trim()}>
+    <div data-testid="tire-promo-photo-strip" className={`grid grid-cols-3 gap-2 sm:gap-3 ${className}`.trim()}>
       {photos.map((photo, i) => (
         <div
           key={photo.src}
@@ -26,9 +26,9 @@ export function TirePromoPhotoStrip({ className = "" }: { className?: string }) 
             fill
             className="object-cover"
             sizes={i === 0 ? "(max-width: 640px) 92vw, 33vw" : "(max-width: 640px) 46vw, 33vw"}
-            priority={i === 0}
-            fetchPriority={i === 0 ? "high" : "low"}
-            decoding={i === 0 ? "sync" : "async"}
+            loading="lazy"
+            fetchPriority="low"
+            decoding="async"
           />
         </div>
       ))}

@@ -112,6 +112,25 @@ test("tyre landing heading is visible in the first HTML", async ({ request }) =>
   expect(html).toContain('id="zapis-opony"');
 });
 
+test("tyre landing preloads only the primary image and defers the promo gallery", async ({ page, request }) => {
+  for (const path of ["/wulkanizacja-warszawa", "/wymiana-opon-warszawa", "/sezonowa-wymiana-opon-warszawa"]) {
+    const html = await (await request.get(path)).text();
+    const imagePreloads = [...html.matchAll(/<link rel="preload" as="image"[^>]*>/g)].map(m => m[0]);
+    expect(imagePreloads.filter(tag => tag.includes("tire-audi-q5-bess.jpg"))).toHaveLength(1);
+    expect(imagePreloads.some(tag => tag.includes("tire-bmw-7-g70-bess.jpg") || tag.includes("tire-bmw-front-bess.jpg"))).toBeFalsy();
+    const response = await page.goto(path);
+    expect(response?.ok(), path).toBeTruthy();
+    const gallery = page.getByTestId("tire-promo-photo-strip");
+    await expect(gallery.locator("img")).toHaveCount(3);
+    for (const photo of await gallery.locator("img").all()) {
+      await expect(photo).toHaveAttribute("loading", "lazy");
+      await expect(photo).toHaveAttribute("fetchpriority", "low");
+      await expect(photo).toHaveAttribute("decoding", "async");
+    }
+    await expect(page.getByTestId("service-hero-book")).toBeVisible();
+  }
+});
+
 test("saved cookie choice keeps the dialog closed", async ({ page, request }) => {
   const html = await (await request.get("/")).text();
   expect(html).not.toContain("cookie-consent-layer");
