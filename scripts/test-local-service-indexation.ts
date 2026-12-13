@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { getSeoLandingPage } from "../src/lib/seo-landing-pages";
 import { pendingNoIndexSlugs, publicSitemapPaths, sitemapExcludedSlugs, sitemapLastModifiedFor } from "../src/lib/seo";
 import { pageCanonical } from "../src/lib/seo-metadata";
+import { translations } from "../src/lib/i18n/translations";
 
 const brakes = getSeoLandingPage("hamulce");
 assert.ok(brakes, "Brake landing must exist");
@@ -30,4 +31,11 @@ assert.match(brakeCode, /slug === "hamulce" \? <BrakesLocalContent/);
 const localContent = readFileSync("src/components/seo/BrakesLocalContent.tsx", "utf8");
 assert.match(localContent, /Naprawa i wymiana hamulców w Warszawie/);
 assert.match(localContent, /<BookingLink/);
+// The About page must not advertise services or accreditations we have not confirmed.
+for (const [locale, copy] of Object.entries(translations)) {
+  const about = [copy.about.title, copy.about.subtitle, copy.about.mission,
+    ...copy.aboutFeatures.flatMap(item => [item.title, item.desc])].join(" ");
+  assert.match(about, /48\/52/, locale + ": actual workshop address");
+  assert.doesNotMatch(about, /tuning|тюнинг|тюнінг|certified master|сертифицированные|M Performance|Porsche Service/i, locale + ": unsupported About claims");
+}
 console.log("local service indexation regression checks OK");
