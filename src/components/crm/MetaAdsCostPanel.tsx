@@ -6,6 +6,7 @@ import { loadDb } from "@/lib/store";
 import { buildPaidMarketingFunnel } from "@/lib/paid-marketing-funnel";
 import { summarizeMetaAds, type MetaAdsPayload } from "@/lib/meta-ads-costs";
 import { summarizeVerifiedAcquisition } from "@/lib/verified-acquisition";
+import { buildCampaignEconomics } from "@/lib/campaign-economics";
 import { useDbSync } from "@/hooks/useDbSync";
 
 const copy = {
@@ -103,6 +104,13 @@ const copy = {
   },
 } as const;
 
+const economicsCopy = {
+  pl: {cost:"Koszt potwierdzonego zlecenia",ratio:"ROAS netto (potwierdzony)",margin:"Szac. marża po reklamie",note:"Tylko ręcznie potwierdzone opłacone zlecenia tej kohorty. ROAS = przychód CRM netto / wydatek na reklamę. Marża szacunkowa odejmuje koszt części, wynagrodzenie wg aktualnych stawek CRM i reklamę, bez kosztów stałych, podatku dochodowego i obsługi reklam. Brak danych oznacza —, nie zero.",unmatched:"Zlecenia Meta bez jednoznacznego dopasowania kampanii",unavailable:"Nie można zweryfikować pełnego zakresu wydatków."},
+  ru: {cost:"Цена подтверждённого заказа",ratio:"Подтверждённый ROAS нетто",margin:"Оценка маржи после рекламы",note:"Только вручную подтверждённые оплаченные заказы этой когорты. ROAS = выручка CRM нетто / расход на рекламу. Оценка маржи вычитает запчасти, оплату механика по текущим ставкам CRM и рекламу, но не постоянные расходы, налог на прибыль и оплату управления рекламой. Нет данных — прочерк, не ноль.",unmatched:"Заказы Meta без однозначной кампании",unavailable:"Не удалось подтвердить полный объём расходов."},
+  uk: {cost:"Вартість підтвердженого замовлення",ratio:"Підтверджений ROAS нетто",margin:"Оцінка маржі після реклами",note:"Лише підтверджені вручну оплачені замовлення цієї когорти. ROAS = виручка CRM нетто / витрати на рекламу. Оцінка маржі віднімає запчастини, оплату механіка за поточними ставками CRM та рекламу, без постійних витрат, податку на прибуток та керування рекламою. Немає даних — тире, не нуль.",unmatched:"Замовлення Meta без однозначної кампанії",unavailable:"Не вдалося перевірити повний обсяг витрат."},
+  en: {cost:"Cost per verified paid order",ratio:"Verified net ROAS",margin:"Est. contribution after ads",note:"Only manually verified paid orders in this cohort. ROAS = net CRM revenue / ad spend. Estimated contribution deducts parts, mechanic pay at current CRM rates and ad spend, excluding overhead, income tax and ad management fees. Missing data means a dash, not zero.",unmatched:"Meta orders without unambiguous campaign attribution",unavailable:"The complete spend window could not be verified."},
+} as const;
+
 function zł(value: number): string {
   return new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN"}).format(value);
 }
@@ -113,6 +121,7 @@ function isMetaLabel(source: string): boolean {
 export function MetaAdsCostPanel() {
   const {locale} = useI18n();
   const t = copy[locale as keyof typeof copy] ?? copy.pl;
+  const e = economicsCopy[locale as keyof typeof economicsCopy] ?? economicsCopy.pl;
   const dbTick = useDbSync();
   const [report,setReport]=useState<MetaAdsPayload|null>(null);
   const [failed,setFailed]=useState(false);
@@ -140,7 +149,8 @@ export function MetaAdsCostPanel() {
 
   const totals=useMemo(()=>report?summarizeMetaAds(report.rows):null,[report]);
   const verifiedCrm=useMemo(()=>report ? summarizeVerifiedAcquisition(loadDb(),report.dateFrom,report.dateTo) : null,[report,dbTick]);
-  const campaignVerified=useMemo(()=>new Map(verifiedCrm?.byMetaCampaign.map(x=>[x.campaignId,x]) ?? []),[verifiedCrm]);
+  const economics=useMemo(()=>report ? buildCampaignEconomics(loadDb(),report) : null,[report,dbTick]);
+  const byKey=useMemo(()=>new Map(economics?.campaigns.map(x=>[x.accountId+":"+x.campaignId,x]) ?? []),[economics]);
   const paidCrm=useMemo(()=>{
     if(!report) return {orders:0,revenue:0};
     const funnel=buildPaidMarketingFunnel(loadDb(),createdAt=>{
@@ -178,17 +188,25 @@ export function MetaAdsCostPanel() {
             <p className="mt-2 text-xl font-bold">{verifiedCrm?.metaPaidOrders ?? 0} · {zł(verifiedCrm?.metaPaidRevenue ?? 0)}</p>
             <p className="mt-2 text-xs text-bm-muted">{t.warning}</p>
           </div>
-          <table className="dashboard-table min-w-[850px]">
-            <thead><tr><th>{t.account}</th><th>{t.campaign}</th><th>{t.cost}</th><th>{t.leads}</th><th>{t.costPerLead}</th><th>{t.campaignPaid}</th><th>{t.campaignRevenue}</th></tr></thead>
-            <tbody>{(totals?.campaigns??[]).map(row=><tr key={row.id+"-"+row.account}>
+          <p className="text-xs leading-5 text-bm-muted" data-testid="verified-campaign-economics-note">{e.note}</p>
+          {economics?.available ? <p className="text-xs text-bm-muted">{e.unmatched}: {economics.unmatchedPaidOrders}</p> : <p role="status" className="text-xs text-amber-300">{e.unavailable}</p>}
+          <table className="dashboard-table min-w-[1120px]">
+            <thead><tr><th>{t.account}</th><th>{t.campaign}</th><th>{t.cost}</th><th>{t.leads}</th><th>{t.costPerLead}</th><th>{t.campaignPaid}</th><th>{t.campaignRevenue}</th><th>{e.cost}</th><th>{e.ratio}</th><th>{e.margin}</th></tr></thead>
+            <tbody>{(totals?.campaigns??[]).map(row=>{
+              const econ=byKey.get(row.accountId+":"+row.id);
+              const money=(n:number|null|undefined)=>n==null?"—":zł(n);
+              return <tr key={row.accountId+":"+row.id}>
               <td className="text-xs">{row.account}</td>
               <td>{row.name}</td>
               <td className="font-mono">{zł(row.spend)}</td>
               <td>{row.leads}</td>
               <td className="font-mono">{row.costPerMetaLead===null?"—":zł(row.costPerMetaLead)}</td>
-              <td>{campaignVerified.get(row.id)?.paidOrders ?? "—"}</td>
-              <td className="font-mono">{campaignVerified.has(row.id)?zł(campaignVerified.get(row.id)!.paidRevenue):"—"}</td>
-            </tr>)}</tbody>
+              <td>{econ?.paidOrders || "—"}</td>
+              <td className="font-mono">{money(econ?.paidRevenue)}</td>
+              <td className="font-mono">{money(econ?.costPerVerifiedOrder)}</td>
+              <td className="font-mono">{econ?.verifiedRevenueToSpend == null ? "—" : econ.verifiedRevenueToSpend.toFixed(2)+"×"}</td>
+              <td className="font-mono">{money(econ?.estimatedContributionAfterAds)}</td>
+            </tr>})}</tbody>
           </table>
           <p className="text-xs leading-5 text-bm-muted">{t.partial}</p>
         </>

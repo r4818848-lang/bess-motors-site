@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { preparedWorkshopLoader } from "@/lib/static-workshop-images";
 import { useI18n } from "@/lib/i18n/context";
 import { contentLocale } from "@/lib/i18n/locale-utils";
 import { TIRE_SERVICE_PHOTOS } from "@/lib/tire-media";
@@ -22,6 +23,7 @@ export function TirePromoPhotoStrip({ className = "" }: { className?: string }) 
         >
           <Image
             src={photo.src}
+            loader={preparedWorkshopLoader(photo.src)}
             alt={photo.alt[lang] ?? photo.alt.pl}
             fill
             className="object-cover"

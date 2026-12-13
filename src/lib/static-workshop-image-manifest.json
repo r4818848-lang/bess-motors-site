@@ -1,0 +1,30 @@
+{
+  "sources": [
+    "/images/works/tire-audi-q5-bess.jpg",
+    "/images/works/tire-bmw-7-g70-bess.jpg",
+    "/images/works/tire-bmw-front-bess.jpg",
+    "/images/works/tire-bmw-x3-jack-bess.jpg",
+    "/images/works/tire-mercedes-bay-hex-bess.jpg",
+    "/media/serwis-okresowy/mercedes-s500.webp",
+    "/media/serwis-okresowy/mercedes-cabrio.webp",
+    "/media/serwis-okresowy/tarcza-hamulcowa.webp"
+  ],
+  "widths": [
+    16,
+    32,
+    48,
+    64,
+    96,
+    128,
+    256,
+    384,
+    640,
+    750,
+    828,
+    1080,
+    1200,
+    1920,
+    2048,
+    3840
+  ]
+}

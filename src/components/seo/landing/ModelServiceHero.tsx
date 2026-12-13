@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { preparedWorkshopLoader } from "@/lib/static-workshop-images";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/context";
 import { contentLocale } from "@/lib/i18n/locale-utils";
@@ -48,6 +49,7 @@ export function ModelServiceHero({ slug }: { slug: string }) {
       <div className="relative aspect-[16/10] sm:aspect-[21/9] rounded-2xl overflow-hidden border border-white/10 bg-bm-surface/40">
         <Image
           src={hero.src}
+          loader={preparedWorkshopLoader(hero.src)}
           alt={hero.alt[lang] ?? hero.alt.pl}
           fill
           className="object-cover"

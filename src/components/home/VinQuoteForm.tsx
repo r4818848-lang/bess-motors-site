@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FileSearch, CheckCircle2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
@@ -38,10 +38,14 @@ export function VinQuoteForm() {
   }[locale];
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const inFlight = useRef(false);
+  useEffect(() => { setHydrated(true); }, []);
   const [done, setDone] = useState(false);
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!hydrated || inFlight.current) return;
     const p = normalizePhone(phone);
     if (p.length < 9) {
       setError(v.errorPhone);
@@ -56,7 +60,7 @@ export function VinQuoteForm() {
       setError(photoCopy.missing);
       return;
     }
-    if (sending) return;
+    inFlight.current = true;
     setSending(true);
     setError("");
 
@@ -83,6 +87,7 @@ export function VinQuoteForm() {
       model: model.trim(),
       source: "vin_quote",
     });
+    inFlight.current = false;
     setSending(false);
     if (!result.ok) {
       setError(v.error);
@@ -140,7 +145,8 @@ export function VinQuoteForm() {
         </h2>
         <p className="mt-2 text-sm text-bm-muted">{v.subtitle}</p>
 
-        <form onSubmit={onSubmit} className="mt-8 space-y-4">
+        <form onSubmit={onSubmit} className="mt-8" data-testid="vin-inquiry-form">
+          <fieldset disabled={!hydrated || sending} className="min-w-0 space-y-4">
           <div>
             <label htmlFor="vin-phone" className="block text-xs font-semibold text-bm-silver mb-1.5">
               {v.phone} *
@@ -283,7 +289,8 @@ export function VinQuoteForm() {
 
           <button
             type="submit"
-            disabled={sending}
+            disabled={!hydrated || sending}
+            data-testid="vin-inquiry-submit"
             className="btn-primary w-full sm:w-auto min-h-[48px] px-8"
           >
             {sending ? "…" : v.submit}
@@ -299,6 +306,7 @@ export function VinQuoteForm() {
               {siteConfig.phone}
             </PhoneLink>
           </p>
+          </fieldset>
         </form>
       </div>
     </section>

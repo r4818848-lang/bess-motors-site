@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { preparedWorkshopLoader } from "@/lib/static-workshop-images";
 import { Camera, MapPin } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import type { ServiceId } from "@/lib/services-catalog";
@@ -98,6 +99,7 @@ export function ServiceLandingHeroMedia({ slug, serviceId }: { slug: string; ser
     >
       <Image
         src={media.src}
+        loader={preparedWorkshopLoader(media.src)}
         alt={media.alt}
         fill
         priority

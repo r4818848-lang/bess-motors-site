@@ -64,6 +64,7 @@ export interface MetaCampaignTotals {
   id: string;
   name: string;
   account: string;
+  accountId: string;
   spend: number;
   leads: number;
   clicks: number;
@@ -79,7 +80,7 @@ export function summarizeMetaAds(rows: MetaAdsDay[]) {
   const byId = new Map<string, MetaCampaignTotals>();
   for(const r of rows) {
     const key = `${r.account_id}:${r.campaign_id}`;
-    const c=byId.get(key)??{id:r.campaign_id,name:r.campaign,account:r.account_name,spend:0,leads:0,clicks:0,impressions:0,costPerMetaLead:null};
+    const c=byId.get(key)??{id:r.campaign_id,name:r.campaign,account:r.account_name,accountId:r.account_id,spend:0,leads:0,clicks:0,impressions:0,costPerMetaLead:null};
     c.spend += r.spend;
     c.leads += r.meta_leads;
     c.clicks += r.clicks;

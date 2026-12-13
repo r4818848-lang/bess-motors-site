@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { preparedWorkshopLoader } from "@/lib/static-workshop-images";
 import type { Locale } from "@/lib/i18n/types";
 
 const sections = {
@@ -43,7 +44,7 @@ export function WorkshopServiceGallery({ slug, locale }: { slug: string; locale:
         {order.map((key) => (
           <figure key={key}>
             <a href={media + "/" + photos[key] + ".webp"}>
-              <Image src={media + "/" + photos[key] + ".webp"} alt={copy[key]} width={480} height={640}
+              <Image src={media + "/" + photos[key] + ".webp"} loader={preparedWorkshopLoader(media + "/" + photos[key] + ".webp")} alt={copy[key]} width={480} height={640}
                 sizes="(max-width:767px) 45vw, 22vw" className="aspect-[3/4] w-full rounded-xl object-cover" />
             </a>
             <figcaption className="mt-2 text-xs text-bm-label">{copy[key]}</figcaption>

@@ -38,3 +38,35 @@ const helper=readFileSync("src/lib/meta-ads-costs.ts","utf8");
 assert.doesNotMatch(helper,/src\/data|meta-ads-2026-11-18|1543185617320087/);
 assert.match(readFileSync("src/components/crm/CrmExtendedReports.tsx","utf8"),/<MetaAdsCostPanel \/>/);
 console.log("Meta Ads live connector: private API auth, PLN math and campaign aggregation OK");
+
+
+import { buildCampaignEconomics } from "../src/lib/campaign-economics";
+import { mergeStoredDb, type WorkOrder } from "../src/lib/store";
+import type { MetaAdsPayload } from "../src/lib/meta-ads-costs";
+const fixtureCampaign="10000000000001";
+const fixtureSpend={...rows[0],account_id:"1000000001",campaign_id:fixtureCampaign,spend:100,campaign:"Fixture",date:"2026-11-17"};
+const fixtureReport:MetaAdsPayload={mode:"api",capturedAt:"2026-11-20T12:00:00Z",dateFrom:"2026-11-01",dateTo:"2026-11-30",currency:"PLN",rows:[fixtureSpend],setupRequired:false};
+const fixtureOrder={
+  id:"qa-order",number:"QA",userId:"qa",vehicleId:"qa",status:"delivered",paymentStatus:"paid",
+  createdAt:"2026-11-17T09:00:00Z",updatedAt:"2026-11-17T10:00:00Z",
+  services:[{id:"s",name:"Fixture",qty:1,price:300,discount:0}],
+  parts:[{id:"p",name:"Fixture",qty:1,purchasePrice:100,sellPrice:200,discount:0}],
+  mechanicId:"qa-mechanic",mechanicLaborPercent:50,mechanicPartsPercent:0,orderDiscount:0,
+  internalNotes:"",clientNotes:"",files:[],confirmationStatus:"awaiting_confirmation",
+  verifiedAcquisition:{channel:"instagram_direct",nature:"meta_paid",evidence:"client_confirmed",campaignId:fixtureCampaign,confirmedAt:"2026-11-17T10:00:00Z",confirmedBy:"admin"},
+} as WorkOrder;
+const fixtureDb=mergeStoredDb({users:[],leads:[],workOrders:[fixtureOrder,{...fixtureOrder},{...fixtureOrder,id:"unpaid",paymentStatus:"unpaid"}],mechanics:[{id:"qa-mechanic",name:"Fixture",laborPercent:50,partsPercent:0,bonusPerOrder:0}]});
+let eco=buildCampaignEconomics(fixtureDb,fixtureReport);
+assert.equal(eco.available,true);
+assert.deepEqual(eco.campaigns[0],{accountId:"1000000001",campaignId:fixtureCampaign,paidOrders:1,paidRevenue:500,costPerVerifiedOrder:100,verifiedRevenueToSpend:5,estimatedContributionAfterAds:150});
+const missing={...fixtureOrder,parts:[{...fixtureOrder.parts[0],purchasePrice:0}]};
+assert.equal(buildCampaignEconomics({...fixtureDb,workOrders:[missing]},fixtureReport).campaigns[0].estimatedContributionAfterAds,null);
+const multiple={...fixtureOrder,services:[{...fixtureOrder.services[0],mechanicId:"another"}]};
+assert.equal(buildCampaignEconomics({...fixtureDb,workOrders:[multiple]},fixtureReport).campaigns[0].estimatedContributionAfterAds,null);
+eco=buildCampaignEconomics(fixtureDb,{...fixtureReport,rows:[fixtureSpend,{...fixtureSpend,account_id:"1000000002"}]});
+assert.equal(eco.unmatchedPaidOrders,1);
+assert.ok(eco.campaigns.every(x=>x.costPerVerifiedOrder===null&&x.paidRevenue===null));
+assert.equal(buildCampaignEconomics(fixtureDb,{...fixtureReport,rows:[fixtureSpend,fixtureSpend]}).available,false);
+assert.equal(buildCampaignEconomics(fixtureDb,{...fixtureReport,rows:[{...fixtureSpend,date:"2026-12-01"}]}).available,false);
+assert.equal(buildCampaignEconomics(fixtureDb,{...fixtureReport,rows:[{...fixtureSpend,spend:0}]}).campaigns[0].verifiedRevenueToSpend,null);
+console.log("Verified campaign economics: duplicate protection, unknown costs, ambiguous accounts and date bounds OK");

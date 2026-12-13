@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { preparedWorkshopLoader } from "@/lib/static-workshop-images";
 import { useMemo, useState } from "react";
 import { Camera } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
@@ -27,6 +28,7 @@ function LandingPhotoTile({ tile, lang, eager }: { tile: LandingPhoto; lang: "pl
       <Image
         key={original ? "original" : "optimized"}
         src={tile.src}
+        loader={original ? undefined : preparedWorkshopLoader(tile.src)}
         alt={tile.alt[lang]}
         fill
         sizes="(max-width: 640px) 45vw, 240px"

@@ -1,6 +1,7 @@
 import { notifyAdminTelegram } from "@/lib/server/telegram-api";
 import type { Database } from "@/lib/store";
 import { normalizePhone } from "@/lib/auth";
+import { telegramText } from "@/lib/service-leads";
 
 export async function runInactiveClientsReport(
   db: Database,
@@ -13,12 +14,12 @@ export async function runInactiveClientsReport(
   const rows: string[] = [];
   for (const u of db.users.filter((x) => x.role === "client")) {
     const orders = db.workOrders
-      .filter((o) => o.userId === u.id && o.status === "delivered")
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      .filter((o) => o.userId === u.id && o.status === "delivered" && o.completedAt)
+      .sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""));
     const last = orders[0];
-    if (!last || last.updatedAt >= cutoffKey) continue;
+    if (!last?.completedAt || last.completedAt >= cutoffKey) continue;
     rows.push(
-      `• ${u.name} — ${normalizePhone(u.phone) || u.phone} — ${last.updatedAt}`
+      `• ${telegramText(u.name,80)} — ${telegramText(normalizePhone(u.phone) || u.phone,30)} — ${telegramText(last.completedAt,10)}`
     );
   }
 

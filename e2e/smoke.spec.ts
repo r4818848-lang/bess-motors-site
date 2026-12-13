@@ -154,6 +154,12 @@ test("tyre landing preloads only the primary image and defers the promo gallery"
       await expect(photo).toHaveAttribute("loading", "lazy");
       await expect(photo).toHaveAttribute("fetchpriority", "low");
       await expect(photo).toHaveAttribute("decoding", "async");
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(
+        () => photo.evaluate((img: HTMLImageElement) => img.complete ? img.naturalWidth : 0),
+        { timeout: 20000, message: path + " static workshop photo did not decode" },
+      ).toBeGreaterThan(0);
+      expect(await photo.evaluate((img: HTMLImageElement) => new URL(img.currentSrc).pathname)).toMatch(/^\/generated\/workshop-media\//);
     }
     await expect(page.getByTestId("service-hero-book")).toBeVisible();
   }
