@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Gauge, Users, Award, Zap } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { Card } from "@/components/ui/Card";
@@ -20,7 +19,7 @@ export default function AboutPage() {
   return (
     <div className="pt-28 pb-20">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+        <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bm-red">BESS MOTORS</p>
           <h1 className="mt-3 font-display text-4xl md:text-5xl font-bold uppercase text-white">
             {t.about.title}
@@ -29,7 +28,7 @@ export default function AboutPage() {
           <p className="mt-4 text-xl text-bm-red font-display uppercase tracking-wide">
             {t.about.subtitle}
           </p>
-        </motion.div>
+        </div>
 
         <div className="mt-16 grid lg:grid-cols-2 gap-12 items-center">
           <div className="relative aspect-video rounded-2xl metallic neon-border overflow-hidden">
@@ -74,7 +73,7 @@ export default function AboutPage() {
           </h2>
           <address className="mt-3 not-italic text-bm-muted">
             <p>{businessConfig.addressLine}</p>
-            <p>{t.contacts.hoursValue}</p>
+            <p>{locale === "uk" ? "Пн–Пт 9:00–18:00, Сб 9:00–14:00, Нд зачинено" : t.contacts.hoursValue}</p>
             <PhoneLink trackSource="about_contact" className="mt-2 inline-block text-white underline">{businessConfig.phoneDisplay}</PhoneLink>
           </address>
           <nav className="mt-5 flex flex-wrap gap-3" aria-label={t.nav.services}>
