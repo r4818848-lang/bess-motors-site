@@ -14,14 +14,16 @@ export function resolvePhotoTarget(db: PhotoDb, chatKey: string, orderId?: strin
   const users = db.users.filter(u => u.role === "client" && u.telegramChatId === chatKey);
   if (users.length !== 1) return null;
   const userId = users[0].id;
+  if (db.users.filter(u => u.id === userId).length !== 1) return null;
   const orders = db.workOrders.filter(o => o.userId === userId);
   if (orderId !== undefined) {
     // An explicit missing/foreign order must never silently select another order.
-    const matches = orders.filter(o => o.id === orderId);
-    return matches.length === 1 ? matches[0] : null;
+    const matches = db.workOrders.filter(o => o.id === orderId);
+    return matches.length === 1 && matches[0].userId === userId ? matches[0] : null;
   }
-  return orders.filter(o => o.status !== "delivered")
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null;
+  const selected = orders.filter(o => o.status !== "delivered")
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  return selected && db.workOrders.filter(o => o.id === selected.id).length === 1 ? selected : null;
 }
 
 const MAX_PHOTO_BYTES = 4_500_000;

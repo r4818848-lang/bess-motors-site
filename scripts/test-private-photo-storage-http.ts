@@ -133,10 +133,10 @@ async function main() {
     // Exercise real Storage with the application attachment routine and a wholly
     // synthetic CRM snapshot. This does not connect to the hosted CRM.
     let crm = {
-      users: [{ id: "fixture-client", role: "client" }, { id: "other-client", role: "client" }, { id: "fixture-mech", role: "mechanic" }, { id: "other-mech", role: "mechanic" }],
+      users: [{ id: "fixture-client", role: "client" }, { id: "other-client", role: "client" }, { id: "fixture-mech", role: "mechanic", phone: "+48000000101" }, { id: "other-mech", role: "mechanic", phone: "+48000000102" }],
       workOrders: [{ id: "fixture-order", userId: "fixture-client", mechanicId: "fixture-mech", number: "FIXTURE", updatedAt: "2026-01-01T00:00:00Z", files: [] }],
     } as unknown as Database;
-    const staff = { sub: "fixture-mech", role: "mechanic" as const };
+    const staff = { sub: "fixture-mech", role: "mechanic" as const, phone: "+48000000101" };
     const attachment = await attachPrivateOrderPhoto({
       orderId: "fixture-order", fileId: "private-photo-http-fixture", category: "document",
       bytes: new Uint8Array(blue), select: d => findPhotoOrder(d, "fixture-order", staff, true),
@@ -152,7 +152,7 @@ async function main() {
     assert.equal(file.storageUrl, undefined);
     assert.ok(findReadablePrivatePhoto(crm, "fixture-order", file.id, { sub: "fixture-client", role: "client" }));
     assert.equal(findReadablePrivatePhoto(crm, "fixture-order", file.id, { sub: "other-client", role: "client" }), null);
-    assert.equal(findReadablePrivatePhoto(crm, "fixture-order", file.id, { sub: "other-mech", role: "mechanic" }), null);
+    assert.equal(findReadablePrivatePhoto(crm, "fixture-order", file.id, { sub: "other-mech", role: "mechanic", phone: "+48000000102" }), null);
     assert.ok(await storage.get(privatePhotoObjectPath("fixture-order", "fixture-client", file.id)), "stored re-encoded application JPEG");
     const rows = await db.query("select name from storage.objects where bucket_id=$1 order by name", [PRIVATE_PHOTO_BUCKET]);
     assert.equal(rows.rowCount, 2, "no unauthorized, invalid or oversized object persisted");

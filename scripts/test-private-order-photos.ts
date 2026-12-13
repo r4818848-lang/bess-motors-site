@@ -8,7 +8,7 @@ import {
 } from "../src/lib/server/work-order-private-photos";
 const env=(extra: Record<string,string>)=>extra as NodeJS.ProcessEnv;
 const fixture=()=>({
-  users:[{id:"client-a",role:"client"},{id:"client-b",role:"client"},{id:"mech-a",role:"mechanic"},{id:"mech-b",role:"mechanic"}],
+  users:[{id:"client-a",role:"client"},{id:"client-b",role:"client"},{id:"mech-a",role:"mechanic",phone:"+48000000101"},{id:"mech-b",role:"mechanic",phone:"+48000000102"}],
   workOrders:[
     {id:"order-a",userId:"client-a",mechanicId:"mech-a",number:"A1",updatedAt:"2026-12-10T00:00:00Z",files:[]},
     {id:"order-b",userId:"client-b",mechanicId:"mech-b",number:"B1",updatedAt:"2026-12-10T00:00:00Z",files:[]},
@@ -36,12 +36,20 @@ async function main(){
   const admin={sub:"admin-1",role:"admin" as const};
   const ca={sub:"client-a",role:"client" as const};
   const cb={sub:"client-b",role:"client" as const};
-  const ma={sub:"mech-a",role:"mechanic" as const};
-  const mb={sub:"mech-b",role:"mechanic" as const};
+  const ma={sub:"mech-a",role:"mechanic" as const,phone:"+48000000101"};
+  const mb={sub:"mech-b",role:"mechanic" as const,phone:"+48000000102"};
   assert.equal(findPhotoOrder(db,"order-a",cb),null);
   assert.equal(findPhotoOrder(db,"order-a",ca,true),null);
   assert.equal(findPhotoOrder(db,"order-a",mb,true),null);
   assert.equal(findPhotoOrder(db,"order-a",ma,true)?.id,"order-a");
+  assert.equal(findPhotoOrder(db,"order-a",{...ma,phone:undefined},true),null);
+  assert.equal(findPhotoOrder(db,"order-a",{...ma,phone:mb.phone},true),null);
+  const duplicateId=fixture();
+  duplicateId.users.push({...duplicateId.users[2],role:"client"});
+  assert.equal(findPhotoOrder(duplicateId,"order-a",ma,true),null);
+  const duplicatePhone=fixture();
+  duplicatePhone.users[3].phone=ma.phone;
+  assert.equal(findPhotoOrder(duplicatePhone,"order-a",ma,true),null);
   let uploads=0,patches=0;
   const storage={
     put:async(p:string,body:Uint8Array)=>{uploads++;assert.match(p,/^orders\/[a-f0-9]{64}\.jpg$/);assert.equal(body[0],255);return true;},
@@ -77,6 +85,13 @@ async function main(){
   db=fixture();
   const changed=await attachPrivateOrderPhoto(input,{...deps,storage:{...storage,put:async()=>{db.workOrders[0].mechanicId="mech-b";return true;}}});
   assert.equal(changed.ok,false);assert.equal(db.workOrders[0].files.length,0);
+  db=fixture();
+  const changedPhone=await attachPrivateOrderPhoto(input,{...deps,storage:{...storage,put:async()=>{db.users[2].phone="+48000000103";return true;}}});
+  assert.equal(changedPhone.ok,false);assert.equal(db.workOrders[0].files.length,0);
+  db=fixture();
+  db.users.push({...db.users[0],role:"mechanic"});
+  assert.equal((await attachPrivateOrderPhoto(input,deps)).ok,false);
+  assert.equal(db.workOrders[0].files.length,0);
   let objectRequests=0;
   const fakeFetch:typeof fetch=async (url,init)=>{
     assert.equal(init?.redirect,"manual");

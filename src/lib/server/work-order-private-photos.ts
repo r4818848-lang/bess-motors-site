@@ -3,10 +3,22 @@ import type { AttachedFile, Database, FileCategory, WorkOrder } from "@/lib/stor
 import { getSupabaseConfig } from "@/lib/server/supabase-config";
 import { cloudGetCrmStore, patchCrmIfUnchanged, type CrmCloudSnapshot } from "@/lib/server/crm-cloud";
 import { prepareCaseImage } from "@/lib/seo-growth/image-safety";
+import { normalizePhone } from "@/lib/server/normalize-phone";
 
 export const PRIVATE_PHOTO_BUCKET = "work-order-private-photos";
 export const MAX_PRIVATE_PHOTO_BYTES = 4 * 1024 * 1024;
-type Actor = { sub: string; role: "admin" | "mechanic" | "client" };
+type Actor = { sub: string; role: "admin" | "mechanic" | "client"; phone?: string };
+function uniqueUser(db: Database, id: string, role: Actor["role"]) {
+  const users = db.users.filter(u => u.id === id);
+  return users.length === 1 && users[0].role === role ? users[0] : null;
+}
+function currentPhotoMechanic(db: Database, actor: Actor): boolean {
+  const user = uniqueUser(db, actor.sub, "mechanic");
+  if (!user || typeof user.phone !== "string" || typeof actor.phone !== "string") return false;
+  const phone = normalizePhone(actor.phone);
+  if (!phone || normalizePhone(user.phone) !== phone) return false;
+  return db.users.filter(u => u.role === "mechanic" && typeof u.phone === "string" && normalizePhone(u.phone) === phone).length === 1;
+}
 type Select = (db: Database) => WorkOrder | null;
 const categories: readonly FileCategory[] = ["before", "after", "repair", "invoice", "warranty", "document", "internal"];
 export const isPhotoCategory = (v: unknown): v is FileCategory => categories.includes(v as FileCategory);
@@ -26,9 +38,8 @@ export function findPhotoOrder(db: Database, orderId: string, actor: Actor, writ
   if (matches.length !== 1) return null;
   const order = matches[0];
   if (actor.role === "admin") return order;
-  if (!db.users.some(u => u.id === actor.sub && u.role === actor.role)) return null;
-  if (actor.role === "mechanic") return order.mechanicId === actor.sub ? order : null;
-  return !write && order.userId === actor.sub ? order : null;
+  if (actor.role === "mechanic") return currentPhotoMechanic(db, actor) && order.mechanicId === actor.sub ? order : null;
+  return !write && uniqueUser(db, actor.sub, "client") && order.userId === actor.sub ? order : null;
 }
 export function findReadablePrivatePhoto(db: Database, orderId: string, fileId: string, actor: Actor): AttachedFile | null {
   const order = findPhotoOrder(db, orderId, actor);
@@ -147,7 +158,7 @@ export async function attachPrivateOrderPhoto(input: AttachInput, deps: Deps = {
     return { ok: false, error: "invalid" };
   const snap = await deps.load();
   const selected = snap && input.select(snap.doc);
-  if (!selected || selected.id !== input.orderId || !selected.userId || !snap?.doc.users.some(u => u.id===selected.userId && u.role==="client"))
+  if (!selected || selected.id !== input.orderId || !selected.userId || (!snap || !uniqueUser(snap.doc, selected.userId, "client")))
     return { ok: false, error: "no_order" };
   const owner = selected.userId;
   const existing = (selected.files ?? []).find(f => f.id === input.fileId);
@@ -164,7 +175,7 @@ export async function attachPrivateOrderPhoto(input: AttachInput, deps: Deps = {
     if (!current) return { ok: false, error: "cloud_unavailable" };
     const doc=structuredClone(current.doc);
     const order=input.select(doc);
-    if (!order || order.id!==input.orderId || order.userId!==owner || !doc.users.some(u=>u.id===owner && u.role==="client"))
+    if (!order || order.id!==input.orderId || order.userId!==owner || !uniqueUser(doc, owner, "client"))
       return { ok: false, error: "no_order" };
     order.files=order.files ?? [];
     const previous=order.files.find(f=>f.id===input.fileId);

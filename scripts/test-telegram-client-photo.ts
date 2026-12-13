@@ -64,6 +64,13 @@ async function main() {
   db = fixture();
   db.users[1].telegramChatId = "chat-a";
   assert.equal(resolvePhotoTarget(db, "chat-a"), null);
+  db = fixture();
+  db.workOrders[2].id = "new-a";
+  assert.equal(resolvePhotoTarget(db, "chat-a", "new-a"), null);
+  assert.equal(resolvePhotoTarget(db, "chat-a"), null);
+  db = fixture();
+  db.users.push({...db.users[0],role:"mechanic",telegramChatId:undefined});
+  assert.equal(resolvePhotoTarget(db, "chat-a", "old-a"), null);
   console.log("Telegram photo target / ownership / replay / envelope tests passed");
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
