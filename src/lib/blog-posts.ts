@@ -272,25 +272,44 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Ile trwa wymiana paska lub łańcucha rozrządu? Często 1–2 dni robocze. Sprawdź, od czego zależy czas, i zapytaj o koszt oraz termin po VIN w Warszawie Włochach.",
     primaryCta: { href: "/wymiana-rozrzadu-warszawa", label: "Wymiana rozrządu w Warszawie — wycena i termin" },
-    body: `Na wymianę rozrządu w warsztacie często trzeba przewidzieć 1–2 dni robocze. Termin odbioru zależy od wersji silnika, dostępu do rozrządu i dostępności części. W BESS MOTORS w Warszawie Włochach wstępny zakres i termin ustalamy po VIN.
-
-Pasek czy łańcuch — od czego zależy czas?
-• W niektórych silnikach dostęp do paska jest stosunkowo prosty, w innych trzeba zdemontować więcej osprzętu.
-• Wymiana łańcucha może wymagać dodatkowego demontażu i dokładnej kontroli elementów napędu.
-• Gdy zalecana jest wymiana pompy wody, rolek albo napinaczy, zakres ustalamy przed rozpoczęciem pracy.
-• Przy zapieczonych śrubach, uszkodzeniach lub braku części termin może się wydłużyć.
-
-Co obejmuje wstępna wycena?
-Najpierw sprawdzamy markę, model, rocznik, silnik i VIN. Ustalamy zestaw części, wymagane procedury producenta oraz przewidywany czas robocizny. Cena części i robocizny zależy od konkretnego silnika; nie podajemy jednej kwoty dla wszystkich samochodów.
-
-Czy samochód można odebrać tego samego dnia?
-Nie należy zakładać tego bez potwierdzenia terminu. Przy prostszych konstrukcjach bywa to możliwe, lecz przy szerszym zakresie lub oczekiwaniu na części samochód może pozostać w warsztacie dłużej.
-
-Jak przygotować zapytanie?
-Prześlij VIN, aktualny przebieg i informację, czy wymiana ma charakter profilaktyczny, czy pojawiły się objawy problemu. Jeśli masz już kupiony zestaw rozrządu, podaj jego producenta i numery elementów — sprawdzimy możliwość montażu.
-
-Gdzie wykonać wymianę rozrządu w Warszawie?
-BESS MOTORS, Aleja Krakowska 48/52, Warszawa Włochy. Oferujemy ocenę zakresu i indywidualną wycenę przed naprawą. Telefon +48 791 257 229. Umówienie terminu i potwierdzenie dostępności części przed przyjazdem ułatwia planowanie usługi.`,
+    body: "Na wymianę rozrządu w warsztacie często trzeba przewidzieć 1–2 dni robocze. Termin odbioru zależy od wersji silnika, dostępu do rozrządu i dostępności części. W BESS MOTORS w Warszawie Włochach wstępny zakres i termin ustalamy po VIN.",
+    category: "maintenance",
+    sections: [
+      {
+        "heading": "Pasek czy łańcuch — od czego zależy czas?",
+        "paragraphs": [],
+        "bullets": [
+          "W niektórych silnikach dostęp do paska jest stosunkowo prosty, w innych trzeba zdemontować więcej osprzętu.",
+          "Wymiana łańcucha może wymagać dodatkowego demontażu i dokładnej kontroli elementów napędu.",
+          "Gdy zalecana jest wymiana pompy wody, rolek albo napinaczy, zakres ustalamy przed rozpoczęciem pracy.",
+          "Przy zapieczonych śrubach, uszkodzeniach lub braku części termin może się wydłużyć."
+        ]
+      },
+      {
+        "heading": "Co obejmuje wstępna wycena?",
+        "paragraphs": [
+          "Najpierw sprawdzamy markę, model, rocznik, silnik i VIN. Ustalamy zestaw części, wymagane procedury producenta oraz przewidywany czas robocizny. Cena części i robocizny zależy od konkretnego silnika; nie podajemy jednej kwoty dla wszystkich samochodów."
+        ]
+      },
+      {
+        "heading": "Czy samochód można odebrać tego samego dnia?",
+        "paragraphs": [
+          "Nie należy zakładać tego bez potwierdzenia terminu. Przy prostszych konstrukcjach bywa to możliwe, lecz przy szerszym zakresie lub oczekiwaniu na części samochód może pozostać w warsztacie dłużej."
+        ]
+      },
+      {
+        "heading": "Jak przygotować zapytanie?",
+        "paragraphs": [
+          "Prześlij VIN, aktualny przebieg i informację, czy wymiana ma charakter profilaktyczny, czy pojawiły się objawy problemu. Jeśli masz już kupiony zestaw rozrządu, podaj jego producenta i numery elementów — sprawdzimy możliwość montażu."
+        ]
+      },
+      {
+        "heading": "Gdzie wykonać wymianę rozrządu w Warszawie?",
+        "paragraphs": [
+          "BESS MOTORS, Aleja Krakowska 48/52, Warszawa Włochy. Oferujemy ocenę zakresu i indywidualną wycenę przed naprawą. Telefon +48 791 257 229. Umówienie terminu i potwierdzenie dostępności części przed przyjazdem ułatwia planowanie usługi."
+        ]
+      }
+    ],
     relatedHrefs: [
       { href: "/wymiana-rozrzadu-warszawa", label: "Wymiana rozrządu Warszawa" },
       { href: "/wymiana-rozrzadu-warszawa#cena-uslugi", label: "Ceny robocizny za wymianę paska i łańcucha" },
@@ -322,6 +341,90 @@ Aleja Krakowska 48/52, Warszawa Włochy · +48 791 257 229.`,
       { href: "/wymiana-akumulatora-warszawa", label: "Wymiana akumulatora" },
       { href: "/wymiana-alternatora-warszawa", label: "Wymiana alternatora" },
     ],
+  },
+  {
+    "slug": "jak-przygotowac-auto-do-montazu-carplay",
+    "title": "Jak przygotować samochód do montażu CarPlay lub Android Auto?",
+    "date": "2026-12-13",
+    "category": "customization",
+    "excerpt": "Jakie dane i zdjęcia systemu multimedialnego przygotować przed wyceną CarPlay lub Android Auto.",
+    "body": "Przed zakupem modułu lub ekranu warto ustalić wersję fabrycznego systemu multimedialnego. Marka i rocznik nie zawsze wystarczą, ponieważ ten sam model samochodu może mieć kilka wersji wyposażenia.",
+    "sections": [
+      {
+        "heading": "Co sprawdzić w menu samochodu?",
+        "paragraphs": [
+          "Zrób zdjęcie ekranu głównego oraz ekranu informacji o wersji systemu, jeśli jest dostępny. Nie publikuj danych właściciela, zapisanych adresów, numeru VIN ani innych identyfikatorów. Do prywatnej wyceny można przekazać potrzebne dane bezpośrednio warsztatowi."
+        ]
+      },
+      {
+        "heading": "Moduł, kodowanie czy inny ekran?",
+        "paragraphs": [
+          "Dobór rozwiązania zależy od sprzętu i oprogramowania. Nie każdy samochód pozwala aktywować funkcje samym kodowaniem. W innych można rozważyć zgodny moduł współpracujący z fabrycznym ekranem. Przed zakupem trzeba potwierdzić funkcje, sterowanie i zgodność."
+        ]
+      },
+      {
+        "heading": "Jak przygotować zapytanie o montaż?",
+        "paragraphs": [
+          "Podaj markę, model, rocznik, rodzaj telefonu i oczekiwania: CarPlay lub Android Auto, połączenie przewodowe lub bezprzewodowe, zachowanie fabrycznego ekranu i sterowania. Zobacz przykłady na stronie usługi i poproś o indywidualną wycenę."
+        ]
+      }
+    ],
+    "primaryCta": {
+      "href": "/montaz-apple-carplay-warszawa",
+      "label": "Sprawdź montaż i zapytaj o zgodność"
+    },
+    "relatedHrefs": [
+      {
+        "href": "/montaz-apple-carplay-warszawa",
+        "label": "Apple CarPlay i Android Auto"
+      },
+      {
+        "href": "/gallery",
+        "label": "Galeria prac BESS MOTORS"
+      }
+    ]
+  },
+  {
+    "slug": "jak-zaplanowac-gwiezdna-podsufitke",
+    "title": "Jak zaplanować projekt gwiezdnej podsufitki przed montażem?",
+    "date": "2026-12-13",
+    "category": "customization",
+    "excerpt": "Jak wybrać efekt gwiazd, rozmieszczenie punktów i przygotować informacje o dachu samochodu.",
+    "body": "Efekt gwiezdnego nieba warto zaplanować razem z warsztatem, zanim zamówi się zestaw światłowodowy. Liczba punktów, sposób świecenia i konstrukcja dachu decydują o zakresie projektu.",
+    "sections": [
+      {
+        "heading": "Najpierw konstrukcja dachu",
+        "paragraphs": [
+          "Podaj model i rocznik auta oraz informację o szyberdachu lub dachu panoramicznym. Wykonanie wymaga oceny miejsca, mocowań, kurtyn powietrznych i instalacji. Sam wygląd przykładowego projektu nie potwierdza zgodności z innym autem."
+        ]
+      },
+      {
+        "heading": "Rozmieszczenie i efekt światła",
+        "paragraphs": [
+          "Możesz określić oczekiwaną gęstość, kolor, migotanie lub efekt komet. Funkcje te zależą od konkretnego zestawu. Schemat jest punktem wyjścia do rozmowy, a nie projektem wykonawczym."
+        ]
+      },
+      {
+        "heading": "Jak przygotować zdjęcia do wyceny?",
+        "paragraphs": [
+          "Prześlij prywatnie zdjęcie podsufitki i przykładową inspirację. Usuń z fotografii dane osobowe i identyfikatory. Cena i czas montażu wymagają uzgodnienia po ocenie samochodu."
+        ]
+      }
+    ],
+    "primaryCta": {
+      "href": "/gwiezdne-niebo-w-samochodzie-warszawa",
+      "label": "Zobacz realizację i zaplanuj efekt"
+    },
+    "relatedHrefs": [
+      {
+        "href": "/gwiezdne-niebo-w-samochodzie-warszawa#mercedes-amg-g63",
+        "label": "Zdjęcia Mercedes-AMG G 63"
+      },
+      {
+        "href": "/oswietlenie-ambientowe-samochodu-warszawa",
+        "label": "Oświetlenie ambientowe"
+      }
+    ]
   },
 ];
 
