@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { PhoneLink } from "@/components/analytics/PhoneLink";
+import { BookingLink } from "@/components/analytics/BookingLink";
 import { notFound } from "next/navigation";
 import { StructuredData } from "@/components/seo/StructuredData";
 import { blogPosts, getBlogPost } from "@/lib/blog-posts";
 import { buildPageMetadata } from "@/lib/seo-metadata";
-import { blogPostingSchema } from "@/lib/seo-structured-data";
+import { blogPostingSchema, faqPageSchema } from "@/lib/seo-structured-data";
 
 export function generateStaticParams() {
   return blogPosts.map((p) => ({ slug: p.slug }));
@@ -53,7 +54,8 @@ export default async function BlogPostPage({
   return (
     <>
       <StructuredData data={blogPostingSchema(post)} />
-      <article className="pt-28 pb-20 px-4 max-w-3xl mx-auto">
+      {post.faq?.length ? <StructuredData data={faqPageSchema(post.faq)} /> : null}
+      <article lang="pl" className="pt-28 pb-20 px-4 max-w-3xl mx-auto">
         <div className="mb-6 h-1 w-16 bg-bm-red" />
         <nav aria-label="Breadcrumb" className="text-sm text-bm-muted">
           <Link href="/" className="hover:text-bm-red">
@@ -74,6 +76,7 @@ export default async function BlogPostPage({
           ) : null}
         </p>
         <h1 className="font-display text-3xl uppercase text-glow mt-2">{post.title}</h1>
+        <p className="mt-4 text-sm text-bm-muted" data-testid="blog-author">Materiał informacyjny BESS MOTORS · <Link href="/about" className="underline underline-offset-4">O warsztacie</Link></p>
         {post.primaryCta ? (
           <>
             <p className="text-bm-muted mt-6 leading-relaxed">{intro}</p>
@@ -94,6 +97,31 @@ export default async function BlogPostPage({
         ) : (
           <p className="text-bm-muted mt-6 leading-relaxed whitespace-pre-line">{post.body}</p>
         )}
+
+        {post.sections?.length ? (
+          <>
+            <nav aria-label="Spis treści" className="mt-8 rounded-xl border border-bm-border/50 p-5" data-testid="blog-toc">
+              <h2 className="font-semibold text-white">Spis treści</h2>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-bm-copy">
+                {post.sections.map((section, index) => <li key={index}><a href={"#sekcja-" + (index + 1)} className="underline underline-offset-4">{section.heading}</a></li>)}
+                {post.faq?.length ? <li><a href="#pytania" className="underline underline-offset-4">Najczęstsze pytania</a></li> : null}
+              </ol>
+            </nav>
+            {post.sections.map((section, index) => (
+              <section key={index} aria-labelledby={"sekcja-" + (index + 1)} className="mt-8">
+                <h2 id={"sekcja-" + (index + 1)} className="scroll-mt-24 text-xl font-bold text-white">{section.heading}</h2>
+                {section.paragraphs.map((paragraph, i) => <p key={i} className="mt-3 leading-relaxed text-bm-copy">{paragraph}</p>)}
+                {section.bullets?.length ? <ul className="mt-3 list-disc space-y-2 pl-5 text-bm-copy">{section.bullets.map((bullet, i) => <li key={i}>{bullet}</li>)}</ul> : null}
+              </section>
+            ))}
+          </>
+        ) : null}
+        {post.faq?.length ? (
+          <section className="mt-8" aria-labelledby="pytania">
+            <h2 id="pytania" className="scroll-mt-24 text-xl font-bold text-white">Najczęstsze pytania</h2>
+            {post.faq.map(item => <details key={item.q} className="mt-3 rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold">{item.q}</summary><p className="mt-3 text-bm-copy">{item.a}</p></details>)}
+          </section>
+        ) : null}
 
         {post.relatedHrefs?.length ? (
           <section className="mt-10 border-t border-bm-border/50 pt-6" aria-labelledby="related-services">
@@ -116,9 +144,7 @@ export default async function BlogPostPage({
         ) : null}
 
         <p className="mt-10 flex flex-wrap gap-3">
-          <Link href={primaryCta.href} className="btn-primary inline-flex text-sm">
-            {primaryCta.label}
-          </Link>
+          {primaryCta.href.startsWith("/booking") ? <BookingLink href={primaryCta.href} trackSource={"blog_" + post.slug} className="btn-primary inline-flex text-sm">{primaryCta.label}</BookingLink> : <Link href={primaryCta.href} className="btn-primary inline-flex text-sm">{primaryCta.label}</Link>}
           <Link href="/contacts" className="btn-outline inline-flex text-sm">
             Kontakt
           </Link>
