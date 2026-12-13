@@ -24,7 +24,7 @@ export function BookingQuickStart() {
     { label: ui.diagnostic, icon: CircleHelp, href: buildBookingUrl(["computer_diag"]) + "#wybor-uslug", tag: "diagnostics" },
   ];
   return (
-    <section className="mb-8 rounded-[26px] border border-white/10 bg-gradient-to-br from-[#1b2029] to-[#12161d] p-5 sm:p-7" aria-labelledby="booking-quick-heading" data-testid="booking-quick-start">
+    <section className="mb-8 rounded-[26px] border border-white/10 bg-gradient-to-br from-[#1b2029] to-[#12161d] p-4 sm:p-7" aria-labelledby="booking-quick-heading" data-testid="booking-quick-start">
       <p className="text-xs font-bold uppercase tracking-[0.17em] text-bm-accent">{ui.eyebrow}</p>
       <h2 id="booking-quick-heading" className="mt-2 text-xl font-bold tracking-tight text-white sm:text-2xl">{ui.heading}</h2>
       <p className="mt-2 text-sm leading-relaxed text-bm-label">{ui.intro}</p>
@@ -34,7 +34,7 @@ export function BookingQuickStart() {
             key={item.tag}
             href={item.href}
             trackSource={"booking_quick_" + item.tag}
-            className="bm-btn-secondary bm-premium-card flex min-h-[114px] flex-col justify-between p-4 text-white"
+            className="bm-btn-secondary bm-premium-card flex min-h-[88px] flex-col justify-between p-3 text-white sm:min-h-[114px] sm:p-4"
           >
             <span className="flex items-center justify-between"><item.icon size={22} className="text-bm-accent" aria-hidden /><ArrowRight size={17} className="text-bm-label" aria-hidden /></span>
             <span className="text-sm font-bold leading-tight sm:text-base">{item.label}</span>

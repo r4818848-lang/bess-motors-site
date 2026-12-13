@@ -143,7 +143,7 @@ export function FullPriceListView() {
             <select
               aria-label={categoryLabel}
               data-testid="mobile-price-category"
-              className="input-premium block min-h-[44px] w-full min-w-0 bg-bm-card text-sm md:hidden"
+              className="block min-h-11 w-full min-w-0 rounded-xl border border-bm-border bg-bm-card px-3 py-2 text-base font-semibold text-white md:hidden"
               defaultValue=""
               onChange={(event) => {
                 const id = event.currentTarget.value as PriceCategoryId;
