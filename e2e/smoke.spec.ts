@@ -827,17 +827,45 @@ test("customer maintenance estimate selects existing booking items without dupli
 });
 
 test("lighting project preferences update the schematic and the quote link", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/oswietlenie-ambientowe-samochodu-warszawa");
   const ambient = page.getByTestId("lighting-planner-ambient");
   await expect(ambient).toBeVisible();
+  await expect(ambient.getByTestId("planner-preview")).toHaveCount(1);
+  await expect(ambient.getByTestId("ambient-zone-dash")).toHaveAttribute("data-active", "true");
+  await expect(ambient.getByTestId("ambient-zone-doors")).toHaveAttribute("data-active", "true");
+  await expect(ambient.getByTestId("ambient-zone-console")).toHaveAttribute("data-active", "false");
+  await expect(ambient.getByTestId("ambient-zone-feet")).toHaveAttribute("data-active", "false");
   await ambient.getByTestId("planner-color-blue").click();
   await expect(ambient.getByTestId("planner-color-blue")).toHaveAttribute("aria-pressed", "true");
-  await ambient.getByRole("checkbox", { name: "Konsola", exact: true }).check();
-  const ambientQuote = new URL((await ambient.getByTestId("planner-quote").getAttribute("href"))!);
+  await expect(ambient.getByTestId("ambient-strip-dash")).toHaveAttribute("stroke", "#438aff");
+  await ambient.getByRole("checkbox", { name: "Konsola środkowa", exact: true }).check();
+  await ambient.getByRole("checkbox", { name: "Przestrzeń na nogi", exact: true }).check();
+  await expect(ambient.getByTestId("ambient-zone-console")).toHaveAttribute("data-active", "true");
+  await expect(ambient.getByTestId("ambient-zone-feet")).toHaveAttribute("data-active", "true");
+  const askPrice = ambient.getByTestId("planner-quote");
+  await expect(askPrice).toHaveText("Zapytaj o cenę");
+  const call = ambient.getByTestId("planner-call");
+  await expect(call).toHaveText("Zadzwoń");
+  await expect(call).toHaveAttribute("href", "tel:+48791257229");
+  const ambientQuote = new URL((await askPrice.getAttribute("href"))!);
+  expect(ambientQuote.origin).toBe("https://wa.me");
+  expect(ambientQuote.pathname).toBe("/48791257229");
+  expect(ambientQuote.searchParams.get("text")).toContain("Ile kosztuje montaż oświetlenia ambientowego");
   expect(ambientQuote.searchParams.get("text")).toContain("Niebieski");
-  expect(ambientQuote.searchParams.get("text")).toContain("Konsola");
-  for (const name of ["Deska","Drzwi","Konsola"]) await ambient.getByRole("checkbox",{name,exact:true}).uncheck();
+  expect(ambientQuote.searchParams.get("text")).toContain("Deska rozdzielcza, Panele drzwi, Konsola środkowa, Przestrzeń na nogi");
+  expect(ambientQuote.searchParams.get("text")).toContain("Marka, model i rocznik:");
+  for (const zone of ["dash", "doors", "console", "feet"]) {
+    await ambient.getByTestId("ambient-select-" + zone).uncheck();
+    await expect(ambient.getByTestId("ambient-zone-" + zone)).toHaveAttribute("data-active", "false");
+  }
   await expect(ambient.getByTestId("planner-quote")).toHaveCount(0);
+  await expect(call).toBeVisible();
+  await ambient.getByTestId("ambient-select-feet").check();
+  const feetOnly = new URL((await askPrice.getAttribute("href"))!);
+  expect(feetOnly.searchParams.get("text")).toContain("Strefy: Przestrzeń na nogi");
+  expect(feetOnly.searchParams.get("text")).not.toContain("Panele drzwi");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 
   await page.goto("/gwiezdne-niebo-w-samochodzie-warszawa");
   const stars = page.getByTestId("lighting-planner-stars");
