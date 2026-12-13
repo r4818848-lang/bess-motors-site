@@ -41,7 +41,7 @@ export function LightingProjectPlanner({ mode, locale }: { mode: Mode; locale: L
   return <section id="konfigurator" className="mt-12 scroll-mt-24 rounded-2xl border border-white/15 bg-[#171b23] p-5 sm:p-7" aria-labelledby="planner-heading" data-testid={"lighting-planner-" + mode}>
     <h2 id="planner-heading" className="font-display text-2xl font-bold text-white">{c[mode]}</h2>
     <div className="mt-5 grid gap-6 lg:grid-cols-2">
-      <svg viewBox="0 0 360 184" role="img" aria-label={c.notice} className="w-full rounded-xl border border-white/10 bg-[#080b11]">
+      <svg viewBox="0 0 360 184" role="img" aria-label={c.notice} data-testid="planner-preview" className="w-full" rounded-xl border border-white/10 bg-[#080b11]">
         {mode === "ambient" ? <>
           <path d="M22 48 Q180 -2 338 48 L322 150 Q180 174 38 150Z" fill="#222936" stroke="#64748b" strokeWidth="2"/>
           <path d="M54 68 Q180 38 306 68 L296 101 Q180 85 64 101Z" fill="#101620" stroke="#596578"/>
@@ -55,9 +55,9 @@ export function LightingProjectPlanner({ mode, locale }: { mode: Mode; locale: L
           </g>
         </> : <>
           <rect x="20" y="15" width="320" height="154" rx="28" fill="#101620" stroke="#64748b" strokeWidth="2"/>
-          {dots.slice(0, [32,64,96][density]).filter(p => roof !== 1 || p.x < 112 || p.x > 248 || p.y < 53 || p.y > 125).map((p,i) => <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={color} opacity={twinkle && i % 3 === 0 ? 0.38 : 0.95}/>)}
+          {dots.slice(0, [32,64,96][density]).filter(p => roof !== 1 || p.x < 112 || p.x > 248 || p.y < 53 || p.y > 125).map((p,i) => <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={color} className={twinkle && i % 3 === 0 ? "motion-safe:animate-pulse" : undefined} opacity={twinkle && i % 3 === 0 ? 0.55 : 0.95}/>)}
           {roof === 1 ? <rect x="112" y="53" width="136" height="72" rx="12" fill="#080b11" stroke="#64748b" strokeDasharray="4 4"/> : null}
-          {comet ? Array.from({length: 9}, (_, i) => <circle key={i} cx={46+i*9} cy={142-i*4} r={0.8+i*0.12} fill={color} opacity={0.2+i*0.09}/>) : null}
+          {comet ? Array.from({length: 9}, (_, i) => <circle key={i} cx={46+i*6} cy={146-i*3} r={0.8+i*0.12} fill={color} opacity={0.2+i*0.09}/>) : null}
         </>}
       </svg>
       <div className="space-y-4">
