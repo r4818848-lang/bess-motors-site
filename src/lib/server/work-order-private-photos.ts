@@ -112,7 +112,8 @@ export function createPrivatePhotoStorage(config = getSupabaseConfig(), fetchImp
     return data?.id === PRIVATE_PHOTO_BUCKET && data.public === false;
   };
   const read = async (path: string) => {
-    const res = await request("object/" + PRIVATE_PHOTO_BUCKET + "/" + path);
+    // Use the documented authenticated download endpoint, not the public object route.
+    const res = await request("object/authenticated/" + PRIVATE_PHOTO_BUCKET + "/" + path);
     if (!res?.ok || res.headers.get("content-type")?.split(";")[0] !== "image/jpeg") return null;
     const bytes = await readBoundedBody(res.body);
     return bytes && bytes[0]===255 && bytes[1]===216 && bytes[2]===255 ? bytes : null;

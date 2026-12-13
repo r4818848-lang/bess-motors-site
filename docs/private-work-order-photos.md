@@ -12,3 +12,9 @@ Private Storage bucket: `work-order-private-photos`. New CRM attachments contain
 4. To stop new uploads, disable both flags and rebuild. Previously stored photos still require authenticated reads; do not make the bucket public or delete it on rollback. Do not use the historical public URL helper for these photos.
 
 Tests use an injected storage and CRM transport, not real customer data. Passing CI does not establish a live private bucket or live integration.
+
+## Additional release validation
+
+The CI job `private-storage-http` starts a fresh, unlinked Supabase CLI 2.84.2 project on a disposable runner. Its binary is pinned to the official release archive checksum. It exercises the real local Auth and Storage HTTP APIs, with synthetic images, a synthetic login and an in-memory CRM fixture. No hosted project keys are read. It validates direct download, public and signed URLs, upload/overwrite/delete/list restrictions, bucket limits, server access, deduplication and the application attachment adapter. The PostgreSQL RLS-only test is retained. CI must actually pass; this is not production activation or physical Android/iPhone upload testing.
+
+**Additional application authorization gate:** the legacy full-snapshot `/api/crm-db` interface currently returns full user records and permits a mechanic to submit changes to assignment/identity fields. The private-photo adapter checks the current order assignment and owner, but this boundary is insufficient while an untrusted staff snapshot can alter those authorities or expose credentials. Before enabling uploads, restrict staff snapshot authority and credential exposure, audit other identity/assignment mutation paths, and regression-test attempted reassignment, deletion, user impersonation and stale saves. Do not activate the pilot on the assumption that Storage RLS alone solves application authorization.
