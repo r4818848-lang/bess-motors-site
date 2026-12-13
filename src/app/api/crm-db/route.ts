@@ -3,6 +3,7 @@ import { verifyToken } from "@/lib/server/verify-session";
 import type { Database } from "@/lib/store";
 import { cloudGetCrmStore, commitCrmSnapshot, isSupabaseConfigured } from "@/lib/server/crm-cloud";
 import { preserveVerifiedAcquisitionForStaff } from "@/lib/attribution-access";
+import { preservePrivateOrderPhotos } from "@/lib/private-order-photo-metadata";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -95,6 +96,8 @@ export async function PUT(req: Request) {
         mergeCloudDocuments(before.doc, incoming, { lastCloudSyncedAt })
       )
     : incoming;
+  // The generic browser snapshot cannot create, replace or remove private storage references.
+  payload.workOrders = preservePrivateOrderPhotos(payload.workOrders, before?.doc?.workOrders ?? []);
   const { runCrmAutomation } = await import("@/lib/crm-automation");
   runCrmAutomation(payload, before?.doc ?? null);
   if (before?.doc) {

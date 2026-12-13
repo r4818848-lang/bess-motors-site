@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { getSessionRole } from "@/lib/auth";
+import { staffCrmFetch } from "@/lib/crm-staff-fetch";
+import { clientAuthenticatedFetch } from "@/lib/client-authenticated-fetch";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ZoomIn, Camera } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
@@ -8,22 +11,60 @@ import type { AttachedFile } from "@/lib/store";
 
 interface Props {
   files: AttachedFile[];
+  orderId?: string;
+  includeInternal?: boolean;
+  includeOther?: boolean;
   className?: string;
   variant?: "premium" | "form";
 }
 
 function fileImageSrc(f: AttachedFile): string | undefined {
-  return f.storageUrl || f.dataUrl;
+  return f.privatePhotoOwner !== undefined ? undefined : f.storageUrl || f.dataUrl;
+}
+
+function canDisplay(f: AttachedFile) {
+  return f.privatePhotoOwner !== undefined || Boolean(fileImageSrc(f));
+}
+function PhotoImage({ file, orderId, className }: { file: AttachedFile; orderId?: string; className: string }) {
+  const [objectUrl, setObjectUrl] = useState<string>();
+  const { locale } = useI18n();
+  const privatePhoto = file.privatePhotoOwner !== undefined;
+  useEffect(() => {
+    if (!privatePhoto || !orderId) return;
+    let active = true;
+    let url: string | undefined;
+    setObjectUrl(undefined);
+    const query = new URLSearchParams({ orderId, fileId: file.id });
+    const load = getSessionRole() === "client" ? clientAuthenticatedFetch : staffCrmFetch;
+    void (async () => {
+      const result = await load("/api/crm/work-order-photos?" + query, { cache: "no-store" });
+      if (!result?.ok || result.headers.get("content-type") !== "image/jpeg") return;
+      const blob = await result.blob();
+      if (!active) return;
+      url = URL.createObjectURL(blob);
+      setObjectUrl(url);
+    })().catch(() => {});
+    return () => { active = false; if (url) URL.revokeObjectURL(url); };
+  }, [privatePhoto, orderId, file.id, file.privatePhotoOwner]);
+  const src = privatePhoto ? objectUrl : fileImageSrc(file);
+  if (!src) return <span className="flex items-center justify-center h-full p-3 text-xs text-bm-muted" role="status">
+    {locale === "ru" ? "Приватное фото" : locale === "en" ? "Private photo" : "Prywatne zdjęcie"}
+  </span>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt={file.name} className={className} />;
 }
 
 function byCategory(files: AttachedFile[], cats: AttachedFile["category"][]) {
   return files.filter(
-    (f) => f.type === "image" && fileImageSrc(f) && cats.includes(f.category)
+    (f) => f.type === "image" && canDisplay(f) && cats.includes(f.category)
   );
 }
 
 export function WorkOrderPhotoGallery({
   files,
+  orderId,
+  includeInternal = false,
+  includeOther = false,
   className = "",
   variant = "premium",
 }: Props) {
@@ -37,16 +78,16 @@ export function WorkOrderPhotoGallery({
   const other = files.filter(
     (f) =>
       f.type === "image" &&
-      fileImageSrc(f) &&
+      canDisplay(f) &&
       f.category !== "before" &&
       f.category !== "after" &&
-      f.category !== "internal"
+      (includeInternal || f.category !== "internal")
   );
 
   const sections = [
     { key: "before", label: p.photosBefore, items: before },
     { key: "after", label: p.photosAfter, items: after },
-    ...(isForm ? [] : [{ key: "other", label: p.photosOther, items: other }]),
+    ...(isForm && !includeOther ? [] : [{ key: "other", label: p.photosOther, items: other }]),
   ].filter((s) => s.items.length > 0);
 
   const onDrop = useCallback((e: React.DragEvent) => {
@@ -108,12 +149,7 @@ export function WorkOrderPhotoGallery({
                   transition={isForm ? undefined : { delay: i * 0.04 }}
                   whileHover={isForm ? undefined : { scale: 1.03 }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={fileImageSrc(f)}
-                    alt={f.name}
-                    className="w-full h-full object-cover"
-                  />
+                  <PhotoImage file={f} orderId={orderId} className="w-full h-full object-cover" />
                   {!isForm && (
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-2">
                       <span className="text-[9px] text-white truncate max-w-[70%]">
@@ -130,7 +166,7 @@ export function WorkOrderPhotoGallery({
       </div>
 
       <AnimatePresence>
-        {preview && fileImageSrc(preview) && (
+        {preview && canDisplay(preview) && (
           <motion.div
             className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/92 backdrop-blur-md"
             initial={{ opacity: 0 }}
@@ -152,12 +188,7 @@ export function WorkOrderPhotoGallery({
               exit={{ scale: 0.9 }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={fileImageSrc(preview)}
-                alt={preview.name}
-                className="w-full h-auto max-h-[85vh] object-contain bg-bm-black"
-              />
+              <PhotoImage file={preview} orderId={orderId} className="w-full h-auto max-h-[85vh] object-contain bg-bm-black" />
               <p className="absolute bottom-0 left-0 right-0 py-3 px-4 text-center text-xs text-bm-silver bg-gradient-to-t from-black to-transparent">
                 {preview.name} · {p.fullscreen}
               </p>

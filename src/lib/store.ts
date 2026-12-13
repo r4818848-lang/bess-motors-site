@@ -211,8 +211,10 @@ export interface AttachedFile {
   type: "pdf" | "image" | "video" | "document";
   category: FileCategory;
   dataUrl?: string;
-  /** Supabase Storage public URL when uploaded */
+  /** Legacy URL. New private photos never set storageUrl or dataUrl. */
   storageUrl?: string;
+  /** Original client identity, set only by the authenticated server photo endpoint. */
+  privatePhotoOwner?: string;
   uploadedAt: string;
 }
 

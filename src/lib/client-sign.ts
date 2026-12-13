@@ -150,7 +150,10 @@ export function sliceForClient(db: Database, userId: string): ClientPortalSlice 
   return {
     user,
     vehicles: db.vehicles.filter((v) => v.userId === userId),
-    workOrders: db.workOrders.filter((o) => o.userId === userId),
+    workOrders: db.workOrders.filter((o) => o.userId === userId).map(o => ({
+      ...o,
+      files: (o.files ?? []).filter(f => f.category !== "internal" && (f.privatePhotoOwner === undefined || f.privatePhotoOwner === userId)),
+    })),
     appointments: db.appointments.filter(
       (a) =>
         a.userId === userId ||

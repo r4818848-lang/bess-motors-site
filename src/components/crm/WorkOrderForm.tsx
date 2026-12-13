@@ -62,6 +62,7 @@ import { Button } from "@/components/ui/Button";
 import { PriceNumberInput } from "@/components/ui/PriceNumberInput";
 import { VehicleClientEditor } from "@/components/crm/VehicleClientEditor";
 import { WorkOrderDocumentActions } from "@/components/work-order/WorkOrderDocumentActions";
+import { WorkOrderPhotoGallery } from "@/components/work-order/WorkOrderPhotoGallery";
 import { CrmMessageTemplates } from "@/components/crm/CrmMessageTemplates";
 import { WorkOrderAuditPanel } from "@/components/crm/WorkOrderAuditPanel";
 import { WorkOrderChecklistPanel } from "@/components/crm/WorkOrderChecklistPanel";
@@ -156,6 +157,8 @@ export function WorkOrderForm({
   const [editTab, setEditTab] = useState<EditTab>("client");
   const [saveError, setSaveError] = useState("");
   const [enriching, setEnriching] = useState(false);
+  const photoUploadBusy = useRef(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
   const [enrichMessage, setEnrichMessage] = useState("");
   const enrichInputRef = useRef<HTMLInputElement>(null);
 
@@ -306,38 +309,76 @@ export function WorkOrderForm({
     }
   };
 
-  const handleFileUpload = (
+  const privatePhotoUi = process.env.NEXT_PUBLIC_WORK_ORDER_PRIVATE_PHOTOS === "true";
+  const photoText = locale === "ru" ? {
+    saveFirst: "Сначала сохраните заказ, затем добавьте приватные фотографии.",
+    failed: "Не удалось безопасно сохранить фото. Допустимы JPEG, PNG и WebP до 4 МБ. Повторите попытку.",
+    waiting: "Загрузка фотографий…",
+    retained: "Приватная фотография",
+  } : locale === "en" ? {
+    saveFirst: "Save the order first, then attach private photos.",
+    failed: "Private photo upload failed. Use JPEG, PNG or WebP up to 4 MB and retry.",
+    waiting: "Uploading photos…",
+    retained: "Private photo",
+  } : {
+    saveFirst: "Najpierw zapisz zlecenie, a potem dodaj prywatne zdjęcia.",
+    failed: "Nie udało się bezpiecznie zapisać zdjęcia. Użyj JPEG, PNG lub WebP do 4 MB i spróbuj ponownie.",
+    waiting: "Przesyłanie zdjęć…",
+    retained: "Prywatne zdjęcie",
+  };
+  const handleFileUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
     category: AttachedFile["category"]
   ) => {
-    const files = e.target.files;
-    if (!files?.length) return;
-    Array.from(files).forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const type: AttachedFile["type"] = file.type.startsWith("image/")
-          ? "image"
-          : file.type.startsWith("video/")
-            ? "video"
-            : file.type === "application/pdf"
-              ? "pdf"
-              : "document";
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (!files.length || photoUploadBusy.current) return;
+    if (privatePhotoUi) {
+      photoUploadBusy.current = true;
+      setPhotoUploading(true);
+      setSaveError("");
+    }
+    try {
+      for (const file of files) {
+        const photo = file.type.startsWith("image/") || /\.(?:jpe?g|png|webp|heic|heif|avif|gif|bmp|tiff?|svg)$/i.test(file.name);
+        if (privatePhotoUi && photo) {
+          if (isNew || !orderId) { setSaveError(photoText.saveFirst); continue; }
+          if (file.size < 1 || file.size > 4 * 1024 * 1024) { setSaveError(photoText.failed); continue; }
+          const query = new URLSearchParams({ orderId, category, uploadId: crypto.randomUUID() });
+          const response = await staffCrmFetch("/api/crm/work-order-photos?" + query, {
+            method: "POST", headers: { "Content-Type": file.type || "application/octet-stream" }, body: file,
+          });
+          const result = await response?.json().catch(() => null) as { ok?: boolean; file?: AttachedFile } | null | undefined;
+          if (!response?.ok || !result?.ok || !result.file?.privatePhotoOwner) {
+            setSaveError(photoText.failed);
+            continue;
+          }
+          const attached = result.file;
+          setOrder(o => ({ ...o, files: o.files.some(f => f.id === attached.id) ? o.files : [...o.files, attached] }));
+          continue;
+        }
+        // Unchanged legacy flow for non-photo attachments and the disabled pilot.
+        const dataUrl = await new Promise<string | null>(resolve => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(file);
+        });
+        if (!dataUrl) { setSaveError(photoText.failed); continue; }
+        const type: AttachedFile["type"] = file.type.startsWith("image/") ? "image" :
+          file.type.startsWith("video/") ? "video" : file.type === "application/pdf" ? "pdf" : "document";
         const attached: AttachedFile = {
-          id: `f-${Date.now()}-${Math.random()}`,
-          name: file.name,
-          type,
-          category,
-          dataUrl: reader.result as string,
+          id: `f-${Date.now()}-${Math.random()}`, name: file.name, type, category, dataUrl,
           uploadedAt: new Date().toISOString(),
         };
-        setOrder((o) => ({ ...o, files: [...o.files, attached] }));
-      };
-      reader.readAsDataURL(file);
-    });
-    e.target.value = "";
+        setOrder(o => ({ ...o, files: [...o.files, attached] }));
+      }
+    } catch { setSaveError(photoText.failed); }
+    finally { photoUploadBusy.current = false; setPhotoUploading(false); }
   };
 
   const persistOrder = async (draft: WorkOrder, opts?: { close?: boolean }) => {
+    if (photoUploadBusy.current) { setSaveError(photoText.waiting); return false; }
     if (!draft.userId || !draft.vehicleId) {
       setSaveError(w.selectClientVehicle);
       if (isNew) setCreateStep("client");
@@ -1240,7 +1281,8 @@ export function WorkOrderForm({
                 multiple
                 accept={cat === "repair" ? "video/*,image/*" : "image/*,application/pdf,.doc,.docx"}
                 className="hidden"
-                onChange={(e) => handleFileUpload(e, cat)}
+                disabled={photoUploading}
+                onChange={(e) => void handleFileUpload(e, cat)}
               />
             </label>
           ))}
@@ -1254,6 +1296,10 @@ export function WorkOrderForm({
           />
           {w.showInGallery}
         </label>
+        {photoUploading && <p role="status" className="text-sm text-bm-muted">{photoText.waiting}</p>}
+        {order.files.some(f => f.privatePhotoOwner !== undefined) && (
+          <WorkOrderPhotoGallery files={order.files.filter(f => f.privatePhotoOwner !== undefined)} orderId={order.id} includeInternal />
+        )}
         {order.files.length > 0 && (
           <ul className="grid sm:grid-cols-2 gap-2 text-sm mt-4">
             {order.files.map((f) => (
@@ -1261,15 +1307,14 @@ export function WorkOrderForm({
                 <span className="truncate">
                   [{f.category}] {f.name}
                 </span>
-                <button
-                  type="button"
-                  className="text-bm-red ml-2"
-                  onClick={() =>
-                    setOrder({ ...order, files: order.files.filter((x) => x.id !== f.id) })
-                  }
-                >
-                  <X size={14} />
-                </button>
+                {f.privatePhotoOwner !== undefined ? (
+                  <span className="ml-2 text-xs text-bm-muted">{photoText.retained}</span>
+                ) : (
+                  <button type="button" className="text-bm-red ml-2"
+                    onClick={() => setOrder(o => ({ ...o, files: o.files.filter(x => x.id !== f.id) }))}>
+                    <X size={14} />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
