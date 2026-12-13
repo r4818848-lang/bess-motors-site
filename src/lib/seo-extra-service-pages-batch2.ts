@@ -774,8 +774,8 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
         a: L("Kit to rozwiązanie awaryjne. Potem warto zdjąć oponę i ocenić uszkodzenie w warsztacie.", "Герметик — временно; потом нужна оценка в сервисе.", "Sealant is an emergency fix. Afterwards the tyre should be inspected in the workshop.", "Герметик — временно; потом нужна оценка в сервисе."),
       },
       {
-        q: L("Ile to kosztuje?", "Сколько стоит?", "How much does it cost?", "Сколько стоит?"),
-        a: L("Orientacyjnie od ceny naprawy przebicia w cenniku. Potwierdzimy po oględzinach.", "От цены в прайсе — подтвердим после осмотра.", "From the puncture-repair price on the list. We confirm after inspection.", "От цены в прайсе — подтвердим після осмотра."),
+        q: L("Ile kosztuje naprawa przebitej opony w Warszawie?", "Сколько стоит ремонт прокола шины в Варшаве?", "How much does puncture repair cost in Warsaw?", "Скільки коштує ремонт проколу шини у Варшаві?"),
+        a: L(`Robocizna przy naprawie przebicia to ${TIRE_PROMO_EXTRAS.punctureRepairZl} zł: zdjęcie koła, demontaż opony, naprawa, montaż i wyważanie. Najpierw oceniamy, czy uszkodzenie nadaje się do bezpiecznej naprawy.`, `Работа по ремонту прокола — ${TIRE_PROMO_EXTRAS.punctureRepairZl} zł: снятие колеса, демонтаж шины, ремонт, монтаж и балансировка. Сначала проверяем возможность безопасного ремонта.`, `Puncture repair labour is ${TIRE_PROMO_EXTRAS.punctureRepairZl} zł, including wheel removal, tyre removal, repair, refitting and balancing. We first assess whether a safe repair is possible.`, `Робота з ремонту проколу — ${TIRE_PROMO_EXTRAS.punctureRepairZl} zł: зняття колеса, демонтаж шини, ремонт, монтаж і балансування. Спочатку оцінюємо можливість безпечного ремонту.`),
       },
     ],
   },
@@ -783,35 +783,35 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
   "wymiana-klockow-hamulcowych-warszawa": {
     bookServiceId: "brakePads",
     contentServiceId: "brakePads",
-    faqDuration: L("Wymiana klocków zwykle 1–2 godziny na oś.", "Замена колодок обычно 1–2 часа на ось.", "Replacement usually 1–2 hours", "Заміна колодок зазвичай 1–2 год на ось."),
+    faqDuration: L("Wymiana klocków zwykle 1–2 godziny na oś.", "Замена колодок обычно 1–2 часа на ось.", "Brake-pad replacement usually takes 1–2 hours per axle.", "Заміна гальмівних колодок зазвичай триває 1–2 години на вісь."),
     price: {
           fromZl: 100,
           compareAtZl: 120,
           priceFrom: true,
           materialsExtra: true,
-          note: L("Robocizna klocków przód od 100 zł (kod BessMotors). Części osobno po akceptacji. Tarcze oceniamy przed montażem.", "Работа передних колодок от 100 zł (код BessMotors). Детали отдельно.", "Labour days 100 zł ( BessMotors). parts", "Робота передних колодок от 100 zł (код BessMotors). Детали отдельно."),
+          note: L("Robocizna klocków przód od 100 zł (kod BessMotors). Części osobno po akceptacji. Tarcze oceniamy przed montażem.", "Работа передних колодок от 100 zł (код BessMotors). Детали отдельно.", "Front brake-pad labour starts at 100 zł with the BessMotors code. Parts are quoted separately for approval. We assess the discs before fitting.", "Вартість роботи із заміни передніх колодок від 100 zł за кодом BessMotors. Запчастини окремо після погодження. Перед монтажем перевіряємо диски."),
           includes: [
-            L("Pomiar grubości klocków i tarcz", "Замер колодок и дисков", "And", "Замер колодок і дисков"),
-            L("Wymiana klocków według wyceny", "Замена колодок по смете", "Replacement quote", "Заміна колодок по смете"),
-            L("Kontrola przewodów i płynu", "Проверка трубок и жидкости", "And", "Проверка трубок і жидкости"),
+            L("Pomiar grubości klocków i tarcz", "Замер колодок и дисков", "Measuring pad and disc thickness", "Вимірювання товщини колодок і дисків"),
+            L("Wymiana klocków według wyceny", "Замена колодок по смете", "Replacing pads according to the agreed quote", "Заміна колодок згідно з узгодженим кошторисом"),
+            L("Kontrola przewodów i płynu", "Проверка трубок и жидкости", "Checking brake lines and fluid", "Перевірка гальмівних магістралей і рідини"),
           ],
         },
     education: [
       {
-        title: L("Wymiana klocków w BESS MOTORS", "Замена колодок", "Replacement", "Заміна колодок"),
-        body: L("Wymieniamy klocki przód i tył. Przed startem mierzymy tarcze — jeśli są w normie, nie dokładamy niepotrzebnej wymiany.", "Меняем колодки; диски меряем до решения о замене.", "; replacement", "Меняем колодки; диски меряем до решения о замене."),
+        title: L("Wymiana klocków w BESS MOTORS", "Замена колодок", "Brake-pad replacement at BESS MOTORS", "Заміна колодок у BESS MOTORS"),
+        body: L("Wymieniamy klocki przód i tył. Przed startem mierzymy tarcze — jeśli są w normie, nie dokładamy niepotrzebnej wymiany.", "Меняем колодки; диски меряем до решения о замене.", "We replace front and rear pads. Before starting, we measure the discs; if they are within specification, we do not add unnecessary disc replacement.", "Замінюємо передні та задні колодки. Перед початком вимірюємо диски; якщо вони в межах норми, не додаємо непотрібну заміну."),
       },
       {
-        title: L("Kiedy wymieniać klocki?", "Когда менять", "When", "Коли менять"),
-        body: L("Pisk, metaliczny dźwięk, dłuższa droga hamowania, kontrolka zużycia albo cienka okładzina przy przeglądzie.", "Скрип, металлический звук, увеличенный путь торможения.", "Details and quote at BESS MOTORS — Aleja Krakowska 48/52. Call +48 791 257 229.", "Скрип, металлический звук, увеличенный путь торможения."),
+        title: L("Kiedy wymieniać klocki?", "Когда менять", "When should brake pads be replaced?", "Коли потрібно замінювати гальмівні колодки?"),
+        body: L("Pisk, metaliczny dźwięk, dłuższa droga hamowania, kontrolka zużycia albo cienka okładzina przy przeglądzie.", "Скрип, металлический звук, увеличенный путь торможения.", "Squealing, metallic noise, longer braking distances, a wear warning or thin friction material during inspection are reasons to have the brakes checked.", "Скрип, металевий звук, збільшення гальмівного шляху, індикатор зносу або тонкі накладки під час огляду є приводами для перевірки гальм."),
       },
       {
-        title: L("Objawy", "Симптомы", "Symptoms", "Симптомы"),
-        body: L("Piszczenie, auto ściąga przy hamowaniu, wibracje na pedale (często tarcze), spadek skuteczności.", "Скрип, увод, вибрации педали, слабые тормоза.", "Brake", "Скрип, увод, вибрации педали, слабые гальма."),
+        title: L("Objawy", "Симптомы", "Symptoms", "Ознаки"),
+        body: L("Piszczenie, auto ściąga przy hamowaniu, wibracje na pedale (często tarcze), spadek skuteczności.", "Скрип, увод, вибрации педали, слабые тормоза.", "Squealing, pulling to one side when braking, pedal vibration and reduced braking effectiveness require diagnosis; the discs may also be involved.", "Скрип, відведення авто вбік при гальмуванні, вібрації педалі та зниження ефективності потребують діагностики; причиною можуть бути також диски."),
       },
       {
-        title: L("Czas i koszt", "Срок и цена", "Time and price", "Срок і ціна"),
-        body: L("1–2 h na oś. Robocizna od 100 zł + klocki. Potwierdzamy zakres przed montażem.", "1–2 ч на ось. Работа от 100 zł + колодки.", "1–2 . labour 100 zł +", "1–2 ч на ось. Робота от 100 zł + колодки."),
+        title: L("Czas i koszt", "Срок и цена", "Time and cost", "Тривалість і вартість"),
+        body: L("1–2 h na oś. Robocizna od 100 zł + klocki. Potwierdzamy zakres przed montażem.", "1–2 ч на ось. Работа от 100 zł + колодки.", "Typically 1–2 hours per axle. Labour starts at 100 zł plus pads; we confirm the scope before fitting.", "Зазвичай 1–2 години на вісь. Робота від 100 zł плюс колодки. Обсяг погоджуємо до монтажу."),
       },
       {
         title: L("Dlaczego BESS MOTORS", "Почему BESS MOTORS", "Why BESS MOTORS", "Чому BESS MOTORS"),
@@ -820,16 +820,16 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
     ],
     faqExtra: [
       {
-        q: L("Czy zawsze z tarczami?", "Всегда с дисками?", "Details and quote at BESS MOTORS — Aleja Krakowska 48/52. Call +48 791 257 229.", "Всегда с дисками?"),
-        a: L("Nie. Jeśli tarcze mają zapas grubości i nie biją — wymieniamy same klocki.", "Нет — если диски в норме, меняем только колодки.", "No — if", "Ні — якщо диски в норме, міняємо только колодки."),
+        q: L("Czy zawsze z tarczami?", "Всегда с дисками?", "Do the brake discs always need replacement too?", "Чи завжди потрібно замінювати також диски?"),
+        a: L("Nie. Jeśli tarcze mają zapas grubości i nie biją — wymieniamy same klocki.", "Нет — если диски в норме, меняем только колодки.", "No. If the discs have sufficient remaining thickness and are within specification, pads can be replaced on their own.", "Ні. Якщо диски мають достатню товщину та відповідають нормі, можна замінити лише колодки."),
       },
       {
-        q: L("Przód i tył naraz?", "Перед и зад сразу?", "Before and ?", "Перед і зад сразу?"),
-        a: L("Często zużywają się różnie. Oceniamy obie osie i proponujemy sensowny zakres.", "Оцениваем обе оси и предлагаем объём.", "And", "Оцениваем обе оси і пропонуємо объём."),
+        q: L("Przód i tył naraz?", "Перед и зад сразу?", "Do front and rear pads need replacement together?", "Чи потрібно міняти передні й задні колодки одночасно?"),
+        a: L("Często zużywają się różnie. Oceniamy obie osie i proponujemy sensowny zakres.", "Оцениваем обе оси и предлагаем объём.", "They often wear at different rates. We assess both axles and propose the necessary work.", "Вони часто зношуються нерівномірно. Перевіряємо обидві осі та пропонуємо необхідний обсяг робіт."),
       },
       {
-        q: L("Jak umówić?", "Как записаться?", "How booking?", "Как записаться?"),
-        a: L("Online, telefon +48 791 257 229 albo WhatsApp.", "Онлайн, телефон +48 791 257 229 или WhatsApp.", "+48 791 257 229 or WhatsApp", "Онлайн, телефон +48 791 257 229 або WhatsApp."),
+        q: L("Jak umówić?", "Как записаться?", "How do I book?", "Як записатися?"),
+        a: L("Online, telefon +48 791 257 229 albo WhatsApp.", "Онлайн, телефон +48 791 257 229 или WhatsApp.", "Book online, call +48 791 257 229 or use WhatsApp.", "Запис онлайн, телефоном +48 791 257 229 або через WhatsApp."),
       },
     ],
   },
@@ -1208,34 +1208,34 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
   "wymiana-filtrow-warszawa": {
     bookServiceId: "filters",
     contentServiceId: "filters",
-    faqDuration: L("Wymiana filtrów zwykle 30–60 minut — zależnie od liczby filtrów.", "Замена фильтров обычно 30–60 минут.", "Replacement filter usually 30–60 min", "Заміна фільтров зазвичай 30–60 минут."),
+    faqDuration: L("Wymiana filtrów zwykle 30–60 minut — zależnie od liczby filtrów.", "Замена фильтров обычно 30–60 минут.", "Filter replacement usually takes 30–60 minutes, depending on the number of filters.", "Заміна фільтрів зазвичай триває 30–60 хвилин залежно від їх кількості."),
     price: {
           fromZl: getPriceItem("air_filter")?.basePrice ?? 30,
           priceFrom: true,
           materialsExtra: true,
-          note: L("Orientacyjnie od wymiany filtra powietrza w cenniku. Kabinowy, paliwa i olejowy — według osobnych pozycji. Filtry jako części osobno.", "Ориентировочно от воздушного фильтра в прайсе. Остальные — отдельные позиции.", "Filter price list. —", "Ориентировочно от воздушного фільтра в прайсе. Остальные — отдельные позиции."),
+          note: L("Orientacyjnie od wymiany filtra powietrza w cenniku. Kabinowy, paliwa i olejowy — według osobnych pozycji. Filtry jako części osobno.", "Ориентировочно от воздушного фильтра в прайсе. Остальные — отдельные позиции.", "The indicative labour price starts with the air-filter entry in the price list. Cabin, fuel and oil filters have separate labour prices; parts are charged separately.", "Орієнтовна вартість роботи починається з позиції заміни повітряного фільтра. Салонний, паливний та оливний фільтри мають окремі тарифи; запчастини оплачуються окремо."),
           includes: [
-            L("Dobór filtrów po VIN", "Подбор фильтров по VIN", "Filter by VIN", "Подбор фільтров по VIN"),
-            L("Wymiana uzgodnionych filtrów", "Замена согласованных фильтров", "Replacement filter", "Заміна согласованных фільтров"),
-            L("Kontrola stanu po montażu", "Проверка после монтажа", "After", "Проверка після монтажа"),
+            L("Dobór filtrów po VIN", "Подбор фильтров по VIN", "Selecting filters by VIN", "Підбір фільтрів за VIN"),
+            L("Wymiana uzgodnionych filtrów", "Замена согласованных фильтров", "Replacement of the agreed filters", "Заміна узгоджених фільтрів"),
+            L("Kontrola stanu po montażu", "Проверка после монтажа", "Checking the condition after fitting", "Перевірка стану після встановлення"),
           ],
         },
     education: [
       {
-        title: L("Jakie filtry wymieniamy?", "Какие фильтры", "Filter", "Какие фільтры"),
-        body: L("Powietrza, kabinowy (pyłkowy), paliwa i filtr oleju (często z wymianą oleju). Zakres wybierasz przy zapisie.", "Воздушный, салонный, топливный, масляный.", "Oil", "Воздушный, салонный, топливный, масляный."),
+        title: L("Jakie filtry wymieniamy?", "Какие фильтры", "Which filters do we replace?", "Які фільтри замінюємо?"),
+        body: L("Powietrza, kabinowy (pyłkowy), paliwa i filtr oleju (często z wymianą oleju). Zakres wybierasz przy zapisie.", "Воздушный, салонный, топливный, масляный.", "Air, cabin (pollen), fuel and oil filters, often together with an oil change. Choose the scope when booking.", "Повітряний, салонний, паливний та оливний фільтри (часто разом із заміною оливи). Обсяг робіт обираєте під час запису."),
       },
       {
-        title: L("Kiedy wymieniać?", "Когда менять", "When", "Коли менять"),
-        body: L("Według interwału, przy spadku dynamiki, zapachu w kabinie, ostrzeżeniach serwisowych albo po zakupie auta.", "По регламенту, запах в салоне, потеря динамики, после покупки.", "After", "По регламенту, запах в салоне, потеря динамики, після покупки."),
+        title: L("Kiedy wymieniać?", "Когда менять", "When should filters be replaced?", "Коли замінювати фільтри?"),
+        body: L("Według interwału, przy spadku dynamiki, zapachu w kabinie, ostrzeżeniach serwisowych albo po zakupie auta.", "По регламенту, запах в салоне, потеря динамики, после покупки.", "Follow the vehicle's service intervals. Reduced performance, unpleasant cabin smells or service reminders can warrant a check, as can buying a used car.", "Дотримуйтеся регламенту автомобіля. Падіння потужності, запах у салоні, нагадування про сервіс або купівля вживаного авто є приводом для перевірки."),
       },
       {
-        title: L("Objawy brudnych filtrów", "Симптомы", "Symptoms", "Симптомы"),
-        body: L("Słabsze przyspieszenie, wyższe spalanie, parujące szyby, nieprzyjemny zapach z nawiewu.", "Слабый разгон, расход, запотевание, запах из климатa.", "Details and quote at BESS MOTORS — Aleja Krakowska 48/52. Call +48 791 257 229.", "Слабый разгон, расход, запотевание, запах из климатa."),
+        title: L("Objawy brudnych filtrów", "Симптомы", "Signs of dirty filters", "Ознаки забруднених фільтрів"),
+        body: L("Słabsze przyspieszenie, wyższe spalanie, parujące szyby, nieprzyjemny zapach z nawiewu.", "Слабый разгон, расход, запотевание, запах из климатa.", "Weak acceleration, increased fuel consumption, fogged windows or an unpleasant smell from the vents can indicate a filter problem.", "Слабкий розгін, підвищена витрата пального, запотівання скла або неприємний запах із вентиляції можуть свідчити про проблему з фільтрами."),
       },
       {
-        title: L("Czas i koszt", "Срок и цена", "Time and price", "Срок і ціна"),
-        body: L("Często do godziny. Robocizna od najniższej pozycji filtrów w cenniku; dokładna suma zależy od wybranych filtrów.", "Часто до часа. Итог зависит от выбранных фильтров.", "Hours hours. filter", "Часто до год. Итог зависит от выбранных фільтров."),
+        title: L("Czas i koszt", "Срок и цена", "Time and cost", "Тривалість і вартість"),
+        body: L("Często do godziny. Robocizna od najniższej pozycji filtrów w cenniku; dokładna suma zależy od wybranych filtrów.", "Часто до часа. Итог зависит от выбранных фильтров.", "Often up to one hour. Labour starts at the lowest filter-service price in the price list; the total depends on the filters selected.", "Часто до години. Вартість роботи починається з найнижчої ціни заміни фільтра у прайсі; підсумок залежить від обраних фільтрів."),
       },
       {
         title: L("Dlaczego BESS MOTORS", "Почему BESS MOTORS", "Why BESS MOTORS", "Чому BESS MOTORS"),
@@ -1244,16 +1244,16 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
     ],
     faqExtra: [
       {
-        q: L("Czy filtr oleju z olejem?", "Масляный с маслом?", "Oil oil?", "Масляный с оливам?"),
-        a: L("Tak — filtr oleju wymieniamy przy wymianie oleju (osobna usługa / pakiet).", "Да — масляный фильтр при замене масла.", "Yes — oil filter replacement oil", "Так — масляный фільтр при замене оливи."),
+        q: L("Czy filtr oleju z olejem?", "Масляный с маслом?", "Is the oil filter changed with the engine oil?", "Чи замінюється оливний фільтр разом з оливою?"),
+        a: L("Tak — filtr oleju wymieniamy przy wymianie oleju (osobna usługa / pakiet).", "Да — масляный фильтр при замене масла.", "Yes. We replace the oil filter with the engine oil, as a separate service or package.", "Так, замінюємо оливний фільтр разом з оливою як окрему послугу або пакет."),
       },
       {
-        q: L("Czy dobieracie po VIN?", "Подбор по VIN?", "By VIN?", "Подбор по VIN?"),
-        a: L("Tak — żeby uniknąć „uniwersalnych” zamienników niepasujących do auta.", "Да — без универсальных неподходящих аналогов.", "Yes —", "Так — без универсальных неподходящих аналогов."),
+        q: L("Czy dobieracie po VIN?", "Подбор по VIN?", "Do you match filters by VIN?", "Чи підбираєте фільтри за VIN?"),
+        a: L("Tak — żeby uniknąć „uniwersalnych” zamienników niepasujących do auta.", "Да — без универсальных неподходящих аналогов.", "Yes, to avoid incompatible universal replacements.", "Так, щоб уникнути несумісних універсальних замінників."),
       },
       {
-        q: L("Czy filtr kabinowy z węglem?", "Салонный угольный?", "Details and quote at BESS MOTORS — Aleja Krakowska 48/52. Call +48 791 257 229.", "Салонный угольный?"),
-        a: L("Jeśli tak przewiduje auto lub chcesz lepszą filtrację zapachów — dobierzemy. Potwierdzimy w wycenie.", "Если нужно — подберём, подтвердим в смете.", "If you need — , quote", "Якщо потрібно — подберём, подтвердим в смете."),
+        q: L("Czy filtr kabinowy z węglem?", "Салонный угольный?", "Can I choose an activated-carbon cabin filter?", "Чи можна обрати салонний фільтр з активованим вугіллям?"),
+        a: L("Jeśli tak przewiduje auto lub chcesz lepszą filtrację zapachów — dobierzemy. Potwierdzimy w wycenie.", "Если нужно — подберём, подтвердим в смете.", "We can select a compatible carbon filter if the vehicle supports it or you want better odour filtration. We confirm it in the quote.", "Підберемо сумісний вугільний фільтр, якщо це передбачено автомобілем або ви бажаєте кращої фільтрації запахів. Підтвердимо у кошторисі."),
       },
     ],
   },
