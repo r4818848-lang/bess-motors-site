@@ -4,7 +4,9 @@ import type { Database } from "@/lib/store";
 import { cloudGetCrmStore, commitCrmSnapshot, isSupabaseConfigured } from "@/lib/server/crm-cloud";
 import { preserveVerifiedAcquisitionForStaff } from "@/lib/attribution-access";
 import { preservePrivateOrderPhotos } from "@/lib/private-order-photo-metadata";
-import { activeCrmMechanic, mechanicCrmView, protectMechanicCrmSnapshot, mechanicOrderIdentityIntact } from "@/lib/server/crm-mechanic-authority";
+import { withoutCrmCredentials } from "@/lib/crm-credential-view";
+import { parseStaffManagement, protectAdminCrmSnapshot, type StaffManagement } from "@/lib/server/crm-admin-authority";
+import { activeCrmMechanic, protectMechanicCrmSnapshot, mechanicOrderIdentityIntact } from "@/lib/server/crm-mechanic-authority";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -53,8 +55,9 @@ export async function GET(req: Request) {
   }
   return NextResponse.json({
     cloud: true,
-    db: auth.session.role==="mechanic"?mechanicCrmView(snapshot.doc):snapshot.doc,
+    db: withoutCrmCredentials(snapshot.doc),
     updatedAt: snapshot.updatedAt,
+    credentialPolicy: "server-managed-v1",
   },{headers:{"Cache-Control":"private, no-store"}});
 }
 
@@ -64,10 +67,17 @@ export async function PUT(req: Request) {
 
   let db: Database;
   let lastCloudSyncedAt: string | undefined;
+  let management: StaffManagement | undefined;
   try {
-    const body = (await req.json()) as Database | { db?: Database; lastCloudSyncedAt?: string };
+    const body = (await req.json()) as Database | { db?: Database; lastCloudSyncedAt?: string; staffManagement?: unknown };
     if (body && typeof body === "object" && "db" in body && body.db) {
       db = body.db;
+      if ("staffManagement" in body && body.staffManagement !== undefined) {
+        if (auth.session.role !== "admin") return NextResponse.json({error:"forbidden"},{status:403});
+        const parsed = parseStaffManagement(body.staffManagement);
+        if (!parsed) return NextResponse.json({error:"invalid"},{status:400});
+        management = parsed;
+      }
       lastCloudSyncedAt =
         typeof body.lastCloudSyncedAt === "string" ? body.lastCloudSyncedAt : undefined;
     } else {
@@ -102,6 +112,11 @@ export async function PUT(req: Request) {
   if(auth.session.role==="mechanic"&&before){
     const protectedSnapshot=protectMechanicCrmSnapshot(before.doc,payload,auth.session);
     if(!protectedSnapshot.ok)return NextResponse.json({ok:false,error:protectedSnapshot.error},{status:protectedSnapshot.error==="invalid"?400:403});
+    payload=protectedSnapshot.doc;
+  }
+  if(auth.session.role==="admin"){
+    const protectedSnapshot=await protectAdminCrmSnapshot({before:before?.doc??null,incoming,merged:payload,currentVersion:before?.updatedAt??null,management});
+    if(!protectedSnapshot.ok)return NextResponse.json({ok:false,error:protectedSnapshot.error},{status:protectedSnapshot.error==="invalid"?400:protectedSnapshot.error==="identity_change"?403:409});
     payload=protectedSnapshot.doc;
   }
   // The generic browser snapshot cannot create, replace or remove private storage references.

@@ -2,6 +2,7 @@ import { isCrmDraftLockActive } from "@/lib/crm-draft-lock";
 import { DB_CHANGED_EVENT, notifyCrmCloudPush } from "@/lib/db-events";
 import { syncAppointmentsFromCloud } from "@/lib/cloud-appointments";
 import { mergeCloudPullIntoLocal } from "@/lib/crm-db-merge";
+import { withoutCrmCredentials, hasCrmCredentials } from "@/lib/crm-credential-view";
 import {
   staffCrmFetch,
   staffCrmFetchFailureReason,
@@ -32,12 +33,25 @@ export function getCloudSyncedAt(): string | null {
   return localStorage.getItem(CLOUD_SYNCED_AT_KEY);
 }
 
+function scrubStoredCredentialCopies(): void {
+  for(const key of ["bess-motors-db","bess-motors-db-backup","bess-motors-db-backup-prev"]){
+    try{
+      const raw=localStorage.getItem(key);
+      if(!raw)continue;
+      const db=JSON.parse(raw) as Database;
+      if(Array.isArray(db.users)&&hasCrmCredentials(db))localStorage.setItem(key,JSON.stringify(withoutCrmCredentials(db)));
+    }catch{/* Preserve an unreadable business backup. */}
+  }
+}
+
 let pushTimer: ReturnType<typeof setTimeout> | null = null;
 let pushChain: Promise<boolean> = Promise.resolve(true);
 
 export type PushCrmOptions = {
   /** After delete — do not pull (old cloud would resurrect rows). */
   skipPull?: boolean;
+  /** Explicit admin settings intent; never saved in browser storage. */
+  staffManagement?: { baseVersion: string; passwordUpdates: {userId:string;password:string}[] };
 };
 
 function isStaffCloudWriter(): boolean {
@@ -143,6 +157,7 @@ export async function pullCrmFromCloud(options?: { force?: boolean }): Promise<P
       cloud?: boolean;
       db?: Database | null;
       updatedAt?: string | null;
+      credentialPolicy?: string;
       error?: string;
     };
     if (data.cloud === false || data.error === "cloud_disabled") return "error";
@@ -155,8 +170,9 @@ export async function pullCrmFromCloud(options?: { force?: boolean }): Promise<P
       return "unchanged";
     }
 
+    const serverManaged = data.credentialPolicy === "server-managed-v1";
     const remote = mergeStoredDb({
-      ...data.db,
+      ...(serverManaged ? withoutCrmCredentials(data.db) : data.db),
       currentUserId: local.currentUserId,
     });
 
@@ -183,11 +199,13 @@ export async function pullCrmFromCloud(options?: { force?: boolean }): Promise<P
     if (
       !options?.force &&
       !timestampChanged &&
+      !(serverManaged && hasCrmCredentials(local)) &&
       !hasNewRemoteOrders &&
       !partsChanged &&
       !invoicePartsChanged &&
       !consumablesChanged
     ) {
+      if(serverManaged) scrubStoredCredentialCopies();
       await syncAppointmentsFromCloud();
       return "unchanged";
     }
@@ -196,7 +214,13 @@ export async function pullCrmFromCloud(options?: { force?: boolean }): Promise<P
       lastCloudSyncedAt: lastSynced || undefined,
       remoteUpdatedAt: data.updatedAt,
     });
-    saveDb(merged, { skipCloudPush: true });
+    if(serverManaged){
+      const staffIds=new Set(remote.users.filter(u=>u.role!=="client").map(u=>u.id));
+      merged.users=[...merged.users.filter(u=>u.role==="client"&&!staffIds.has(u.id)),...remote.users.filter(u=>u.role!=="client")];
+      merged.mechanics=remote.mechanics;
+    }
+    saveDb(serverManaged?withoutCrmCredentials(merged):merged, { skipCloudPush: true });
+    if(serverManaged) scrubStoredCredentialCopies();
     localStorage.setItem(CLOUD_SYNCED_AT_KEY, data.updatedAt);
     await syncAppointmentsFromCloud();
     window.dispatchEvent(new CustomEvent(DB_CHANGED_EVENT));
@@ -224,7 +248,7 @@ export async function pushCrmToCloud(
       const res = await staffCrmFetch("/api/crm-db", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ db: payload, lastCloudSyncedAt }),
+        body: JSON.stringify({ db: payload, lastCloudSyncedAt, ...(options?.staffManagement?{staffManagement:options.staffManagement}:{}) }),
       });
       if (!res || !res.ok) {
         noteCrmSyncFailure(res);
