@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
+import { readInquiryJson } from "@/lib/inquiry-input";
+import { clientIp, rateLimit } from "@/lib/api-rate-limit";
 import { SignJWT } from "jose";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { normalizePhone, phoneDigitsMatch } from "@/lib/server/normalize-phone";
 import { getJwtSecretBytes } from "@/lib/server/jwt-secret";
 import { verifyPassword } from "@/lib/crypto";
@@ -18,6 +21,10 @@ function stripEnvQuotes(value: string): string {
     return s.slice(1, -1).trim();
   }
   return s;
+}
+
+function equalSecret(left: string, right: string): boolean {
+  return timingSafeEqual(createHash("sha256").update(left).digest(), createHash("sha256").update(right).digest());
 }
 
 function adminCredentials(): { phone: string; password: string } | null {
@@ -50,21 +57,33 @@ async function verifyMechanicPassword(
     return verifyPassword(passwordInput, user.passwordHash);
   }
   if (user.password) {
-    return user.password === passwordInput;
+    return equalSecret(user.password, passwordInput);
   }
   return false;
 }
 
 export async function POST(req: Request) {
-  let body: { phone?: string; password?: string };
+  // A bounded per-instance limit; infrastructure-level shared rate limiting
+  // is still needed for a distributed attack.
+  if (!rateLimit("staff-login:" + clientIp(req), 30, 300_000)) {
+    return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429, headers: { "Retry-After": "300", "Cache-Control": "no-store" } });
+  }
+  let raw: unknown;
   try {
-    body = (await req.json()) as { phone?: string; password?: string };
-  } catch {
+    raw = await readInquiryJson(req, 4096);
+  } catch (error) {
+    const tooLarge = error instanceof Error && error.message === "too_large";
+    return NextResponse.json({ ok: false, error: tooLarge ? "too_large" : "invalid" }, { status: tooLarge ? 413 : 400 });
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
   }
-
-  const phone = stripEnvQuotes(String(body.phone ?? "")).trim();
-  const password = stripEnvQuotes(String(body.password ?? "")).trim();
+  const body = raw as Record<string, unknown>;
+  if (typeof body.phone !== "string" || typeof body.password !== "string" || body.phone.length > 40 || body.password.length > 256) {
+    return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
+  }
+  const phone = stripEnvQuotes(body.phone).trim();
+  const password = stripEnvQuotes(body.password).trim();
   if (!phone || !password) {
     return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
   }
@@ -83,7 +102,7 @@ export async function POST(req: Request) {
   }
 
   const adminPassword = admin.password.trim();
-  if (phoneDigitsMatch(admin.phone, phone) && password === adminPassword) {
+  if (phoneDigitsMatch(admin.phone, phone) && equalSecret(password, adminPassword)) {
     const token = await issueStaffToken("admin-1", "admin", admin.phone);
     return NextResponse.json({
       ok: true,

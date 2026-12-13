@@ -8,7 +8,8 @@ export async function verifyToken(
   token: string
 ): Promise<{ sub: string; role: SessionRole; phone?: string } | null> {
   try {
-    const { payload } = await jwtVerify(token, getJwtSecretBytes());
+    if (!token || token.length > 4096) return null;
+    const { payload } = await jwtVerify(token, getJwtSecretBytes(), { algorithms: ["HS256"], requiredClaims: ["sub", "iat", "exp"] });
     const role = payload.role as SessionRole;
     if (role !== "admin" && role !== "client" && role !== "mechanic") return null;
     const sub = payload.sub;
