@@ -30,15 +30,28 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const p = JSON.parse(fs.readFileSync('package.json','utf8'));
+          p.devDependencies.postcss = '8.5.33';
           p.overrides = {...p.overrides,
             'cross-spawn': '7.1.1',
             'brace-expansion@1': '1.1.21',
             'dompurify': '3.5.0',
-            next: {...(typeof p.overrides?.next==='object'?p.overrides.next:{}),postcss:'8.5.33'}
+            'minimatch@11': '11.0.10',
+            postcss: '$postcss'
           };
           // Official SheetJS release, not an unreviewed fork. The lockfile pins integrity.
           p.dependencies.xlsx = 'https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz';
           fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+          // npm retained a stale nested PostCSS lock entry even with the earlier
+          // nested override. Re-resolve the targeted stale entries; npm generates
+          // the final lockfile from registry metadata, not our guesses.
+          const lock = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          fs.copyFileSync('package-lock.json','original-lock.json');
+          fs.copyFileSync(process.env.GITHUB_WORKSPACE + '/package.json','original-package.json');
+          for (const [k,v] of Object.entries(lock.packages)) {
+            if (k.endsWith('/postcss') && v.version !== '8.5.33') delete lock.packages[k];
+            if (k.endsWith('/minimatch') && /^11[.]/.test(v.version || '') && v.version !== '11.0.10') delete lock.packages[k];
+          }
+          fs.writeFileSync('package-lock.json',JSON.stringify(lock,null,2)+'\n');
           NODE
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=20000
           npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=20000
@@ -47,6 +60,24 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const original=JSON.parse(fs.readFileSync('original-lock.json','utf8'));
+          const removed=Object.keys(original.packages).filter(k=>!(k in lock.packages));
+          const changed=Object.entries(lock.packages).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(original.packages[k]));
+          const unexpected=Object.entries(lock.packages).filter(([k,v])=>k && v.resolved && (!v.integrity || !['registry.npmjs.org','cdn.sheetjs.com'].includes(new URL(v.resolved).hostname) || !v.resolved.startsWith('https:')));
+          if (unexpected.length) throw Error('unapproved lock source or missing integrity');
+          // A machine-readable, reviewable delta allows retrieving the exact npm-generated
+          // lock from GitHub logs without copying a huge lockfile through a chat.
+          console.log('CANDIDATE REMOVED', JSON.stringify(removed));
+          for (const [k,v] of changed) console.log('CANDIDATE LOCK ENTRY', JSON.stringify([k,v]));
+          console.log('CANDIDATE MANIFEST', JSON.stringify(JSON.parse(fs.readFileSync('package.json','utf8'))));
+          console.log('CANDIDATE LOCK METADATA', JSON.stringify(Object.fromEntries(Object.entries(lock).filter(([k])=>k!=='packages'))));
+          const {createHash}=await import('node:crypto');
+          function canonical(x) {
+            if (Array.isArray(x)) return x.map(canonical);
+            if (x && typeof x==='object') return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])]));
+            return x;
+          }
+          console.log('CANDIDATE LOCK SHA256',createHash('sha256').update(JSON.stringify(canonical(lock))).digest('hex'));
           for (const [k,v] of Object.entries(lock.packages)) {
             if (k.includes('node_modules/') && ['cross-spawn','brace-expansion','dompurify','postcss','xlsx'].includes(k.split('/').pop()))
               console.log('CANDIDATE PACKAGE',k,v.version,Boolean(v.integrity));
@@ -149,6 +180,12 @@ jobs:
           PGUSER: postgres
           PGPASSWORD: postgres
         run: npm run test:lead-notices && npm run test:unit
+
+      - name: Test private-photo bucket RLS on isolated PostgreSQL
+        env:
+          CI: "true"
+          PGHOST: 127.0.0.1
+        run: npx --no-install tsx scripts/test-private-photo-rls.ts
 
   e2e:
     # Pin supported OS: Playwright Chromium install fails on ubuntu26.04-x64.
