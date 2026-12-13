@@ -17,7 +17,7 @@ async function main() {
     const key=getJwtSecretBytes();
     const issue=()=>new SignJWT({role:"admin"}).setProtectedHeader({alg:"HS256"}).setSubject("synthetic-admin").setIssuedAt();
     assert.equal(await verifyToken(await issue().sign(key)),null);
-    assert.equal(await verifyToken(await issue().setExpirationTime("1h").sign(key))?.role,"admin");
+    assert.equal((await verifyToken(await issue().setExpirationTime("1h").sign(key)))?.role,"admin");
     assert.equal(await verifyToken(await issue().setExpirationTime("1h").sign(randomBytes(32))),null);
     assert.equal(await verifyToken("x".repeat(4097)),null);
     assert.equal(rateLimit("synthetic-auth-rate-limit",2,60000),true);
