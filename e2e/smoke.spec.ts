@@ -44,7 +44,7 @@ test("optional analytics load after consent", async ({ page }) => {
   await expect(page.locator('script#google-ads-gtag')).toHaveCount(0);
   await expect(page.locator('script#ga4')).toHaveCount(0);
   // A real UI click must enqueue the canonical event even with external collectors blocked.
-  const link = page.locator('a[href^="tel:"][data-fbq-track="Contact"]').filter({ visible: true }).first();
+  const link = page.getByTestId("hero-quick-actions").locator('a[href^="tel:"][data-fbq-track="Contact"]');
   await expect(link).toBeVisible();
   await link.evaluate(el => el.addEventListener("click", event => event.preventDefault(), { once: true }));
   await link.click();
