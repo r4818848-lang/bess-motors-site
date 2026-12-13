@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import { preparePage } from "./helpers";
 import { getPriceItem } from "../src/lib/price-list";
 import { buildCartLine, formatPln } from "../src/lib/booking-cart";
 import { expectMobileLayout } from "./mobile-layout-helpers";
@@ -7,7 +6,10 @@ import { expectMobileLayout } from "./mobile-layout-helpers";
 test.describe("Customer conversion (synthetic, no live lead delivery)",()=>{
   test.use({isMobile:true,hasTouch:true});
   test.beforeEach(async({page})=>{
-    await preparePage(page);
+    await page.addInitScript(()=>{
+      localStorage.setItem("bess-cookie-consent","denied");
+      if(!localStorage.getItem("bess-locale")) localStorage.setItem("bess-locale","pl");
+    });
     await page.setViewportSize({width:390,height:700});
     await page.route(url=>/(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net|googleadservices\.com|facebook\.com|facebook\.net|mc\.yandex\.ru|mc\.yandex\.com)$/.test(url.hostname),route=>route.abort());
   });
@@ -71,14 +73,17 @@ test.describe("Customer conversion (synthetic, no live lead delivery)",()=>{
     expect(payload?.vin).toBeUndefined();
   });
 
-  for(const locale of ["pl","ru","uk","en"]){
+  for(const [locale,search] of Object.entries({pl:"Szukaj usługi",ru:"Найти услугу",uk:"Знайти послугу",en:"Find a service"})){
     test("public forms render in "+locale,async({page})=>{
       await page.goto("/cennik");
       await page.evaluate(l=>localStorage.setItem("bess-locale",l),locale);
       await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("lang",locale);
+      await expect(page.getByTestId("calculator-search")).toHaveAccessibleName(search);
       await expect(page.getByTestId("full-service-calculator")).toBeVisible();
       await expectMobileLayout(page);
       await page.goto("/booking");
+      await expect(page.locator("html")).toHaveAttribute("lang",locale);
       await expect(page.getByTestId("booking-quote-flow")).toBeVisible();
       await expectMobileLayout(page);
     });
