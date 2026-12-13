@@ -1,15 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import Link from "next/link";
 import { Gauge, Users, Award, Zap } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { Card } from "@/components/ui/Card";
 import { WorkshopGallerySection } from "@/components/home/WorkshopGallerySection";
 import { WORKSHOP_HERO_PHOTO } from "@/lib/workshop-photos";
+import { businessConfig } from "@/lib/businessConfig";
+import { PhoneLink } from "@/components/analytics/PhoneLink";
 
 export default function AboutPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const icons = [Gauge, Users, Award, Zap];
   const values = t.aboutFeatures.map((v, i) => ({ ...v, icon: icons[i] ?? Gauge }));
@@ -17,7 +19,7 @@ export default function AboutPage() {
   return (
     <div className="pt-28 pb-20">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+        <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bm-red">BESS MOTORS</p>
           <h1 className="mt-3 font-display text-4xl md:text-5xl font-bold uppercase text-white">
             {t.about.title}
@@ -26,7 +28,7 @@ export default function AboutPage() {
           <p className="mt-4 text-xl text-bm-red font-display uppercase tracking-wide">
             {t.about.subtitle}
           </p>
-        </motion.div>
+        </div>
 
         <div className="mt-16 grid lg:grid-cols-2 gap-12 items-center">
           <div className="relative aspect-video rounded-2xl metallic neon-border overflow-hidden">
@@ -65,6 +67,26 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
+        <section className="mt-12 rounded-2xl border border-bm-border/50 p-5 md:p-8" aria-labelledby="about-contact-heading">
+          <h2 id="about-contact-heading" className="font-display text-xl font-bold">
+            {locale === "ru" ? "Как найти BESS MOTORS" : locale === "uk" ? "Як знайти BESS MOTORS" : locale === "en" ? "Find BESS MOTORS" : "Gdzie znajduje się BESS MOTORS?"}
+          </h2>
+          <address className="mt-3 not-italic text-bm-muted">
+            <p>{businessConfig.addressLine}</p>
+            <p>{locale === "uk" ? "Пн–Пт 9:00–18:00, Сб 9:00–14:00, Нд зачинено" : t.contacts.hoursValue}</p>
+            <PhoneLink trackSource="about_contact" className="mt-2 inline-block text-white underline">{businessConfig.phoneDisplay}</PhoneLink>
+          </address>
+          <nav className="mt-5 flex flex-wrap gap-3" aria-label={t.nav.services}>
+            <Link href="/wymiana-opon-warszawa" className="btn-outline">{t.serviceItems.tires}</Link>
+            <Link href="/services" className="btn-outline">{t.nav.services}</Link>
+            <Link href="/personalizacja-samochodu-warszawa" className="btn-outline">
+              {locale === "ru" ? "Персонализация автомобилей" : locale === "uk" ? "Персоналізація автомобілів" : locale === "en" ? "Car customization" : "Personalizacja samochodu"}
+            </Link>
+            <Link href="/serwis-flot-warszawa" className="btn-outline">
+              {locale === "ru" ? "Обслуживание автопарков" : locale === "uk" ? "Обслуговування автопарків" : locale === "en" ? "Fleet service" : "Serwis flot"}
+            </Link>
+          </nav>
+        </section>
         <WorkshopGallerySection />
       </div>
     </div>

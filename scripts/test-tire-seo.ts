@@ -8,6 +8,7 @@ import { resolveLandingContentServiceId } from "../src/lib/seo-landing-slug-prof
 import { businessConfig } from "../src/lib/businessConfig";
 import { getPriceItem, isPublicPriceItem } from "../src/lib/price-list";
 import { seoLandingPages, seoLandingSlugs } from "../src/lib/seo-landing-pages";
+import { getRelatedLandingLinks } from "../src/lib/seo-landing-related";
 import { SITEMAP_LAST_MODIFIED, SEO_DESIGN_LAST_MODIFIED, sitemapLastModifiedFor } from "../src/lib/seo";
 import { EXTRA_SEO_SERVICE_PROFILES_BATCH2 } from "../src/lib/seo-extra-service-pages-batch2";
 import {
@@ -111,4 +112,22 @@ for (const page of seoLandingPages.filter(page => !page.noIndex && page.serviceI
   assert.deepEqual(getServiceFaqForSchema(id, page.slug), faq.map(item => ({ q: item.q.pl, a: item.a.pl })), page.slug);
 }
 assert.ok(tyreFaq.some(item => item.a.pl.includes(businessConfig.phoneDisplay) && item.a.pl.includes(businessConfig.workingHoursLabel)));
+// The generic tyre hub must not lose its core links to model-specific overrides.
+const hubLinks = getRelatedLandingLinks("wulkanizacja-warszawa").map(link => link.slug);
+assert.deepEqual(hubLinks.slice(0, 4), [
+  "wymiana-opon-warszawa",
+  "sezonowa-wymiana-opon-warszawa",
+  "wywazanie-kol-warszawa",
+  "naprawa-opon-warszawa",
+]);
+assert.ok(getRelatedLandingLinks("sezonowa-wymiana-opon-warszawa").some(link => link.slug === "wulkanizacja-warszawa"));
+const localLinks = getRelatedLandingLinks("warszawa-wlochy").map(link => link.slug);
+assert.deepEqual(localLinks.slice(0, 4), [
+  "wulkanizacja-warszawa",
+  "wymiana-opon-warszawa",
+  "mechanik-warszawa-wlochy",
+  "mechanik-warszawa-okecie",
+]);
+const oilLinks = getRelatedLandingLinks("wymiana-oleju").map(link => link.slug);
+assert.equal(oilLinks[oilLinks.length - 1], "wymiana-oleju-skrzynia-automatyczna-warszawa");
 console.log("tire seo checks passed");

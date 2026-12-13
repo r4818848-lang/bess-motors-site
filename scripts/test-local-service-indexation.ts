@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import { getSeoLandingPage } from "../src/lib/seo-landing-pages";
 import { pendingNoIndexSlugs, publicSitemapPaths, sitemapExcludedSlugs, sitemapLastModifiedFor } from "../src/lib/seo";
 import { pageCanonical } from "../src/lib/seo-metadata";
+import { translations } from "../src/lib/i18n/translations";
+import { EXTRA_SEO_SERVICE_PROFILES_BATCH2 } from "../src/lib/seo-extra-service-pages-batch2";
+import { TIRE_PROMO_EXTRAS } from "../src/lib/tire-promo-prices";
 
 const brakes = getSeoLandingPage("hamulce");
 assert.ok(brakes, "Brake landing must exist");
@@ -30,4 +33,29 @@ assert.match(brakeCode, /slug === "hamulce" \? <BrakesLocalContent/);
 const localContent = readFileSync("src/components/seo/BrakesLocalContent.tsx", "utf8");
 assert.match(localContent, /Naprawa i wymiana hamulców w Warszawie/);
 assert.match(localContent, /<BookingLink/);
+// The About page must not advertise services or accreditations we have not confirmed.
+for (const [locale, copy] of Object.entries(translations)) {
+  const about = [copy.about.title, copy.about.subtitle, copy.about.mission,
+    ...copy.aboutFeatures.flatMap(item => [item.title, item.desc])].join(" ");
+  assert.match(about, /48\/52/, locale + ": actual workshop address");
+  assert.doesNotMatch(about, /tuning|тюнинг|тюнінг|certified master|сертифицированные|M Performance|Porsche Service/i, locale + ": unsupported About claims");
+}
+// Reviewed commercial pages must retain useful localized answers and their canonical URLs.
+for (const slug of ["naprawa-opon-warszawa", "wymiana-filtrow-warszawa", "wymiana-klockow-hamulcowych-warszawa"]) {
+  const page = getSeoLandingPage(slug);
+  assert.ok(page && !page.noIndex);
+  assert.ok(!pendingNoIndexSlugs.has(slug) && !sitemapExcludedSlugs.has(slug));
+  assert.equal(sitemapLastModifiedFor("/" + slug).toISOString().slice(0, 10), "2026-12-13");
+  const profile = EXTRA_SEO_SERVICE_PROFILES_BATCH2[slug];
+  assert.ok(profile?.faqExtra?.length);
+  for (const faq of profile.faqExtra ?? []) {
+    for (const locale of ["pl", "ru", "en", "uk"] as const) {
+      assert.ok((faq.q[locale] ?? "").trim().length >= 5, slug + " question " + locale);
+      assert.ok((faq.a[locale] ?? "").trim().length >= 15, slug + " answer " + locale);
+    }
+  }
+  assert.ok(profile.education?.every(item => (item.body.en ?? "").length >= 20));
+}
+const puncture = EXTRA_SEO_SERVICE_PROFILES_BATCH2["naprawa-opon-warszawa"];
+assert.ok(puncture.faqExtra?.some(faq => faq.q.pl.includes("Ile kosztuje naprawa przebitej opony") && faq.a.pl.includes(String(TIRE_PROMO_EXTRAS.punctureRepairZl) + " zł")));
 console.log("local service indexation regression checks OK");

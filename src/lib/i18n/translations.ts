@@ -1266,9 +1266,9 @@ const pl = {
     messageSent: "Wiadomość wysłana!",
   },
   aboutFeatures: [
-    { title: "Moc i tuning", desc: "Diagnostyka i tuning klasy M" },
-    { title: "Zespół", desc: "Doświadczeni mechanicy" },
-    { title: "Jakość", desc: "Części premium i gwarancja" },
+    { title: "Mechanika i diagnostyka", desc: "Serwis opon, hamulców, zawieszenia i silnika" },
+    { title: "Zakres naprawy", desc: "Ustalamy potrzebne prace przed naprawą" },
+    { title: "Dobór części", desc: "Części dobierane do samochodu według VIN" },
     { title: "Technologia", desc: "CRM, status naprawy online" },
   ],
   charts: {
@@ -3232,12 +3232,12 @@ const ru: TranslationKeys = {
     title: "О BESS MOTORS",
     subtitle: "Автосервис · Варшава",
     mission:
-      "BESS MOTORS — современный автосервис на Aleja Krakowskiej. Шиномонтаж, кондиционер, замена масла, чип-тюнинг, полная механика и электрика — быстро, профессионально и по лучшим ценам.",
+      "BESS MOTORS — независимый автосервис в Варшаве, район Włochy, Aleja Krakowska 48/52. Шиномонтаж, кондиционер, замена масла, диагностика, тормоза и механический ремонт. Стоимость согласуем до начала работ.",
   },
   aboutFeatures: [
-    { title: "Performance", desc: "Диагностика и тюнинг уровня M" },
-    { title: "Команда", desc: "Сертифицированные мастера" },
-    { title: "Качество", desc: "Премиум-запчасти и гарантия" },
+    { title: "Механика и диагностика", desc: "Шины, тормоза, подвеска и двигатель" },
+    { title: "Объём ремонта", desc: "Согласуем необходимые работы до ремонта" },
+    { title: "Подбор запчастей", desc: "Подбираем запчасти к автомобилю по VIN" },
     { title: "Технологии", desc: "CRM, статус ремонта онлайн" },
   ],
   contacts: {
@@ -4986,9 +4986,9 @@ const en: TranslationKeys = {
   },
   about: {
     title: "About BESS MOTORS",
-    subtitle: "The future luxury tuning garage",
+    subtitle: "Independent car workshop · Warsaw Włochy",
     mission:
-      "BESS MOTORS is a premium automotive ecosystem combining service, tuning and future technology. M Performance, AMG and Porsche Service quality.",
+      "BESS MOTORS is an independent car workshop at Aleja Krakowska 48/52 in Warsaw Włochy. Tyre service, air conditioning, oil changes, diagnostics, brakes and mechanical repairs. We agree on the scope and quote before repairs.",
   },
   contacts: {
     title: "Contact",
@@ -5309,9 +5309,9 @@ const en: TranslationKeys = {
     aztecSoon: "Document scan — coming soon",
   },
   aboutFeatures: [
-    { title: "Performance", desc: "M-level diagnostics and tuning" },
-    { title: "Team", desc: "Certified master mechanics" },
-    { title: "Quality", desc: "Premium parts and warranty" },
+    { title: "Mechanics and diagnostics", desc: "Tyres, brakes, suspension and engine service" },
+    { title: "Repair scope", desc: "We agree on the necessary work before repairs" },
+    { title: "Parts selection", desc: "Parts matched to the vehicle by VIN" },
     { title: "Technology", desc: "CRM, live repair status" },
   ],
   charts: {
@@ -5425,6 +5425,17 @@ const en: TranslationKeys = {
 
 const uk: TranslationKeys = {
   ...ru,
+  about: {
+    title: "Про BESS MOTORS",
+    subtitle: "Незалежний автосервіс · Варшава",
+    mission: "BESS MOTORS — незалежний автосервіс за адресою Aleja Krakowska 48/52, Варшава, район Włochy. Шиномонтаж, кондиціонер, заміна оливи, діагностика, гальма та механічний ремонт. Узгоджуємо вартість до початку робіт.",
+  },
+  aboutFeatures: [
+    { title: "Механіка та діагностика", desc: "Шини, гальма, підвіска та двигун" },
+    { title: "Обсяг ремонту", desc: "Узгоджуємо необхідні роботи до ремонту" },
+    { title: "Підбір запчастин", desc: "Підбираємо запчастини до автомобіля за VIN" },
+    { title: "Технології", desc: "CRM, статус ремонту онлайн" },
+  ],
   tagline: "АВТОСЕРВІС",
   nav: {
     home: "Головна",
