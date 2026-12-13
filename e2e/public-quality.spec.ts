@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { writeFile, mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
 import { getSiteUrl } from "../src/lib/seo";
 
 const publicOrigin=new URL(getSiteUrl()).origin;
@@ -27,7 +29,10 @@ test("every advertised sitemap URL returns a public canonical page",async({reque
       await response.dispose();
     }));
   }
-  await testInfo.attach("public-sitemap-audit.json",{body:JSON.stringify(results,null,2),contentType:"application/json"});
+  const artifact=testInfo.outputPath("public-sitemap-audit.json");
+  await mkdir(dirname(artifact),{recursive:true});
+  await writeFile(artifact,JSON.stringify(results,null,2));
+  await testInfo.attach("public-sitemap-audit.json",{path:artifact,contentType:"application/json"});
   const problems=results.filter(r=>r.status!==200||!r.canonical||new URL(r.canonical,publicOrigin).origin!==publicOrigin||normalize(r.canonical)!==normalize(r.path)||r.noindex);
   expect(problems,"Sitemap must not advertise redirected, noindex or noncanonical pages").toEqual([]);
 });
@@ -67,7 +72,10 @@ test.describe("Public mobile lab baseline (not field Core Web Vitals)",()=>{
           resourceCount:resources.length,totalTransferBytes:resources.reduce((s,x)=>s+x.transferSize,0),
         };
       });
-      await testInfo.attach("mobile-lab-baseline.json",{body:JSON.stringify({path,environment:"CI localhost, no throttling, external collectors blocked, no field data",...data},null,2),contentType:"application/json"});
+      const artifact=testInfo.outputPath("mobile-lab-baseline.json");
+      await mkdir(dirname(artifact),{recursive:true});
+      await writeFile(artifact,JSON.stringify({path,environment:"CI localhost, no throttling, external collectors blocked, no field data",...data},null,2));
+      await testInfo.attach("mobile-lab-baseline.json",{path:artifact,contentType:"application/json"});
       expect(data.ttfbMs).not.toBeNull();
       expect(data.resourceCount).toBeGreaterThan(0);
     });
