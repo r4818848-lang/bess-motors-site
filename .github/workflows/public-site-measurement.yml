@@ -1,8 +1,8 @@
 name: Public site measurement (read-only)
 
 on:
-  push:
-    branches: [seo/live-measurement-diagnostic-2026-12-13]
+  pull_request:
+    branches: [main]
     paths: [.github/workflows/public-site-measurement.yml]
 
 permissions:
@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   pagespeed:
+    if: github.event.pull_request.head.ref == 'seo/live-measurement-diagnostic-2026-12-13' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -52,6 +53,7 @@ jobs:
           NODE
 
   live-tag-and-lab:
+    if: github.event.pull_request.head.ref == 'seo/live-measurement-diagnostic-2026-12-13' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
