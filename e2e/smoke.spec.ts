@@ -788,23 +788,26 @@ test("SEO 2026-11-18: sitemap lastmod is truthful and IndexNow host key is serve
 test("customer tyre estimate uses published tariff and a WhatsApp quote without submission", async ({ page }) => {
   for (const path of ["/opony","/wulkanizacja-warszawa","/wymiana-opon-warszawa","/sezonowa-wymiana-opon-warszawa"]) {
     await page.goto(path);
-    await expect(page.getByTestId("public-tyre-estimate")).toHaveCount(1);
+    const calculator = page.getByTestId("public-tyre-estimate");
+    await expect(calculator).toHaveCount(1);
+    await expect(calculator.getByTestId("tyre-estimate-tpms")).toHaveCount(0);
+    await expect(calculator.getByTestId("tyre-estimate-disposal")).toHaveCount(0);
+    await expect(calculator).not.toContainText(/TPMS|Utylizacja/i);
     await expect(page.getByTestId("tyre-estimate-total")).toHaveText("220 zł");
   }
   await expect(page.getByTestId("tyre-estimate-rim").locator('option[value="R24"]')).toHaveCount(0);
   await page.getByTestId("tyre-estimate-runflat").selectOption("4");
-  await page.getByTestId("tyre-estimate-tpms").selectOption("2");
-  await page.getByTestId("tyre-estimate-disposal").selectOption("1");
   await page.getByTestId("tyre-estimate-storage").selectOption("loose");
-  await expect(page.getByTestId("tyre-estimate-total")).toHaveText("595 zł");
+  await expect(page.getByTestId("tyre-estimate-total")).toHaveText("530 zł");
   const href = await page.getByTestId("tyre-estimate-quote").getAttribute("href");
   const url = new URL(href!);
   expect(url.origin).toBe("https://wa.me");
   expect(url.pathname).toBe("/48791257229");
-  expect(url.searchParams.get("text")).toContain("595 zł");
+  expect(url.searchParams.get("text")).toContain("530 zł");
   expect(url.searchParams.get("text")).toContain("RunFlat: 4");
+  expect(url.searchParams.get("text")).not.toMatch(/TPMS|Utylizacja/i);
   await page.getByTestId("tyre-estimate-rim").selectOption("R20");
-  await expect(page.getByTestId("tyre-estimate-total")).toHaveText("725 zł");
+  await expect(page.getByTestId("tyre-estimate-total")).toHaveText("660 zł");
 });
 
 test("customer maintenance estimate selects existing booking items without duplicate oil filter", async ({ page }) => {
