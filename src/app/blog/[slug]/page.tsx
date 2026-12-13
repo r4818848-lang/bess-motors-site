@@ -90,9 +90,7 @@ export default async function BlogPostPage({
                 </PhoneLink>
               ) : null}
             </div>
-            <p className="text-bm-muted mt-6 leading-relaxed whitespace-pre-line">
-              {remainingParagraphs.join("\n\n")}
-            </p>
+            {remainingParagraphs.length ? <p className="text-bm-muted mt-6 leading-relaxed whitespace-pre-line">{remainingParagraphs.join("\n\n")}</p> : null}
           </>
         ) : (
           <p className="text-bm-muted mt-6 leading-relaxed whitespace-pre-line">{post.body}</p>
