@@ -147,6 +147,22 @@ for (const service of enhancementServices) {
   assert.ok(copy.intro && copy.explanation && copy.scope.length && copy.preparation.length && copy.faq.length, "Russian copy completeness: " + service.slug);
   assert.ok(copy.faq.every(x => x.question && x.answer), "Russian FAQ must have answers: " + service.slug);
 }
+// Keep every confirmed customization service answerable without invented tariffs or deadlines.
+assert.equal(enhancementServices.length, 18);
+for (const service of enhancementServices) {
+  const ru = localizedEnhancementService(service, "ru");
+  for (const [locale, copy] of [["pl", service], ["ru", ru]] as const) {
+    const questions = copy.faq.map(item => item.question);
+    assert.ok(questions.length >= 4, locale + ": " + service.slug);
+    assert.equal(new Set(questions).size, questions.length, "Duplicate FAQ: " + service.slug);
+    assert.ok(copy.faq.every(item => item.question.trim() && item.answer.trim()), "Empty FAQ: " + service.slug);
+    assert.ok(questions.some(q => /koszt|wycen|cenę|цен|стоим|сто[иё]т|расчёт/i.test(q)), "Price question: " + locale + " " + service.slug);
+    assert.ok(questions.some(q => /trwa|długo|wyschnięcia|длит|сколько.*(?:времен|срок)|срок|высыхания/i.test(q)), "Duration question: " + locale + " " + service.slug);
+  }
+  assert.equal(ru.faq.length, service.faq.length, "Keep Polish and Russian FAQ coverage aligned: " + service.slug);
+  const schema = JSON.stringify(enhancementServiceSchema(service));
+  assert.ok(!schema.includes('"offers"'), "No unapproved structured prices: " + service.slug);
+}
 assert.match(page, /localizedEnhancementService\(service, locale\)/);
 assert.match(page, /ui\.service\.quoteTitle/);
 assert.match(page, /view\.scope\.map/);
