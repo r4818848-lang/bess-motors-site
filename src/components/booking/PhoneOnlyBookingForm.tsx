@@ -196,7 +196,7 @@ export function PhoneOnlyBookingForm({
 
       {offerPreferredArrival ? <BookingAvailability selected={preferredArrival} onPick={(date, time) => setPreferredArrival(date && time ? { date, time } : null)} /> : null}
 
-      {submitError ? <p role="alert" className="text-sm text-red-400 text-center">{submitError}</p> : null}
+      {submitError ? <p role="alert" data-testid="booking-submit-error" className="text-sm text-red-400 text-center">{submitError}</p> : null}
 
       <Button
         data-testid="booking-submit"

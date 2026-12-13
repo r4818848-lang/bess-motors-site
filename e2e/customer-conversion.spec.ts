@@ -35,7 +35,7 @@ test.describe("Customer conversion (synthetic, no live lead delivery)",()=>{
     await page.getByTestId("booking-phone").fill("500600700");
     await page.getByTestId("arrival-"+date+"-"+time).click();
     await page.getByTestId("booking-submit").click();
-    await expect(page.getByRole("alert")).toBeVisible();
+    await expect(page.getByTestId("booking-submit-error")).toBeVisible();
     await expect(page.getByTestId("booking-phone")).toHaveValue("500600700");
     await page.getByTestId("booking-submit").click();
     await expect(page).toHaveURL(/\/booking\/thank-you/);

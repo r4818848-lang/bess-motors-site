@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Camera } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { contentLocale } from "@/lib/i18n/locale-utils";
@@ -18,25 +18,35 @@ import {
 
 type Placement = "under-motion" | "section";
 
-function PhotoGrid({ tiles, lang }: { tiles: LandingPhoto[]; lang: "pl" | "ru" }) {
+/** Keep the optimized image by default; recover with the same verified original
+ * if the image optimizer cannot serve a particular encoding or size. */
+function LandingPhotoTile({ tile, lang, eager }: { tile: LandingPhoto; lang: "pl" | "ru"; eager: boolean }) {
+  const [original, setOriginal] = useState(false);
+  return (
+    <div className="relative aspect-[4/3] rounded-xl overflow-hidden border border-bm-border/40 bg-bm-surface/50">
+      <Image
+        key={original ? "original" : "optimized"}
+        src={tile.src}
+        alt={tile.alt[lang]}
+        fill
+        sizes="(max-width: 640px) 45vw, 240px"
+        quality={75}
+        loading={eager || original ? "eager" : "lazy"}
+        fetchPriority="low"
+        unoptimized={original}
+        onError={() => { if (!original) setOriginal(true); }}
+        className="object-cover"
+      />
+    </div>
+  );
+}
+
+function PhotoGrid({ tiles, lang, firstEager = false }: { tiles: LandingPhoto[]; lang: "pl" | "ru"; firstEager?: boolean }) {
   if (!tiles.length) return null;
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-      {tiles.map((tile) => (
-        <div
-          key={tile.src}
-          className="relative aspect-[4/3] rounded-xl overflow-hidden border border-bm-border/40 bg-bm-surface/50"
-        >
-          <Image
-            src={tile.src}
-            alt={tile.alt[lang]}
-            fill
-            sizes="(max-width: 640px) 45vw, 240px"
-            quality={75}
-            loading="lazy"
-            className="object-cover"
-          />
-        </div>
+      {tiles.map((tile, index) => (
+        <LandingPhotoTile key={tile.src} tile={tile} lang={lang} eager={firstEager && index === 0} />
       ))}
     </div>
   );
@@ -73,7 +83,7 @@ export function ServiceLandingPhotos({
             {sl.photosGalleryLink}
           </Link>
         </div>
-        <PhotoGrid tiles={tiles} lang={lang} />
+        <PhotoGrid tiles={tiles} lang={lang} firstEager />
       </section>
     );
   }
