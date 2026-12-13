@@ -1,5 +1,6 @@
 import { holdsFromLegacy, type Hold } from "@/lib/smart-scheduler/schedule";
 import type { WorkshopHours } from "@/lib/workshop-schedule";
+import { resourceIdsForOccupancy } from "@/lib/smart-scheduler/resource-fields";
 
 type CrmAppointment = {
   id: string;
@@ -12,6 +13,9 @@ type CrmAppointment = {
   pickupDate?: string;
   appointmentStatus?: string;
   visitState?: string;
+  calendarHidden?: boolean;
+  resourceId?: string;
+  resourceIds?: string[];
   clientPhone?: string;
   clientName?: string;
   clientPlate?: string;
@@ -33,6 +37,10 @@ export type ReadAppointment = {
   workStart: string;
   workMinutes: number;
   mechanicId: string;
+  resourceIds: string[];
+  appointmentStatus: string;
+  leavesCar: boolean;
+  pickupDate: string;
   plate: string;
   vehicle: string;
   workOrderId: string | null;
@@ -41,7 +49,8 @@ export type ReadAppointment = {
 
 export function readOnlyAppointments(db: CrmDb, hours: WorkshopHours): { appointments: ReadAppointment[]; holds: Hold[]; mechanicNames: { id: string; name: string }[] } {
   const vehicles = new Map((db.vehicles ?? []).map((vehicle) => [vehicle.id, vehicle]));
-  const appointments = db.appointments.map((appointment) => {
+  const active = db.appointments.filter(a => a.calendarHidden !== true && a.visitState !== "no_show" && a.appointmentStatus !== "cancelled" && a.appointmentStatus !== "completed");
+  const appointments = active.map((appointment) => {
     const vehicle = appointment.vehicleId ? vehicles.get(appointment.vehicleId) : undefined;
     return {
       id: appointment.id,
@@ -50,13 +59,17 @@ export function readOnlyAppointments(db: CrmDb, hours: WorkshopHours): { appoint
       workStart: appointment.workStart ?? "",
       workMinutes: appointment.workMinutes ?? 0,
       mechanicId: appointment.mechanicId ?? "",
+      resourceIds: resourceIdsForOccupancy(appointment),
+      appointmentStatus: appointment.appointmentStatus ?? "scheduled",
+      leavesCar: appointment.leavesCar === true,
+      pickupDate: appointment.pickupDate ?? "",
       plate: appointment.clientPlate || vehicle?.plate || "",
       vehicle: [vehicle?.make, vehicle?.model].filter(Boolean).join(" "),
       workOrderId: appointment.workOrderId ?? null,
       clientId: null,
     };
   });
-  const holds = db.appointments.flatMap((appointment) => holdsFromLegacy({ ...appointment, hours }));
+  const holds = active.flatMap((appointment) => holdsFromLegacy({ ...appointment, hours }));
   return {
     appointments,
     holds,

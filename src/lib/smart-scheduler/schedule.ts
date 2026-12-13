@@ -10,6 +10,7 @@ import {
   type WorkshopHours,
 } from "@/lib/workshop-schedule";
 import { addDateKeyDays } from "@/lib/date-key";
+import { resourceIdsForOccupancy } from "@/lib/smart-scheduler/resource-fields";
 
 export const VEHICLE_COEFFICIENTS = {
   city: 0.9,
@@ -298,11 +299,14 @@ export function holdsFromLegacy(input: {
   pickupDate?: string;
   appointmentStatus?: string;
   visitState?: string;
+  calendarHidden?: boolean;
+  resourceId?: string;
+  resourceIds?: string[];
   hours: WorkshopHours;
 }): Hold[] {
   void input.leavesCar;
   void input.pickupDate;
-  if (input.visitState === "no_show" || input.appointmentStatus === "cancelled" || input.appointmentStatus === "completed") return [];
+  if (input.calendarHidden === true || input.visitState === "no_show" || input.appointmentStatus === "cancelled" || input.appointmentStatus === "completed") return [];
   if (!input.workStart || !input.workMinutes || !input.mechanicId) return [];
   const split = splitWorkBlocks({
     id: input.id,
@@ -311,7 +315,7 @@ export function holdsFromLegacy(input: {
     minutes: input.workMinutes,
     hours: input.hours,
     mechanicId: input.mechanicId,
-    resourceIds: [],
+    resourceIds: resourceIdsForOccupancy(input),
     operationCode: "legacy",
   });
   return split.ok ? split.blocks : [];

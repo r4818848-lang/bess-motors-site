@@ -100,7 +100,7 @@ export function WorkScheduler({
   const visibleMechanics = snapshot.mechanics.filter((mechanic) => filter === "all" || mechanic.id === filter);
   const days = view === "week" ? weekDates(date) : view === "month" ? monthDates(date) : [date];
   const overlaps = useMemo(
-    () => workOverlapWarnings(snapshot.appointments.map((item) => ({ id: item.id, mechanicId: item.mechanicId, date: item.date, workStart: item.workStart, workMinutes: item.workMinutes, lift: item.lift, plate: item.plate }))),
+    () => workOverlapWarnings(snapshot.appointments.map((item) => ({ id: item.id, mechanicId: item.mechanicId, date: item.date, workStart: item.workStart, workMinutes: item.workMinutes, lift: item.lift, resourceIds: item.resourceIds, plate: item.plate }))),
     [snapshot.appointments]
   );
   const showSchedule = snapshot.source === "fixture" || snapshot.crmConnected;
@@ -135,6 +135,7 @@ export function WorkScheduler({
         setDate(body.snapshot.appointments[0]?.date ?? body.snapshot.date);
       } catch {
         if (!stop) {
+          setSnapshot((current) => ({ ...current, source: "live", crmConnected: false, appointments: [], crmHolds: [] }));
           setCanConfigure(false);
           setMessage("Ошибка подключения к CRM. Расписание не загружено.");
         }
@@ -154,7 +155,7 @@ export function WorkScheduler({
         minutes: item.workMinutes,
         hours,
         mechanicId: item.mechanicId,
-        resourceIds: item.lift ? [item.lift] : [],
+        resourceIds: item.resourceIds ?? (item.lift ? [item.lift] : []),
         operationCode: item.operationCode || "legacy",
       });
       if (!split.ok) return [];
@@ -164,6 +165,10 @@ export function WorkScheduler({
 
   function check() {
     const selectedMechanic = snapshot.mechanics.find((item) => item.id === mechanicId);
+    if (!selectedMechanic || (snapshot.source === "live" && !snapshot.crmConnected)) {
+      setNotice("Не подтверждён сотрудник или нет подключения к CRM. Свободное время не подтверждено.");
+      return;
+    }
     if (snapshot.source === "live" && selectedMechanic && !mayAutoAssignMechanic(selectedMechanic, "live")) {
       setNotice("Реальные работы на этого сотрудника автоматически не назначаются, пока личность не подтверждена.");
       return;
@@ -403,7 +408,7 @@ export function WorkScheduler({
                 <p>{item.vehicle} · {item.plate}</p>
                 <p className="text-sm">{item.operationName}</p>
                 <p className="text-sm text-zinc-300">{mechanic.label} · {item.lift || "пост"}</p>
-                <p className="text-xs text-zinc-400">Приезд {item.arrivalTime}. Пост свободен с {block.end}. {item.leavesCar ? `Стоянка до ${item.pickupDate}, мастера не держит.` : "Без стоянки."}</p>
+                <p className="text-xs text-zinc-400">Приезд {item.arrivalTime}. Плановое окончание {block.end}. {item.leavesCar ? `Стоянка до ${item.pickupDate}, мастера не держит.` : "Без стоянки."}</p>
               </article>
             )))}
           </section>
