@@ -1,4 +1,13 @@
-import { TIRE_PROMO_EXTRAS } from "@/lib/tire-promo-prices";
+import { TIRE_PROMO_EXTRAS, TIRE_PROMO_LADDER } from "@/lib/tire-promo-prices";
+import { getOilBrakePromoOffer, OIL_BRAKE_PROMO_CODE, OIL_BRAKE_PROMO_VALID_UNTIL } from "@/lib/oil-brake-promo";
+import { acHookupPricePln, acR134aPer100gPln } from "@/lib/ac-recharge-prices";
+
+const tyrePrices = TIRE_PROMO_LADDER.map(row => row.label + " — " + row.nowZl + " zł").join("; ");
+const oilOffer = getOilBrakePromoOffer("oil_filter")!;
+const brakePrices = ["brake_pads_front", "brake_disc_front", "brake_pads_rear", "brake_disc_rear"].map(id => getOilBrakePromoOffer(id)!.nowZl);
+const oilPrice = oilOffer.nowZl;
+const oilTerms = "kod " + OIL_BRAKE_PROMO_CODE + ", do " + OIL_BRAKE_PROMO_VALID_UNTIL;
+const acPrice = "Podłączenie " + acHookupPricePln() + " zł; R134a " + acR134aPer100gPln() + " zł/100 g. Dostępność obsługi R1234yf potwierdź przed wizytą.";
 
 export type BlogPost = {
   slug: string;
@@ -8,6 +17,10 @@ export type BlogPost = {
   updatedAt?: string;
   excerpt: string;
   body: string;
+  /** Editorial sections are real headings, not styling inferred from a paragraph. */
+  sections?: { heading: string; paragraphs: string[]; bullets?: string[] }[];
+  faq?: { q: string; a: string }[];
+  category?: "tires" | "maintenance" | "brakes" | "diagnostics" | "customization" | "other";
   primaryCta?: { href: string; label: string };
   /** Related service / SEO page paths for internal linking */
   relatedHrefs?: { href: string; label: string }[];
@@ -18,26 +31,47 @@ export const blogPosts: BlogPost[] = [
     slug: "kiedy-wymienic-olej",
     title: "Kiedy wymienić olej w silniku?",
     date: "2026-05-01",
-    updatedAt: "2026-10-21",
-    excerpt: "Interwały serwisowe i objawy zużytego oleju.",
-    body:
-      "Zalecamy wymianę oleju co 10–15 tys. km lub raz w roku. Ciemny olej, stuki przy starcie i podwyższony poziom oleju to sygnały, że warto umówić wizytę w BESS MOTORS.\n\nRobocizna wymiany oleju i filtra: 80 zł (kod BessMotors) — olej i filtr wyceniamy osobno pod VIN.",
+    updatedAt: "2026-12-13",
+    excerpt: `Jak dobrać interwał wymiany oleju i przygotować auto do serwisu.`,
+    body: `Termin wymiany oleju zależy od zaleceń producenta, wersji silnika i warunków eksploatacji. Robocizna wymiany oleju i filtra w BESS MOTORS według aktualnej promocji: ${oilPrice} zł (${oilTerms}); materiały wyceniamy osobno.`,
+    category: "maintenance",
+    sections: [
+      { heading: "Kiedy wymieniać olej?", paragraphs: [`Sprawdź instrukcję samochodu lub aktualny harmonogram producenta. Krótkie odcinki, częste zimne rozruchy i duże obciążenie mogą uzasadniać krótszy interwał. Sam kolor oleju nie wyznacza terminu wymiany.`] },
+      { heading: "Dobór oleju i filtra", paragraphs: [`Podaj VIN i przebieg. Ważna jest wymagana aprobata producenta, a nie tylko lepkość. Ostateczną cenę materiałów i robocizny potwierdzamy przed pracą.`] },
+      { heading: "Kiedy nie kontynuować jazdy?", paragraphs: [`Czerwona kontrolka ciśnienia oleju wymaga bezpiecznego zatrzymania i wyłączenia silnika zgodnie z instrukcją pojazdu. Nie zakładaj, że sama wymiana oleju usunie problem.`] },
+    ],
     relatedHrefs: [
-      { href: "/wymiana-oleju-warszawa", label: "Wymiana oleju Warszawa" },
-      { href: "/cennik", label: "Cennik" },
+      {
+        "href": "/wymiana-oleju#kalkulator-to",
+        "label": "Kalkulator kosztu obsługi technicznej"
+      },
+      {
+        "href": "/cennik",
+        "label": "Cennik"
+      }
     ],
   },
   {
     slug: "check-engine-co-robic",
     title: "Check Engine — co robić?",
     date: "2026-05-10",
-    updatedAt: "2026-10-21",
-    excerpt: "Kontrolka silnika nie zawsze oznacza awarię.",
-    body:
-      "Najpierw sprawdź korek wlewu paliwa. Jeśli lampka miga — nie jedź dalej. Umów diagnostykę komputerową — odczytamy dostępne kody i podamy zakres naprawy.\n\nZakres diagnostyki zależy od auta i sprzętu w warsztacie — bez obietnic „wszystkie bloki za darmo”.",
+    updatedAt: "2026-12-13",
+    excerpt: `Co oznacza kontrolka Check Engine i kiedy trzeba przerwać jazdę?`,
+    body: `Kontrolka Check Engine informuje o wykrytym problemie, ale nie wskazuje sama w sobie uszkodzonej części.`,
+    category: "diagnostics",
+    sections: [
+      { heading: "Co zrobić po zapaleniu kontrolki?", paragraphs: [`Jeśli kontrolka miga, silnik pracuje nierówno, pojawiają się czerwone ostrzeżenia lub wyraźnie spada moc, zatrzymaj auto w bezpiecznym miejscu i skorzystaj z pomocy. W pozostałych przypadkach kieruj się instrukcją samochodu i umów diagnostykę.`] },
+      { heading: "Na czym polega diagnostyka?", paragraphs: [`Odczyt kodów i dostępnych parametrów pomaga ustalić kierunek dalszych pomiarów. Kod nie dowodzi automatycznie uszkodzenia konkretnego czujnika. Zakres weryfikacji zależy od samochodu i objawów.`] },
+    ],
     relatedHrefs: [
-      { href: "/diagnostyka-komputerowa-warszawa", label: "Diagnostyka komputerowa" },
-      { href: "/diagnostyka-silnika-warszawa", label: "Diagnostyka silnika" },
+      {
+        "href": "/diagnostyka-komputerowa-warszawa",
+        "label": "Diagnostyka komputerowa"
+      },
+      {
+        "href": "/diagnostyka-silnika-warszawa",
+        "label": "Diagnostyka silnika"
+      }
     ],
   },
   {
@@ -66,147 +100,168 @@ export const blogPosts: BlogPost[] = [
     slug: "serwis-klimatyzacji-porady",
     title: "Serwis klimatyzacji — kiedy i dlaczego?",
     date: "2026-05-24",
-    updatedAt: "2026-10-21",
-    excerpt: "Nabijanie, odgrzybianie i diagnostyka klimy.",
-    body:
-      "Słabe chłodzenie, zapach pleśni lub wilgoć na szybie to powody wizyty w serwisie klimatyzacji. Co 1–2 lata warto sprawdzić szczelność i doładować czynnik.\n\nTarify: podłączenie 80 zł, R134a 50 zł/100 g, R1234yf 100 zł/100 g. Przy nieszczelności najpierw naprawa — nie „dopychamy gazu”.",
+    updatedAt: "2026-12-13",
+    excerpt: `Słabe chłodzenie, nieprzyjemny zapach i szczelność układu klimatyzacji.`,
+    body: `Słabe chłodzenie lub nieprzyjemny zapach wymagają ustalenia przyczyny. ${acPrice}`,
+    category: "maintenance",
+    sections: [
+      { heading: "Dlaczego klimatyzacja słabo chłodzi?", paragraphs: [`Przyczyną może być niedobór czynnika, nieszczelność, problem z przepływem powietrza, sterowaniem lub innym elementem układu. Uzupełnienie czynnika nie zastępuje diagnostyki.`] },
+      { heading: "Jaki czynnik znajduje się w samochodzie?", paragraphs: [`Rodzaj i wymagana ilość czynnika wynikają z oznaczeń i danych producenta. Nie mieszamy czynników; dostępność i zakres obsługi potwierdzamy dla konkretnego auta.`] },
+    ],
     relatedHrefs: [
-      { href: "/serwis-klimatyzacji-warszawa", label: "Serwis klimatyzacji" },
-      { href: "/sprawdzenie-szczelnosci-klimatyzacji-warszawa", label: "Szczelność klimy" },
-      { href: "/odgrzybianie-klimatyzacji-warszawa", label: "Odgrzybianie" },
+      {
+        "href": "/klimatyzacja",
+        "label": "Serwis klimatyzacji"
+      },
+      {
+        "href": "/naprawa-klimatyzacji",
+        "label": "Diagnostyka i naprawa klimatyzacji"
+      }
     ],
   },
   {
     slug: "wulkanizacja-sezonowa",
     title: "Wymiana opon — kiedy zmieniać sezon?",
     date: "2026-05-26",
-    updatedAt: "2026-10-21",
-    excerpt: "Terminy wymiany letnia / zima w Polsce.",
-    body:
-      "W Polsce większość kierowców zmienia opony przy ok. +7°C — zazwyczaj marzec–kwiecień (lato) i październik–listopad (zima).\n\nW BESS MOTORS komplet 4 kół: R13–R15 140 zł, R16 170 zł, R17 190 zł, R18 220 zł, R19 280 zł, R20 350 zł. R21–R23 w cenniku. Naprawa przebicia: 60 zł robocizna.\n\nUmów sezonową wymianę online: /sezonowa-wymiana-opon-warszawa — zapis w jednym kroku, potwierdzimy termin po kontakcie.",
+    updatedAt: "2026-12-13",
+    excerpt: `Jak zaplanować sezonową wymianę i sprawdzić cenę kompletu w BESS MOTORS.`,
+    body: `Sezonową wymianę planuj według pogody, warunków drogowych i zaleceń dotyczących opon. Około +7°C jest wskazówką, nie sztywną granicą bezpieczeństwa.`,
+    category: "tires",
+    sections: [
+      { heading: "Co sprawdzić przed sezonem?", paragraphs: [`Sprawdź stan bieżnika, uszkodzenia i zgodność rozmiarów z samochodem. Gdy opona traci ciśnienie lub ma widoczne uszkodzenie, nie kontynuuj jazdy bez oceny bezpieczeństwa.`] },
+      { heading: "Cena kompletu", paragraphs: [`Aktualny cennik kompletu czterech opon: ${tyrePrices}. Ceny dla kompletu; indywidualne zlecenia wymagają potwierdzenia. RunFlat +${TIRE_PROMO_EXTRAS.runFlatPerWheelZl} zł/koło.`] },
+    ],
     relatedHrefs: [
-      { href: "/sezonowa-wymiana-opon-warszawa", label: "Umów sezonową wymianę" },
-      { href: "/wymiana-opon-warszawa", label: "Wymiana opon" },
-      { href: "/wulkanizacja-warszawa", label: "Wulkanizacja" },
-      { href: "/naprawa-opon-warszawa", label: "Naprawa opon" },
+      {
+        "href": "/wymiana-opon-warszawa#kalkulator-opon",
+        "label": "Kalkulator wymiany opon"
+      },
+      {
+        "href": "/sezonowa-wymiana-opon-warszawa",
+        "label": "Sezonowa wymiana opon"
+      },
+      {
+        "href": "/naprawa-opon-warszawa",
+        "label": "Naprawa opon"
+      }
     ],
   },
   {
     slug: "ile-kosztuje-wymiana-oleju",
     title: "Ile kosztuje wymiana oleju w Warszawie? (2026)",
     date: "2026-08-17",
-    updatedAt: "2026-10-21",
-    excerpt:
-      "Robocizna wymiany oleju i filtra w BESS MOTORS: 80 zł z kodem BessMotors (było 150 zł). Olej dobieramy pod VIN.",
-    body: `Ile kosztuje wymiana oleju w Warszawie? W BESS MOTORS (Aleja Krakowska 48/52, Włochy) robocizna wymiany oleju + filtr to 80 zł z kodem BessMotors — wcześniej 150 zł. Sam olej i filtr liczymy osobno, pod VIN, żeby trafić w specyfikację silnika.
-
-Co wchodzi w cenę robocizny
-• spuszczenie zużytego oleju
-• wymiana filtra oleju
-• zalanie nowym olejem według normy producenta
-• kontrola poziomu i ewentualnych wycieków
-
-Olej i filtr — skąd kwota „od”
-Cena oleju zależy od pojemności miski i specyfikacji (np. 0W-20, 5W-30, Longlife). Dlatego w Google widzisz „od … zł”: robocizna jest stała, materiały wyceniamy przed startem.
-
-Jak często wymieniać
-Zwykle co 10–15 tys. km lub raz w roku — wcześniej, jeśli jeździsz głównie po mieście. Ciemny olej, stuki na zimno i kontrolka ciśnienia to sygnał, żeby nie czekać.
-
-Czas wizyty
-Wymiana oleju u nas to zwykle około 1 godziny, jeśli jest wolne stanowisko. Zapisz się online albo zostaw numer — potwierdzimy termin po kontakcie.
-
-Gdzie nas szukać
-Warsztat przy Alei Krakowskiej, okolice Okęcia. Parking przy serwisie. Pn–Pt 9:00–18:00, Sb 9:00–14:00, tel. +48 791 257 229.`,
+    updatedAt: "2026-12-13",
+    excerpt: `Robocizna wymiany oleju i filtra w BESS MOTORS: ${oilPrice} zł (${oilTerms}). Części dobieramy po VIN.`,
+    body: `W BESS MOTORS przy Alei Krakowskiej 48/52 robocizna wymiany oleju i filtra według aktualnej oferty kosztuje ${oilPrice} zł (${oilTerms}). Olej i filtr są materiałami wycenianymi osobno.`,
+    category: "maintenance",
+    sections: [
+      { heading: "Co obejmuje robocizna?", paragraphs: [`Wymiana oleju i filtra zgodnie z wymaganiami samochodu oraz kontrola po wykonaniu usługi. Zakres prac potwierdzamy przed naprawą.`] },
+      { heading: "Jak policzyć wymianę dodatkowych filtrów?", paragraphs: [`Kalkulator obsługi technicznej pozwala zaznaczyć filtr powietrza, kabinowy i paliwa. Filtr oleju jest już uwzględniony w pozycji robocizny wymiany oleju; cena samych części zależy od samochodu.`] },
+      { heading: "Co przygotować do wyceny?", paragraphs: [`Podaj VIN, przebieg i listę potrzebnych prac. Jeśli masz własny olej lub filtry, podaj ich specyfikację i numery. Potwierdzimy zgodność, cenę i termin.`] },
+    ],
+    faq: [
+      {
+        "q": "Czy podana cena obejmuje olej i filtr?",
+        "a": "Nie. To stawka robocizny zgodnie z warunkami promocji; materiały są wyceniane osobno."
+      },
+      {
+        "q": "Czy można zlecić także wymianę pozostałych filtrów?",
+        "a": "Tak. Wybierz potrzebne prace w kalkulatorze; zakres, części i cenę potwierdzamy przed wizytą."
+      }
+    ],
     relatedHrefs: [
-      { href: "/wymiana-oleju-warszawa", label: "Wymiana oleju Warszawa" },
-      { href: "/booking", label: "Umów wizytę" },
+      {
+        "href": "/wymiana-oleju#kalkulator-to",
+        "label": "Oblicz koszt wymiany oleju i filtrów"
+      },
+      {
+        "href": "/wymiana-filtrow-warszawa",
+        "label": "Wymiana filtrów"
+      },
+      {
+        "href": "/booking",
+        "label": "Umów wizytę"
+      }
     ],
   },
   {
     slug: "kiedy-zmieniac-klocki",
     title: "Kiedy zmieniać klocki hamulcowe? Objawy i cena robocizny",
     date: "2026-08-17",
-    updatedAt: "2026-10-21",
-    excerpt:
-      "Pisk, wibracje, dłuższa droga hamowania — kiedy wymienić klocki. W BESS MOTORS klocki przód od 100 zł robocizny (kod BessMotors).",
-    body: `Kiedy zmieniać klocki hamulcowe? Nie ma jednej liczby kilometrów dla każdego auta — miasto, korki i styl jazdy ścierają okładziny szybciej niż trasa. Warto sprawdzić klocki co przegląd.
-
-Typowe objawy zużytych klocków
-• pisk lub metaliczne tarcie przy hamowaniu
-• auto ściąga w jedną stronę
-• wibracje na pedale lub kierownicy (często tarcze)
-• dłuższa droga hamowania
-
-Klocki czy tarcze?
-Same klocki wystarczą, gdy tarcze mają jeszcze zapas grubości i nie biją. Jeśli tarcze są poniżej minimum — wymieniamy komplet.
-
-Ile to kosztuje w Warszawie
-W BESS MOTORS robocizna z kodem BessMotors:
-• klocki przód — 100 zł (było 120 zł)
-• tarcze + klocki przód — 150 zł (było 220 zł)
-• klocki tył — 120 zł (było 150 zł)
-Części wyceniamy osobno.
-
-Warsztat: Aleja Krakowska 48/52, Warszawa Włochy. Pn–Pt 9:00–18:00, Sb 9:00–14:00.`,
+    updatedAt: "2026-12-13",
+    excerpt: `Objawy zużycia hamulców i aktualne stawki robocizny z kodem ${OIL_BRAKE_PROMO_CODE}.`,
+    body: `Nie ma jednego przebiegu, przy którym wszystkie klocki wymagają wymiany. Oceniamy grubość, stan tarcz i działanie hamulców, a nie wyłącznie liczbę kilometrów.`,
+    category: "brakes",
+    sections: [
+      { heading: "Objawy wymagające kontroli", paragraphs: [`Pisk, metaliczny odgłos, ściąganie podczas hamowania, drgania lub komunikat o zużyciu mogą oznaczać problem z hamulcami. Objawy nie zawsze wynikają z samych klocków. Przy wyraźnym spadku skuteczności hamowania, wycieku lub czerwonym ostrzeżeniu zatrzymaj auto bezpiecznie i nie kontynuuj jazdy.`] },
+      { heading: "Klocki czy komplet tarcz i klocków?", paragraphs: [`Zakres ustalamy po kontroli obu osi. Tarcze muszą spełniać wymagania producenta; sprawdzamy m.in. zużycie i stan powierzchni.`] },
+      { heading: "Aktualna robocizna w BESS MOTORS", paragraphs: [`Oferta z ${oilTerms}: klocki przód ${brakePrices[0]} zł; tarcze i klocki przód ${brakePrices[1]} zł; klocki tył ${brakePrices[2]} zł; tarcze i klocki tył ${brakePrices[3]} zł. Części i ewentualny dodatkowy zakres ustalamy osobno.`] },
+    ],
     relatedHrefs: [
-      { href: "/hamulce", label: "Hamulce Warszawa" },
-      { href: "/wymiana-klockow-hamulcowych-warszawa", label: "Wymiana klocków" },
+      {
+        "href": "/hamulce#bmw-x7",
+        "label": "Dokumentacja hamulców BMW X7"
+      },
+      {
+        "href": "/wymiana-klockow-hamulcowych-warszawa",
+        "label": "Wymiana klocków"
+      },
+      {
+        "href": "/hamulce",
+        "label": "Serwis hamulców"
+      }
     ],
   },
   {
     slug: "nabijanie-klimatyzacji-cena-warszawa",
     title: "Nabijanie klimatyzacji — cena Warszawa 2026",
     date: "2026-08-17",
-    updatedAt: "2026-10-21",
-    excerpt:
-      "Nabijanie klimatyzacji w Warszawie Włochy: podłączenie 80 zł, R134a 50 zł/100 g, R1234yf 100 zł/100 g.",
-    body: `Nabijanie klimatyzacji cena Warszawa — w BESS MOTORS (Włochy, Aleja Krakowska 48/52) podłączenie 80 zł, R134a 50 zł/100 g, R1234yf 100 zł/100 g.
-
-Co znaczy „nabijanie” i czego nie obejmuje
-Nabijanie to odzysk czynnika, próżnia, test szczelności i uzupełnienie oleju PAG + czynnik. Nie obejmuje naprawy nieszczelnego skraplacza ani odgrzybiania — to osobne pozycje. Jeśli układ nie trzyma próżni, najpierw szukamy wycieku.
-
-R134a czy R1234yf?
-Sprawdzamy tabliczkę pod maską i nie mieszamy gazów.
-
-Ile trwa
-Samo nabicie, gdy układ jest szczelny, to zwykle około 1 godziny przy wolnym stanowisku. Zapytaj o termin — potwierdzimy po kontakcie.
-
-Warsztat:  Aleja Krakowska 48/52. Tel. +48 791 257 229.`,
+    updatedAt: "2026-12-13",
+    excerpt: `${acPrice}`,
+    body: `Cena uzupełnienia czynnika zależy od rodzaju i ilości czynnika oraz stanu układu. ${acPrice}`,
+    category: "maintenance",
+    sections: [
+      { heading: "Co wpływa na koszt?", paragraphs: [`Podłączenie urządzenia i uzupełniany czynnik są odrębnymi pozycjami. Naprawa nieszczelności i inne prace nie wchodzą automatycznie w tę kwotę.`] },
+      { heading: "R134a czy R1234yf?", paragraphs: [`Sprawdź oznaczenie producenta pojazdu. Czynników nie należy mieszać ani dobierać na podstawie samego rocznika. Przed przyjazdem potwierdź możliwość obsługi danego czynnika.`] },
+      { heading: "Jak uzyskać wycenę i termin?", paragraphs: [`Podaj model, rocznik, rodzaj czynnika i objawy. Jeśli klimatyzacja przestała chłodzić po niedawnej obsłudze, potrzebna może być kontrola nieszczelności zamiast kolejnego uzupełnienia.`] },
+    ],
     relatedHrefs: [
-      { href: "/klimatyzacja", label: "Nabijanie klimatyzacji" },
-      { href: "/serwis-klimatyzacji-warszawa", label: "Serwis klimatyzacji" },
-      { href: "/sprawdzenie-szczelnosci-klimatyzacji-warszawa", label: "Szczelność klimy" },
+      {
+        "href": "/klimatyzacja",
+        "label": "Cennik klimatyzacji"
+      },
+      {
+        "href": "/naprawa-klimatyzacji",
+        "label": "Naprawa klimatyzacji"
+      }
     ],
   },
   {
     slug: "kiedy-zmieniac-opony-na-zimowe",
     title: "Kiedy zmieniać opony na zimowe w Warszawie?",
     date: "2026-10-21",
-    updatedAt: "2026-11-11",
-    excerpt:
-      "Praktyczna reguła +7°C, ceny kompletu R13–R20 w BESS MOTORS i jak umówić wymianę opon we Włochach.",
-    body: `Kiedy zmieniać opony na zimowe? W Polsce najczęściej przy temperaturach około +7°C — zwykle październik–listopad, zanim nocne przymrozki i śnieg.
-
-Dlaczego nie czekać do pierwszego śniegu
-Kolejki w wulkanizacjach rosną w pierwszy mroźny poranek. Lepiej umówić termin wcześniej i mieć spokój.
-
-Cennik wymiany kompletu w BESS MOTORS (promocja)
-• R13–R15 — 140 zł (było 160)
-• R16 — 170 zł (było 200)
-• R17 — 190 zł (było 220)
-• R18 — 220 zł (było 250)
-• R19 — 280 zł (było 350)
-• R20 — 350 zł (było 400)
-• R21 — 390 zł · R22 — 400 zł · R23 — 450 zł
-RunFlat +${TIRE_PROMO_EXTRAS.runFlatPerWheelZl} zł/koło, TPMS +${TIRE_PROMO_EXTRAS.tpmsPerWheelZl} zł/koło, utylizacja ${TIRE_PROMO_EXTRAS.disposalPerWheelZl} zł/koło. Naprawa przebicia: ${TIRE_PROMO_EXTRAS.punctureRepairZl} zł robocizna.
-
-Jak umówić
-Wejdź na stronę sezonowej wymiany opon (/sezonowa-wymiana-opon-warszawa) i kliknij „Umów wizytę” — albo zadzwoń +48 791 257 229. Potwierdzimy termin telefonicznie. Adres: Aleja Krakowska 48/52, Warszawa Włochy.`,
+    updatedAt: "2026-12-13",
+    excerpt: `Kiedy zaplanować zmianę opon, jak sprawdzić rozmiar i obliczyć koszt kompletu.`,
+    body: `Termin wymiany opon zimowych dostosuj do warunków drogowych, temperatur i zaleceń producenta. Wskazówka około +7°C pomaga planować wizytę, ale nie zastępuje oceny sytuacji.`,
+    category: "tires",
+    sections: [
+      { heading: "Rozmiar i stan opon", paragraphs: [`Odczytaj oznaczenie rozmiaru z boku opony. Jeśli auto ma inne rozmiary na obu osiach, podaj oba. Sprawdź bieżnik i widoczne uszkodzenia.`] },
+      { heading: "Cena wymiany czterech opon", paragraphs: [`${tyrePrices}. Wymiana kompletu z wyważaniem. RunFlat +${TIRE_PROMO_EXTRAS.runFlatPerWheelZl} zł/koło, obsługa TPMS +${TIRE_PROMO_EXTRAS.tpmsPerWheelZl} zł/koło, utylizacja ${TIRE_PROMO_EXTRAS.disposalPerWheelZl} zł/koło, jeśli zamawiasz te dodatki.`] },
+      { heading: "Oblicz koszt i umów wizytę", paragraphs: [`W kalkulatorze wybierz rozmiar oraz dodatki. Dla pojedynczych kół lub niestandardowej konfiguracji potwierdzimy indywidualną cenę.`] },
+    ],
     relatedHrefs: [
-      { href: "/sezonowa-wymiana-opon-warszawa", label: "Umów sezonową wymianę" },
-      { href: "/wymiana-opon-warszawa", label: "Wymiana opon Warszawa" },
-      { href: "/wulkanizacja-warszawa", label: "Wulkanizacja" },
-      { href: "/booking", label: "Zapytaj o termin" },
+      {
+        "href": "/wymiana-opon-warszawa#kalkulator-opon",
+        "label": "Kalkulator wymiany opon"
+      },
+      {
+        "href": "/sezonowa-wymiana-opon-warszawa",
+        "label": "Sezonowa wymiana"
+      },
+      {
+        "href": "/wulkanizacja-warszawa",
+        "label": "Wulkanizacja"
+      }
     ],
   },
   {
