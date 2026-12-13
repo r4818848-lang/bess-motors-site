@@ -26,6 +26,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "gwiezdne-niebo-w-samochodzie-warszawa",
   ]);
   const updatedEnhancementAt = new Date("2026-11-20T10:45:00.000Z");
+  // Substantive FAQ revisions; unchanged starlight retains its previous date.
+  const faqUpdatedAt = new Date("2026-12-13T00:00:00.000Z");
+  const faqUpdatedSlugs = new Set(allEnhancementSlugs.filter(slug => slug !== ENHANCEMENT_HUB_SLUG && slug !== "gwiezdne-niebo-w-samochodzie-warszawa"));
 
   const add = (
     path: string,
@@ -79,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // New genuine workshop service areas; unique canonical pages with substantive content.
   for (const slug of allEnhancementSlugs) {
-    add("/" + slug, "monthly", slug === ENHANCEMENT_HUB_SLUG ? 0.88 : 0.78);
+    add("/" + slug, "monthly", slug === ENHANCEMENT_HUB_SLUG ? 0.88 : 0.78, faqUpdatedSlugs.has(slug) ? faqUpdatedAt : undefined);
   }
 
   try {
