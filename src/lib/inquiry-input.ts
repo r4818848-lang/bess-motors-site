@@ -1,7 +1,7 @@
 /** Public website inquiry input: bounded, typed and never trusted as a price. */
 const limits = {
-  phone: 40, clientName: 160, serviceId: 100, serviceLabel: 1600,
-  comment: 1800, vin: 40, vehicleLabel: 180, source: 40, clientRequestId: 128,
+  phone: 40, clientName: 160, serviceId: 100, serviceLabel: 6000,
+  comment: 10000, vin: 40, vehicleLabel: 180, source: 40, clientRequestId: 128,
   siteLocale: 8, sourceUrl: 2048, plate: 30, make: 90, model: 90,
   desiredDate: 10, desiredTime: 5,
 } as const;

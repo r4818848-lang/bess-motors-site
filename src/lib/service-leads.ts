@@ -427,7 +427,7 @@ export function leadStatusLabel(status: LeadStatus): string {
 }
 
 /** Telegram uses HTML parse mode. Treat all CRM/website values as text. */
-function telegramText(value: string | undefined, max = 180): string {
+export function telegramText(value: string | undefined, max = 180): string {
   const raw = (value ?? "").trim() || "Не указано";
   const safe = raw.slice(0, max).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return safe + (raw.length > max ? "…" : "");

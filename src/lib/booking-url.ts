@@ -59,7 +59,7 @@ export function parseBookingItemsFromSearch(search: string): string[] {
 }
 
 export function buildBookingUrl(itemIds: string[], base = "/booking"): string {
-  const valid = itemIds.filter((id) => getPriceItem(id));
+  const valid = [...new Set(itemIds.map(getPriceItem).filter((item): item is PriceListItem => !!item && isPublicPriceItem(item)).map(item => item.id))];
   if (!valid.length) return base;
   return `${base}?items=${valid.join(",")}`;
 }

@@ -46,7 +46,6 @@ import { formatDisplayDateKey } from "@/lib/display-date";
 import { Button } from "@/components/ui/Button";
 import { siteConfig } from "@/lib/site";
 import { CarProblemWizard } from "@/components/booking/CarProblemWizard";
-import { BookingAvailability } from "@/components/booking/BookingAvailability";
 import { BookingVinLookup } from "@/components/booking/BookingVinLookup";
 import {
   parseBookingParamsFromSearch,
@@ -62,8 +61,6 @@ import {
 } from "@/lib/booking-form-mode";
 import { saveSubmissionSnapshot, THANK_YOU_PATH } from "@/lib/submission-thank-you";
 import { getServicePackage } from "@/lib/service-packages";
-import { WaitTimeEstimator } from "@/components/booking/WaitTimeEstimator";
-import { useBookingAvailability } from "@/hooks/useBookingAvailability";
 
 const WORKSHOP_PHONE = "+48 791 257 229";
 
@@ -318,7 +315,6 @@ export function BookingQuoteFlow({ onDone }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [activePackageId, setActivePackageId] = useState<string | undefined>();
   const submitLock = useRef(false);
-  const { isSlotAvailable, loading: slotsLoading, availabilityError } = useBookingAvailability();
 
   const onSelectDate = useCallback((d: Date | null) => {
     setDate(d);

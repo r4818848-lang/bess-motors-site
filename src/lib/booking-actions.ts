@@ -114,7 +114,6 @@ export async function createCallRequest(params: {
     });
     saveDb(db, { skipCloudPush: true });
     } catch { /* The authoritative CRM write is already confirmed. */ }
-    inquiryIds.delete([phone, params.source ?? "website", params.serviceLabel, params.vin ?? ""].join("|"));
     return { ok: true, cloudOk: true };
   } catch {
     return { ok: false, cloudOk: false, error: "network" };

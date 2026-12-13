@@ -87,10 +87,10 @@ export async function POST(req: Request) {
   let telegramOk = false;
   if (put.result === "send" && saved.leadId && claims.length > 0) {
     const leadId = saved.leadId;
-    const { cloudGetCrmStore } = await import("@/lib/server/crm-cloud");
-    const snap = await cloudGetCrmStore();
-    const lead = snap?.doc?.leads?.find((item) => item.id === leadId);
     try {
+      const { cloudGetCrmStore } = await import("@/lib/server/crm-cloud");
+      const snap = await cloudGetCrmStore();
+      const lead = snap?.doc?.leads?.find((item) => item.id === leadId);
       const notice = await finishClaimedLeadNotice(
         leadId,
         lead ? formatLeadMessage(lead) : "Новая заявка — подробности в CRM",

@@ -181,6 +181,8 @@ export function PhoneOnlyBookingForm({
         <label className="text-[10px] uppercase text-bm-muted tracking-wide">{bq.yourPhone}</label>
         <input
           type="tel"
+          data-testid="booking-phone"
+          maxLength={40}
           className="input-premium w-full mt-1 text-lg"
           value={clientPhone}
           onChange={(e) => setClientPhone(e.target.value)}
@@ -197,6 +199,7 @@ export function PhoneOnlyBookingForm({
       {submitError ? <p role="alert" className="text-sm text-red-400 text-center">{submitError}</p> : null}
 
       <Button
+        data-testid="booking-submit"
         className="w-full"
         disabled={!contactValid || submitting}
         onClick={submit}

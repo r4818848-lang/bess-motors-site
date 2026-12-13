@@ -111,6 +111,7 @@ export function VinQuoteForm() {
             kind="whatsapp"
             href={workshopWhatsAppChatUrl(locale)}
             trackSource="vin_quote_photos_wa"
+            data-testid="vin-photo-send-link"
             className="btn-primary mt-6 inline-flex min-h-[44px]"
           >
             {sendPhotos ? photoCopy.next : v.photosWhatsapp}
@@ -146,6 +147,7 @@ export function VinQuoteForm() {
             </label>
             <input
               id="vin-phone"
+                maxLength={40}
               type="tel"
               required
               autoComplete="tel"
@@ -181,6 +183,7 @@ export function VinQuoteForm() {
               </label>
               <input
                 id="vin-brand"
+                maxLength={70}
                 className="w-full rounded-xl border border-white/25 bg-[#0d1117] px-4 py-3 min-h-[44px] text-white placeholder:text-bm-muted outline-none focus:border-bm-accent"
                 placeholder={v.brandPlaceholder}
                 value={brand}
@@ -193,6 +196,7 @@ export function VinQuoteForm() {
               </label>
               <input
                 id="vin-model"
+                maxLength={70}
                 className="w-full rounded-xl border border-white/25 bg-[#0d1117] px-4 py-3 min-h-[44px] text-white placeholder:text-bm-muted outline-none focus:border-bm-accent"
                 placeholder={v.modelPlaceholder}
                 value={model}
@@ -205,6 +209,7 @@ export function VinQuoteForm() {
               </label>
               <input
                 id="vin-year"
+                maxLength={10}
                 inputMode="numeric"
                 className="w-full rounded-xl border border-white/25 bg-[#0d1117] px-4 py-3 min-h-[44px] text-white placeholder:text-bm-muted outline-none focus:border-bm-accent"
                 placeholder={v.yearPlaceholder}
@@ -220,6 +225,7 @@ export function VinQuoteForm() {
             </label>
             <input
               id="vin-mileage"
+                maxLength={30}
               className="w-full rounded-xl border border-white/25 bg-[#0d1117] px-4 py-3 min-h-[44px] text-white placeholder:text-bm-muted outline-none focus:border-bm-accent"
               placeholder={v.mileagePlaceholder}
               value={mileage}
