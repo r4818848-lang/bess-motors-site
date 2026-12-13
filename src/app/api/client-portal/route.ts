@@ -6,7 +6,8 @@ import {
 import { verifyToken } from "@/lib/server/verify-session";
 import { isSupabaseConfigured } from "@/lib/server/supabase-config";
 import { normalizePlateKey } from "@/lib/server/normalize-phone";
-import { cloudGetCrmStore, cloudPutCrmStore } from "@/lib/server/crm-cloud";
+import { cloudGetCrmStore, patchCrmIfUnchanged } from "@/lib/server/crm-cloud";
+import { currentClientIdentity } from "@/lib/server/recorded-client-identity";
 import type { Database, Vehicle } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: "cloud_disabled" }, { status: 503 });
   }
 
-  let portal = await cloudGetClientPortal(session.sub);
+  let portal = await cloudGetClientPortal(session.sub, session.phone);
   if (!portal) {
     return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
   }
@@ -50,7 +51,7 @@ export async function GET(req: Request) {
     portal = { ...portal, appointments: [...byId.values()] };
   }
 
-  return NextResponse.json({ ok: true, portal });
+  return NextResponse.json({ ok: true, portal },{headers:{"Cache-Control":"private, no-store"}});
 }
 
 type ChangePasswordBody = {
@@ -89,6 +90,7 @@ export async function POST(req: Request) {
 
   if (action === "change-password") {
     const b = body as ChangePasswordBody;
+    if([b.currentPlate,b.newPlate,b.confirmPlate].some(v=>typeof v!=="string"||v.length>40))return NextResponse.json({ok:false,error:"invalid"},{status:400});
     const newKey = normalizePlateKey(b.newPlate ?? "");
     const confirmKey = normalizePlateKey(b.confirmPlate ?? "");
     if (!newKey || newKey !== confirmKey) {
@@ -98,7 +100,8 @@ export async function POST(req: Request) {
     const result = await cloudChangeClientPassword(
       session.sub,
       b.currentPlate ?? "",
-      b.newPlate ?? ""
+      b.newPlate ?? "",
+      session.phone
     );
 
     if (result === "ok") {
@@ -137,6 +140,7 @@ export async function POST(req: Request) {
     }
 
     const db = snap.doc as Database;
+    if(!currentClientIdentity(db,session.sub,session.phone))return NextResponse.json({ok:false,error:"unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
     const userId = session.sub;
 
     const incoming: Vehicle = {
@@ -159,15 +163,14 @@ export async function POST(req: Request) {
       if (db.vehicles[idx].userId !== userId) {
         return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
       }
+      if(db.workOrders.some(o=>o.vehicleId===incoming.id)&&normalizePlateKey(db.vehicles[idx].plate??"")!==normalizePlateKey(incoming.plate))return NextResponse.json({ok:false,error:"vehicle_linked_to_order"},{status:409});
       db.vehicles[idx] = { ...db.vehicles[idx], ...incoming };
     } else {
       db.vehicles.push(incoming);
     }
 
-    const put = await cloudPutCrmStore(db);
-    if (!put.ok) {
-      return NextResponse.json({ ok: false, error: put.error ?? "cloud_error" }, { status: 502 });
-    }
+    const put=await patchCrmIfUnchanged(db,snap.updatedAt);
+    if(put!=="ok")return NextResponse.json({ok:false,error:put==="stale"?"conflict":"cloud_error"},{status:put==="stale"?409:502});
     return NextResponse.json({ ok: true, vehicleId: incoming.id });
   }
 
@@ -184,15 +187,15 @@ export async function POST(req: Request) {
     }
 
     const db = snap.doc as Database;
+    if(!currentClientIdentity(db,session.sub,session.phone))return NextResponse.json({ok:false,error:"unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
     const idx = db.vehicles.findIndex((v) => v.id === vehicleId && v.userId === session.sub);
     if (idx < 0) {
       return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
     }
+    if(db.workOrders.some(o=>o.vehicleId===vehicleId))return NextResponse.json({ok:false,error:"vehicle_linked_to_order"},{status:409});
     db.vehicles.splice(idx, 1);
-    const put = await cloudPutCrmStore(db);
-    if (!put.ok) {
-      return NextResponse.json({ ok: false, error: put.error ?? "cloud_error" }, { status: 502 });
-    }
+    const put=await patchCrmIfUnchanged(db,snap.updatedAt);
+    if(put!=="ok")return NextResponse.json({ok:false,error:put==="stale"?"conflict":"cloud_error"},{status:put==="stale"?409:502});
     return NextResponse.json({ ok: true });
   }
 
@@ -210,6 +213,7 @@ export async function POST(req: Request) {
     }
 
     const db = snap.doc as Database;
+    if(!currentClientIdentity(db,session.sub,session.phone))return NextResponse.json({ok:false,error:"unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
     const user = db.users.find((u) => u.id === session.sub && u.role === "client");
     if (!user) {
       return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
@@ -230,10 +234,8 @@ export async function POST(req: Request) {
       }
     }
 
-    const put = await cloudPutCrmStore(db, { skipNotify: true });
-    if (!put.ok) {
-      return NextResponse.json({ ok: false, error: put.error ?? "cloud_error" }, { status: 502 });
-    }
+    const put=await patchCrmIfUnchanged(db,snap.updatedAt);
+    if(put!=="ok")return NextResponse.json({ok:false,error:put==="stale"?"conflict":"cloud_error"},{status:put==="stale"?409:502});
     return NextResponse.json({ ok: true });
   }
 

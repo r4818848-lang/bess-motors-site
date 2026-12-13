@@ -17,6 +17,10 @@ async function actor(req: Request) {
 export async function GET(req: Request) {
   const session=await actor(req);
   if (!session) return fail("unauthorized",401);
+  // Legacy client sessions authenticate with a plate, not an independently
+  // verified secret. Keep private HTTP photo access staff-only until a stronger
+  // enrollment and session mechanism is available.
+  if (session.role === "client") return fail("forbidden",403);
   if (!privatePhotoReadsEnabled()) return fail("disabled",503);
   const query=new URL(req.url).searchParams;
   const orderId=query.get("orderId"), fileId=query.get("fileId");

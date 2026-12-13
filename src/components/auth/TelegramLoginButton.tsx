@@ -2,12 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Car } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { useAuth } from "@/lib/auth/session-context";
 import { establishClientSessionFromToken } from "@/lib/auth";
 import { pullClientPortalFromCloud } from "@/lib/client-portal";
-import { Button } from "@/components/ui/Button";
 
 declare global {
   interface Window {
@@ -19,21 +17,15 @@ const BOT_USERNAME =
   process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "BessMotors_bot";
 
 export function TelegramLoginButton() {
-  const { t } = useI18n();
+  const { t,locale } = useI18n();
   const router = useRouter();
   const { refreshAuth } = useAuth();
   const containerRef = useRef<HTMLDivElement>(null);
-  const [needPlate, setNeedPlate] = useState(false);
-  const [phone, setPhone] = useState("");
-  const [plate, setPlate] = useState("");
-  const [tgUser, setTgUser] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
   const labels = t.telegramLogin;
 
   const finishLogin = async (payload: Record<string, unknown>) => {
-    setLoading(true);
     setError("");
     try {
       const res = await fetch("/api/auth/telegram", {
@@ -47,9 +39,8 @@ export function TelegramLoginButton() {
         token?: string;
       };
 
-      if (data.error === "need_plate") {
-        setTgUser(payload);
-        setNeedPlate(true);
+      if (data.error === "link_required") {
+        setError({pl:"Aby połączyć konto Telegram z kontem klienta, skontaktuj się z warsztatem.",ru:"Для привязки Telegram к аккаунту клиента обратитесь в автосервис.",uk:"Для прив’язки Telegram до облікового запису клієнта зверніться до автосервісу.",en:"Contact the workshop to link Telegram to your client account."}[locale]);
         return;
       }
 
@@ -69,8 +60,6 @@ export function TelegramLoginButton() {
       router.refresh();
     } catch {
       setError(labels.fail);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -99,39 +88,6 @@ export function TelegramLoginButton() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (needPlate && tgUser) {
-    return (
-      <div className="space-y-3 pt-2 border-t border-white/10">
-        <p className="text-xs text-bm-muted text-center">{labels.needPlate}</p>
-        <input
-          className="input-dark w-full text-sm"
-          placeholder={labels.phone}
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-        <div className="relative">
-          <Car className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-bm-muted" />
-          <input
-            className="input-dark w-full pl-10 text-sm uppercase"
-            placeholder={labels.plate}
-            value={plate}
-            onChange={(e) => setPlate(e.target.value)}
-          />
-        </div>
-        {error && <p className="text-xs text-red-400 text-center">{error}</p>}
-        <Button
-          type="button"
-          className="w-full"
-          disabled={loading || phone.trim().length < 9 || plate.trim().length < 2}
-          onClick={() =>
-            void finishLogin({ ...tgUser, phone: phone.trim(), plate: plate.trim() })
-          }
-        >
-          {labels.continue}
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-3 pt-2 border-t border-white/10">

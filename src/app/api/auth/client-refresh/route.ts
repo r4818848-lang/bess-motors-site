@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { issueClientToken } from "@/lib/server/issue-client-token";
 import { verifyToken } from "@/lib/server/verify-session";
+import { cloudGetCrmStore } from "@/lib/server/crm-cloud";
+import { currentClientIdentity } from "@/lib/server/recorded-client-identity";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -23,7 +25,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
 
-  const fresh = await issueClientToken(session.sub, session.phone ?? "");
+  const snap=await cloudGetCrmStore();
+  const user=snap&&currentClientIdentity(snap.doc,session.sub,session.phone);
+  if(!user)return NextResponse.json({ok:false,error:"unauthorized"},{status:401,headers:{"Cache-Control":"no-store"}});
+  const fresh = await issueClientToken(user.id, user.phone);
   return NextResponse.json({
     ok: true,
     token: fresh,
