@@ -10,8 +10,6 @@ export type TyreEstimateInput = {
   rim: string;
   wheels: number;
   runFlat: number;
-  tpms: number;
-  disposal: number;
   storage: StorageChoice;
 };
 
@@ -24,16 +22,14 @@ export function publicEstimatePrice(id: string): number | null {
 export function tyreEstimate(input: TyreEstimateInput) {
   if (!(TIRE_PUBLIC_RIM_SIZES as readonly string[]).includes(input.rim) ||
       input.wheels !== 4 ||
-      ![input.runFlat, input.tpms, input.disposal].every(n => Number.isInteger(n) && n >= 0 && n <= input.wheels) ||
+      (!Number.isInteger(input.runFlat) || input.runFlat < 0 || input.runFlat > input.wheels) ||
       !["none", "loose", "rims"].includes(input.storage)) return null;
   const base = publicEstimatePrice("tire_change_" + input.rim.toLowerCase());
   if (base === null) return null;
   const runFlat = input.runFlat * TIRE_PROMO_EXTRAS.runFlatPerWheelZl;
-  const tpms = input.tpms * TIRE_PROMO_EXTRAS.tpmsPerWheelZl;
-  const disposal = input.disposal * TIRE_PROMO_EXTRAS.disposalPerWheelZl;
   const storage = input.storage === "loose" ? TIRE_PROMO_EXTRAS.storageLooseSeasonZl :
     input.storage === "rims" ? TIRE_PROMO_EXTRAS.storageRimsSeasonZl : 0;
-  return { base, runFlat, tpms, disposal, storage, total: base + runFlat + tpms + disposal + storage };
+  return { base, runFlat, storage, total: base + runFlat + storage };
 }
 
 export function maintenanceEstimate(ids: readonly string[]) {
