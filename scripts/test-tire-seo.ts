@@ -137,16 +137,16 @@ import { TIRE_PUBLIC_RIM_SIZES } from "../src/lib/tire-quick-book";
 import { blogPosts, getBlogPost } from "../src/lib/blog-posts";
 import { buildBookingUrl } from "../src/lib/booking-url";
 
-const emptyTyre = { rim: "R18", wheels: 4, runFlat: 0, tpms: 0, disposal: 0, storage: "none" as const };
+const emptyTyre = { rim: "R18", wheels: 4, runFlat: 0, storage: "none" as const };
 for (const rim of TIRE_PUBLIC_RIM_SIZES) {
   const price = getPriceItem("tire_change_" + rim.toLowerCase())?.basePrice;
   assert.ok(price !== undefined && price > 0, rim);
   assert.equal(tyreEstimate({...emptyTyre, rim})?.total, price);
 }
-assert.equal(tyreEstimate(emptyTyre)?.total, 220);
-assert.equal(tyreEstimate({...emptyTyre, runFlat: 4, tpms: 2, disposal: 1, storage: "loose"})?.total, 595);
+assert.deepEqual(tyreEstimate(emptyTyre), {base: 220, runFlat: 0, storage: 0, total: 220});
+assert.equal(tyreEstimate({...emptyTyre, runFlat: 4, storage: "loose"})?.total, 530);
 assert.equal(tyreEstimate({...emptyTyre, storage: "rims"})?.total, 520);
-for (const invalid of [{rim: "R24"}, {rim: "R99"}, {wheels: 1}, {runFlat: 5}, {tpms: -1}, {disposal: 1.5}]) {
+for (const invalid of [{rim: "R24"}, {rim: "R99"}, {wheels: 1}, {runFlat: 5}, {runFlat: -1}, {runFlat: 1.5}]) {
   assert.equal(tyreEstimate({...emptyTyre, ...invalid}), null);
 }
 assert.equal(publicEstimatePrice("tire_change_r24"), null);
