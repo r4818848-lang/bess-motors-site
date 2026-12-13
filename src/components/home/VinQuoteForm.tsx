@@ -15,8 +15,8 @@ import { workshopWhatsAppChatUrl } from "@/lib/chat-cta";
 
 /**
  * Lead form: wycena po VIN.
- * Photos are not uploaded to the server (no blob store) —
- * after success we offer WhatsApp for photos.
+ * Photo estimates use the existing workshop WhatsApp conversation.
+ * Never display a local file picker as if it were an upload.
  */
 export function VinQuoteForm() {
   const { t, locale } = useI18n();
@@ -29,7 +29,13 @@ export function VinQuoteForm() {
   const [problem, setProblem] = useState("");
   const [mileage, setMileage] = useState("");
   const [preferred, setPreferred] = useState<"phone" | "whatsapp">("phone");
-  const [photoCount, setPhotoCount] = useState(0);
+  const [sendPhotos, setSendPhotos] = useState(false);
+  const photoCopy = {
+    pl: { label: "Chcę przesłać zdjęcia samochodu przez WhatsApp", hint: "Zdjęcia dodasz w rozmowie WhatsApp po zapisaniu zgłoszenia. Formularz nie przesyła plików.", next: "Otwórz WhatsApp i dodaj zdjęcia", missing: "Podaj VIN lub markę, model i opis problemu." },
+    ru: { label: "Хочу отправить фотографии автомобиля через WhatsApp", hint: "После сохранения заявки откроется ссылка на WhatsApp, где можно прикрепить фото. Эта форма не загружает файлы.", next: "Открыть WhatsApp и прикрепить фото", missing: "Укажи VIN либо марку, модель и описание проблемы." },
+    uk: { label: "Хочу надіслати фото автомобіля через WhatsApp", hint: "Після збереження заявки відкрий WhatsApp і додай фото. Форма не завантажує файли.", next: "Відкрити WhatsApp і додати фото", missing: "Вкажи VIN або марку, модель та опис проблеми." },
+    en: { label: "I want to send car photos via WhatsApp", hint: "Attach photos in the WhatsApp conversation after the inquiry is saved. This form does not upload files.", next: "Open WhatsApp and attach photos", missing: "Enter the VIN or the make, model and problem description." },
+  }[locale];
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -42,8 +48,12 @@ export function VinQuoteForm() {
       return;
     }
     const vinCode = vin.replace(/\s/g, "").toUpperCase();
-    if (vinCode.length !== 17) {
+    if (vinCode && vinCode.length !== 17) {
       setError(v.errorVin);
+      return;
+    }
+    if (!vinCode && !(brand.trim() && model.trim() && problem.trim())) {
+      setError(photoCopy.missing);
       return;
     }
     if (sending) return;
@@ -53,11 +63,11 @@ export function VinQuoteForm() {
     const vehicle = [brand.trim(), model.trim(), year.trim()].filter(Boolean).join(" ");
     const parts = [
       "Wyceń po VIN",
-      `VIN: ${vinCode}`,
+      vinCode ? `VIN: ${vinCode}` : null,
       vehicle ? `Pojazd: ${vehicle}` : null,
       mileage.trim() ? `Przebieg: ${mileage.trim()}` : null,
       `Kontakt: ${preferred === "whatsapp" ? "WhatsApp" : "Telefon"}`,
-      photoCount > 0 ? `Zdjęcia: klient ma ${photoCount} plik(ów) — prosi o WhatsApp` : null,
+      sendPhotos ? "Zdjęcia: klient chce wysłać przez WhatsApp (nie są załączone do formularza)" : null,
       problem.trim() ? `Opis: ${problem.trim()}` : null,
     ].filter(Boolean);
 
@@ -67,7 +77,7 @@ export function VinQuoteForm() {
       serviceId: "diagnostic",
       serviceLabel: "Wyceń po VIN",
       comment: parts.join("\n"),
-      vin: vinCode,
+      vin: vinCode || undefined,
       vehicleLabel: vehicle || undefined,
       make: brand.trim(),
       model: model.trim(),
@@ -101,9 +111,10 @@ export function VinQuoteForm() {
             kind="whatsapp"
             href={workshopWhatsAppChatUrl(locale)}
             trackSource="vin_quote_photos_wa"
+            data-testid="vin-photo-send-link"
             className="btn-primary mt-6 inline-flex min-h-[44px]"
           >
-            {v.photosWhatsapp}
+            {sendPhotos ? photoCopy.next : v.photosWhatsapp}
           </SocialContactLink>
         </div>
       </section>
@@ -136,6 +147,7 @@ export function VinQuoteForm() {
             </label>
             <input
               id="vin-phone"
+                maxLength={40}
               type="tel"
               required
               autoComplete="tel"
@@ -148,11 +160,10 @@ export function VinQuoteForm() {
 
           <div>
             <label htmlFor="vin-code" className="block text-xs font-semibold text-bm-silver mb-1.5">
-              {v.vin} *
+              {v.vin}
             </label>
             <input
               id="vin-code"
-              required
               className="w-full rounded-xl border border-white/25 bg-[#0d1117] px-4 py-3 min-h-[44px] text-white placeholder:text-bm-muted outline-none focus:border-bm-accent uppercase tracking-wider font-mono"
               placeholder={v.vinPlaceholder}
               value={vin}
@@ -172,6 +183,7 @@ export function VinQuoteForm() {
               </label>
               <input
                 id="vin-brand"
+                maxLength={70}
                 className="w-full rounded-xl border border-white/25 bg-[#0d1117] px-4 py-3 min-h-[44px] text-white placeholder:text-bm-muted outline-none focus:border-bm-accent"
                 placeholder={v.brandPlaceholder}
                 value={brand}
@@ -184,6 +196,7 @@ export function VinQuoteForm() {
               </label>
               <input
                 id="vin-model"
+                maxLength={70}
                 className="w-full rounded-xl border border-white/25 bg-[#0d1117] px-4 py-3 min-h-[44px] text-white placeholder:text-bm-muted outline-none focus:border-bm-accent"
                 placeholder={v.modelPlaceholder}
                 value={model}
@@ -196,6 +209,7 @@ export function VinQuoteForm() {
               </label>
               <input
                 id="vin-year"
+                maxLength={10}
                 inputMode="numeric"
                 className="w-full rounded-xl border border-white/25 bg-[#0d1117] px-4 py-3 min-h-[44px] text-white placeholder:text-bm-muted outline-none focus:border-bm-accent"
                 placeholder={v.yearPlaceholder}
@@ -211,6 +225,7 @@ export function VinQuoteForm() {
             </label>
             <input
               id="vin-mileage"
+                maxLength={30}
               className="w-full rounded-xl border border-white/25 bg-[#0d1117] px-4 py-3 min-h-[44px] text-white placeholder:text-bm-muted outline-none focus:border-bm-accent"
               placeholder={v.mileagePlaceholder}
               value={mileage}
@@ -224,6 +239,7 @@ export function VinQuoteForm() {
             </label>
             <textarea
               id="vin-problem"
+              maxLength={1000}
               className="w-full min-h-[100px] rounded-xl border border-white/25 bg-[#0d1117] px-4 py-3 text-white placeholder:text-bm-muted outline-none focus:border-bm-accent resize-y"
               placeholder={v.problemPlaceholder}
               value={problem}
@@ -231,19 +247,12 @@ export function VinQuoteForm() {
             />
           </div>
 
-          <div>
-            <label htmlFor="vin-photos" className="block text-xs font-semibold text-bm-silver mb-1.5">
-              {v.photos}
+          <div className="rounded-xl border border-white/15 p-3">
+            <label className="flex min-h-11 items-center gap-3 text-sm text-white">
+              <input type="checkbox" className="h-5 w-5 shrink-0 accent-bm-red" checked={sendPhotos} onChange={event => setSendPhotos(event.target.checked)} data-testid="vin-photo-whatsapp" />
+              {photoCopy.label}
             </label>
-            <input
-              id="vin-photos"
-              type="file"
-              accept="image/*"
-              multiple
-              className="w-full text-sm text-bm-muted file:mr-3 file:rounded file:border-0 file:bg-bm-red file:px-3 file:py-2 file:text-white file:text-xs file:font-bold"
-              onChange={(e) => setPhotoCount(e.target.files?.length ?? 0)}
-            />
-            <p className="mt-1 text-xs text-bm-muted">{v.photosHint}</p>
+            <p className="mt-1 text-xs text-bm-muted">{photoCopy.hint}</p>
           </div>
 
           <fieldset>
@@ -270,7 +279,7 @@ export function VinQuoteForm() {
             </div>
           </fieldset>
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
 
           <button
             type="submit"

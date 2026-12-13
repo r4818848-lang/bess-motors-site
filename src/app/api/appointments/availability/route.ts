@@ -13,10 +13,11 @@ export const runtime = "nodejs";
 /** Public: busy slots only (no client data). */
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const days = Math.min(
-    BOOKING_HORIZON_DAYS,
-    Math.max(1, Number(url.searchParams.get("days") || 14))
-  );
+  const requestedDays = Number(url.searchParams.get("days") || 14);
+  if (!Number.isInteger(requestedDays) || requestedDays < 1) {
+    return NextResponse.json({ error: "invalid_days" }, { status: 400 });
+  }
+  const days = Math.min(BOOKING_HORIZON_DAYS, requestedDays);
   const now = new Date();
 
   const slots: { date: string; time: string; available: boolean }[] = [];
@@ -54,5 +55,9 @@ export async function GET(req: Request) {
     slots,
     available,
     cloud: isCloudAppointmentsEnabled(),
-  });
+    // These are arrival preferences, not reserved mechanic capacity. Never
+    // present the default workshop grid as live CRM availability.
+    verified: Boolean(crmSnap?.doc),
+    kind: "arrival_preference",
+  }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -38,6 +38,7 @@ import {
 import { PromoPriceDisplay } from "@/components/pricing/PromoPriceDisplay";
 import { createBookingAppointment } from "@/lib/booking-actions";
 import { trackMetaCustomizeProduct } from "@/lib/meta-pixel";
+import { trackBookingStep } from "@/lib/gtag";
 import { useAuth } from "@/lib/auth/session-context";
 import { BookingCalendar } from "@/components/booking/BookingCalendar";
 import { formatDateKey } from "@/lib/appointments";
@@ -45,10 +46,10 @@ import { formatDisplayDateKey } from "@/lib/display-date";
 import { Button } from "@/components/ui/Button";
 import { siteConfig } from "@/lib/site";
 import { CarProblemWizard } from "@/components/booking/CarProblemWizard";
-import { BookingAvailability } from "@/components/booking/BookingAvailability";
 import { BookingVinLookup } from "@/components/booking/BookingVinLookup";
 import {
   parseBookingParamsFromSearch,
+  normalizedEstimateQuantity,
 } from "@/lib/booking-url";
 import { PhoneOnlyBookingForm } from "@/components/booking/PhoneOnlyBookingForm";
 import { AcBookingChoiceFlow } from "@/components/booking/AcBookingChoiceFlow";
@@ -60,8 +61,6 @@ import {
 } from "@/lib/booking-form-mode";
 import { saveSubmissionSnapshot, THANK_YOU_PATH } from "@/lib/submission-thank-you";
 import { getServicePackage } from "@/lib/service-packages";
-import { WaitTimeEstimator } from "@/components/booking/WaitTimeEstimator";
-import { useBookingAvailability } from "@/hooks/useBookingAvailability";
 
 const WORKSHOP_PHONE = "+48 791 257 229";
 
@@ -316,7 +315,6 @@ export function BookingQuoteFlow({ onDone }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [activePackageId, setActivePackageId] = useState<string | undefined>();
   const submitLock = useRef(false);
-  const { isSlotAvailable, loading: slotsLoading, availabilityError } = useBookingAvailability();
 
   const onSelectDate = useCallback((d: Date | null) => {
     setDate(d);
@@ -325,7 +323,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
   }, []);
 
   const prefillFromUrl = useCallback(() => {
-    const { items: ids, plate, packageId } = parseBookingParamsFromSearch(
+    const { items: ids, plate, packageId, quantities } = parseBookingParamsFromSearch(
       searchParams.toString()
     );
     setActivePackageId(packageId);
@@ -338,7 +336,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
     for (const id of ids) {
       const item = priceListItems.find((i) => i.id === id);
       if (!item) continue;
-      lines.push(buildCartLine(item, pickName(item, locale), defaultQuantity(item)));
+      lines.push(buildCartLine(item, pickName(item, locale), normalizedEstimateQuantity(item, quantities[item.id] ?? defaultQuantity(item))));
     }
     if (lines.length) setCart(lines);
   }, [searchParams, locale]);
@@ -380,6 +378,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
   };
 
   const addItem = (item: PriceListItem, qty: number) => {
+    trackBookingStep("service_selected", "booking_page");
     const line = buildCartLine(item, pickName(item, locale), qty);
     setCart((prev) => {
       const without = prev.filter((l) => l.itemId !== item.id);
@@ -405,6 +404,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
 
   const goToPhone = () => {
     if (cart.length === 0) return;
+    trackBookingStep("contact_open", "booking_page");
     setPhase("phone");
     if (typeof window !== "undefined") {
       window.requestAnimationFrame(() => {
@@ -614,6 +614,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
               clientVin={clientVin}
               vehicleLabel={vehicleNote}
               trackSource="booking_page"
+              offerPreferredArrival
               onDone={() => onDone?.()}
             />
           </motion.div>

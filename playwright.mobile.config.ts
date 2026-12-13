@@ -5,7 +5,7 @@ import base from "./playwright.config";
 // Android uses Chromium with a Pixel device profile; iOS uses WebKit with an iPhone profile.
 export default defineConfig({
   ...base,
-  testMatch: [/landings\.spec\.ts$/, /mobile-layout\.spec\.ts$/],
+  testMatch: [/landings\.spec\.ts$/, /mobile-layout\.spec\.ts$/, /customer-conversion\.spec\.ts$/],
   outputDir: "test-results/mobile-cross-browser",
   reporter: process.env.CI
     ? [["github"], ["html", { outputFolder: "playwright-mobile-report", open: "never" }]]

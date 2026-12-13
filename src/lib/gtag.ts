@@ -112,3 +112,10 @@ export function trackLead(kind: "booking" | "call_request", meta?: Record<string
     );
   }
 }
+
+
+/** Secondary funnel steps only. No contact data, session identifiers or price fields. */
+export type BookingStep = "service_selected" | "contact_open" | "submit_attempt" | "submit_failed";
+export function trackBookingStep(step: BookingStep, source: "booking_page" | "quick_booking"): void {
+  fireGtag("booking_" + step, { content_name: source });
+}

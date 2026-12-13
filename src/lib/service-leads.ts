@@ -82,6 +82,7 @@ export type IncomingLead = {
   vin?: string;
   serviceId?: string;
   serviceLabel?: string;
+  comment?: string;
   desiredDate?: string;
   desiredTime?: string;
   services?: { id?: string; label?: string; quantity?: number }[];
@@ -126,7 +127,7 @@ function sameLead(lead: ServiceLead, input: IncomingLead, now: Date): boolean {
   const requestHit =
     Boolean(input.clientRequestId && lead.clientRequestId === input.clientRequestId) ||
     Boolean(input.id && (lead.id === input.id || lead.clientRequestId === input.id));
-  if (requestHit) return inquiryCurrent(lead, now);
+  if (requestHit) return lead.phone === input.phone && inquiryCurrent(lead, now);
   if (!inquiryCurrent(lead, now)) return false;
   const vin = normalizedVin(input.vin);
   const label = (input.serviceLabel ?? input.services?.[0]?.label ?? "").trim();
@@ -207,6 +208,7 @@ export function upsertWebsiteLead(db: Database, input: IncomingLead): { lead: Se
       : "",
     services,
     totalText: totalQuote(services),
+    comment: input.comment?.trim() || undefined,
     desiredDate: input.desiredDate ?? "",
     desiredTime: input.desiredTime ?? "",
     siteLocale: normalizeSiteLocale(input.siteLocale),
@@ -424,26 +426,36 @@ export function leadStatusLabel(status: LeadStatus): string {
   return labels[status];
 }
 
+/** Telegram uses HTML parse mode. Treat all CRM/website values as text. */
+export function telegramText(value: string | undefined, max = 180): string {
+  const raw = (value ?? "").trim() || "Не указано";
+  const safe = raw.slice(0, max).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return safe + (raw.length > max ? "…" : "");
+}
+
 export function formatLeadMessage(lead: ServiceLead): string {
   const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
   const car = [lead.make, lead.model].filter(Boolean).join(" ");
-  const services = lead.services.length
-    ? lead.services.map((item) => `${item.label}: ${item.priceText}`).join("\n")
-    : "Не указано";
+  const services = lead.services.slice(0, 6).map(item =>
+    telegramText(item.label, 85) + ": " + telegramText(item.priceText, 35)
+  );
+  if (lead.services.length > 6) services.push("… Остальные позиции в CRM");
+  const description = lead.comment?.trim();
   return [
     "<b>Новая заявка</b>",
-    `ID: <code>${lead.id}</code>`,
-    `Время: ${lead.createdAt}`,
-    `Клиент: <b>${missingText(name)}</b>`,
-    `Телефон: <b>${missingText(lead.phone)}</b>`,
-    `Авто: ${missingText(car)}`,
-    `Номер: ${missingText(lead.plate)}`,
-    `VIN: ${lead.vin ? `<code>${lead.vin}</code>` : "Не указано"}`,
-    `Услуги:\n${services}`,
-    `Предварительно: ${lead.totalText}`,
-    `Желаемое: ${missingText(lead.desiredDate)} ${missingText(lead.desiredTime)}`.trim(),
-    `Язык сайта: ${siteLocaleLabel(lead.siteLocale)}`,
-    `Источник: ${missingText(lead.source)}`,
-    lead.sourceUrl ? `Форма: ${lead.sourceUrl}` : "Форма: Не указано",
-  ].join("\n");
+    "ID: <code>" + telegramText(lead.id, 100) + "</code>",
+    "Время: " + telegramText(lead.createdAt, 35),
+    "Клиент: <b>" + telegramText(name, 100) + "</b>",
+    "Телефон: <b>" + telegramText(lead.phone, 40) + "</b>",
+    "Авто: " + telegramText(car, 120),
+    "Номер: " + telegramText(lead.plate, 25),
+    "VIN: " + (lead.vin ? "<code>" + telegramText(lead.vin, 17) + "</code>" : "Не указано"),
+    "Услуги:\n" + (services.join("\n") || "Не указано"),
+    "Предварительно: " + telegramText(lead.totalText, 90),
+    "Желаемое: " + telegramText(lead.desiredDate, 10) + " " + telegramText(lead.desiredTime, 5),
+    "Язык сайта: " + siteLocaleLabel(lead.siteLocale),
+    "Источник: " + telegramText(lead.source, 40),
+    "Форма: " + telegramText(lead.sourceUrl, 120),
+    description ? "Описание: " + telegramText(description, 500) + (description.length > 500 ? " (полный текст в CRM)" : "") : "",
+  ].filter(Boolean).join("\n");
 }

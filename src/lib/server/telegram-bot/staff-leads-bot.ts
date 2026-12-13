@@ -1,6 +1,6 @@
 import { cloudMutateCrmStore } from "@/lib/server/crm-cloud-mutate";
 import { sendTelegramMessage, type InlineKeyboardMarkup } from "@/lib/server/telegram-api";
-import { applyLeadAction, leadStatusLabel, missingText, siteLocaleLabel } from "@/lib/service-leads";
+import { applyLeadAction, leadStatusLabel, missingText, formatLeadMessage, telegramText } from "@/lib/service-leads";
 import type { LeadStatus, ServiceLead } from "@/lib/store";
 import { loadCrmFromCloud } from "./crm-actions";
 import { calendarAppUrl } from "./staff-calendar-bot";
@@ -59,27 +59,11 @@ function leadKeyboard(lead: ServiceLead): InlineKeyboardMarkup {
 }
 
 function leadText(lead: ServiceLead): string {
-  const car = [lead.make, lead.model].filter(Boolean).join(" ");
-  const services = lead.services.length
-    ? lead.services.map((item) => `${item.label}: ${item.priceText}`).join("\n")
-    : "Не указано";
   return [
     `<b>${leadStatusLabel(lead.status)}</b>`,
-    `ID: <code>${lead.id}</code>`,
-    `Поступила: ${lead.createdAt}`,
-    `Клиент: <b>${leadName(lead)}</b>`,
-    `Телефон: <b>${missingText(lead.phone)}</b>`,
-    `Авто: ${missingText(car)}`,
-    `Номер: ${missingText(lead.plate)}`,
-    `VIN: ${lead.vin ? `<code>${lead.vin}</code>` : "Не указано"}`,
-    `Услуги:\n${services}`,
-    `Предварительно: ${lead.totalText || "требует расчёта"}`,
-    `Желаемое: ${missingText(lead.desiredDate)} ${lead.desiredTime}`.trim(),
-    `Язык сайта: ${siteLocaleLabel(lead.siteLocale)}`,
-    `Источник: ${missingText(lead.source)}`,
-    `Форма: ${missingText(lead.sourceUrl)}`,
-    `Менеджер: ${missingText(lead.managerId)}`,
-    lead.appointmentId ? `Запись: ${lead.appointmentId}` : "Запись: Не указано",
+    formatLeadMessage(lead),
+    `Менеджер: ${telegramText(lead.managerId, 80)}`,
+    lead.appointmentId ? `Запись: ${telegramText(lead.appointmentId, 100)}` : "Запись: Не указано",
     "",
     "Кнопки «Позвонил» и «Написал SMS» открывают номер. Результат сохраняется только после «Звонок был» или «SMS отправлено».",
   ].join("\n");
@@ -96,10 +80,10 @@ export async function sendLeadInbox(chatId: number, status: LeadStatus = "new"):
   if (!rows.length) lines.push("В этой категории заявок нет.");
   const keyboard = statusKeyboard();
   for (const lead of rows) {
-    lines.push(`${leadName(lead)} · ${missingText(lead.phone)}`);
+    lines.push(`${telegramText(leadName(lead), 65)} · ${telegramText(lead.phone, 25)}`);
     keyboard.inline_keyboard.push([{ text: leadName(lead), callback_data: `lo:${lead.id}` }]);
   }
-  await sendTelegramMessage(chatId, lines.join("\n").slice(0, 3900), keyboard);
+  await sendTelegramMessage(chatId, lines.join("\n"), keyboard);
 }
 
 async function mutateLead(
@@ -160,7 +144,7 @@ export async function handleLeadCallback(chatId: number, data: string): Promise<
       await sendTelegramMessage(chatId, "Заявка не найдена.");
       return true;
     }
-    const phone = missingText(lead.phone);
+    const phone = telegramText(lead.phone, 40);
     await sendTelegramMessage(
       chatId,
       data.startsWith("lc:")

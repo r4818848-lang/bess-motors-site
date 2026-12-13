@@ -18,6 +18,9 @@ function withPhone(template: string): string {
   return template.replace("{phone}", WORKSHOP_PHONE);
 }
 
+import { BookingAvailability } from "@/components/booking/BookingAvailability";
+import { trackBookingStep } from "@/lib/gtag";
+
 type Props = {
   serviceId: string;
   serviceLabel: string;
@@ -33,6 +36,7 @@ type Props = {
   trackSource?: string;
   onDone?: () => void;
   className?: string;
+  offerPreferredArrival?: boolean;
 };
 
 /** Service already chosen — client enters phone only; workshop calls to confirm time. */
@@ -49,6 +53,7 @@ export function PhoneOnlyBookingForm({
   trackSource = "phone_only_booking",
   onDone,
   className = "",
+  offerPreferredArrival = false,
 }: Props) {
   const router = useRouter();
   const { t } = useI18n();
@@ -56,6 +61,7 @@ export function PhoneOnlyBookingForm({
   const q = t.bookingQuick;
   const { clientUser, sessionReady } = useAuth();
   const [clientPhone, setClientPhone] = useState("");
+  const [preferredArrival, setPreferredArrival] = useState<{ date: string; time: string } | null>(null);
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const submitLock = useRef(false);
@@ -91,6 +97,7 @@ export function PhoneOnlyBookingForm({
     setSubmitting(true);
     setSubmitError("");
     submitLock.current = true;
+    trackBookingStep("submit_attempt", trackSource === "booking_page" ? "booking_page" : "quick_booking");
     try {
       const result = await createCallRequest({
         phone: clientPhone.trim(),
@@ -100,6 +107,8 @@ export function PhoneOnlyBookingForm({
         comment,
         vin: vin.length === 17 ? vin : undefined,
         vehicleLabel: vehicle || undefined,
+        desiredDate: preferredArrival?.date,
+        desiredTime: preferredArrival?.time,
         services: cartLines.map((line) => ({
           id: line.itemId,
           label: line.label,
@@ -108,6 +117,7 @@ export function PhoneOnlyBookingForm({
         source: trackSource,
       });
       if (!result.ok) {
+        trackBookingStep("submit_failed", trackSource === "booking_page" ? "booking_page" : "quick_booking");
         setSubmitError(withPhone(bq.callFailed));
         return;
       }
@@ -171,6 +181,8 @@ export function PhoneOnlyBookingForm({
         <label className="text-[10px] uppercase text-bm-muted tracking-wide">{bq.yourPhone}</label>
         <input
           type="tel"
+          data-testid="booking-phone"
+          maxLength={40}
           className="input-premium w-full mt-1 text-lg"
           value={clientPhone}
           onChange={(e) => setClientPhone(e.target.value)}
@@ -182,9 +194,12 @@ export function PhoneOnlyBookingForm({
         <p className="text-[10px] text-bm-muted mt-1">{q.phoneHint}</p>
       </div>
 
-      {submitError ? <p className="text-sm text-red-400 text-center">{submitError}</p> : null}
+      {offerPreferredArrival ? <BookingAvailability selected={preferredArrival} onPick={(date, time) => setPreferredArrival(date && time ? { date, time } : null)} /> : null}
+
+      {submitError ? <p role="alert" data-testid="booking-submit-error" className="text-sm text-red-400 text-center">{submitError}</p> : null}
 
       <Button
+        data-testid="booking-submit"
         className="w-full"
         disabled={!contactValid || submitting}
         onClick={submit}

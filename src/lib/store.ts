@@ -528,6 +528,8 @@ export interface ServiceLead extends MarketingAttributionFields {
   vin: string;
   services: LeadServiceQuote[];
   totalText: string;
+  /** Customer-supplied inquiry description, private staff CRM only. */
+  comment?: string;
   desiredDate: string;
   desiredTime: string;
   siteLocale: SiteLocale;
