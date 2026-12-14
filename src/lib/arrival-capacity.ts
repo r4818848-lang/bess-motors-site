@@ -23,7 +23,7 @@ type Visit = Pick<Appointment, "date" | "time" | "appointmentStatus" | "mechanic
 export function applyArrivalCapacity(slots: PublicArrivalSlot[], visits: Iterable<Visit>, settings?: ArrivalCapacity) {
   const lifts = settings?.resources.filter(r => r.kind === "lift" && resourceReady(settings.resources, r.id));
   const shifts = settings?.schedules.filter(s => s.shiftStart && s.shiftEnd);
-  if (settings && (!lifts?.length || !shifts?.length)) return { verified: false, slots: [] };
+  if (settings && (!lifts?.length || !shifts?.length)) return { verified: false, capacityChecked: false, slots: [] };
 
   const hours = workshopHours();
   const busy = new Map<string, { startMs: number; endMs: number; mechanic: string; resources: string[] }[]>();
@@ -63,5 +63,5 @@ export function applyArrivalCapacity(slots: PublicArrivalSlot[], visits: Iterabl
       !shift.breaks.some(b => start < (clockToMinutes(b.end) ?? Infinity) && end > (clockToMinutes(b.start) ?? -1)) &&
       overlaps.every(row => row.mechanic && row.mechanic !== "auto" && row.mechanic !== shift.mechanicId));
   }
-  return { verified: true, slots: slots.map(slot => ({ ...slot, available: slot.available && hasCapacity(slot) })) };
+  return { verified: true, capacityChecked: Boolean(settings), slots: slots.map(slot => ({ ...slot, available: slot.available && hasCapacity(slot) })) };
 }

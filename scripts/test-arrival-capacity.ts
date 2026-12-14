@@ -16,6 +16,9 @@ const visit = { date, time: "10:00", durationMinutes: 90, mechanicId: "m",
   serviceIds: [], resourceId: lift.id, appointmentStatus: "confirmed" as const };
 const settings = { schedules: [shift], resources: [lift] };
 const result = applyArrivalCapacity(slots, [visit], settings);
+assert.equal(result.capacityChecked, true);
+assert.equal(applyArrivalCapacity(slots, [visit]).capacityChecked, false);
+assert.equal(applyArrivalCapacity(slots, [], { ...settings, resources: [] }).capacityChecked, false);
 const times = result.slots.filter(s => s.date === date && s.available).map(s => s.time);
 assert.deepEqual(times, ["11:30", "12:30", "13:30", "14:00", "14:30"]);
 assert(!result.slots.some(s => s.date === "2026-12-16" && s.available));

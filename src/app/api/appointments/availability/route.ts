@@ -13,12 +13,13 @@ export async function GET(req: Request) {
   if (!Number.isInteger(requestedDays) || requestedDays < 1) {
     return NextResponse.json({ error: "invalid_days" }, { status: 400 });
   }
-  const { verified, slots } = await loadPublicArrivalSlots(Math.min(BOOKING_HORIZON_DAYS, requestedDays));
+  const { verified, capacityChecked, slots } = await loadPublicArrivalSlots(Math.min(BOOKING_HORIZON_DAYS, requestedDays));
   return NextResponse.json({
     slots,
     available: slots.filter(s => s.available).slice(0, 12),
     cloud: isCloudAppointmentsEnabled(),
     verified,
+    capacityChecked,
     kind: "arrival_preference",
   }, { headers: { "Cache-Control": "no-store" } });
 }

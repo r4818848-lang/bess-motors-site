@@ -5,10 +5,10 @@ import { buildPublicArrivalSlots, type PublicArrivalSlot } from "@/lib/public-ar
 import type { Appointment } from "@/lib/store";
 
 /** Shared server-side source for website and bot. Fail closed if CRM cannot be read. */
-export async function loadPublicArrivalSlots(days: number, now = new Date()): Promise<{ verified: boolean; slots: PublicArrivalSlot[] }> {
+export async function loadPublicArrivalSlots(days: number, now = new Date()): Promise<{ verified: boolean; capacityChecked: boolean; slots: PublicArrivalSlot[] }> {
   try {
     const snap = await cloudGetCrmStore();
-    if (!snap?.doc || !Array.isArray(snap.doc.appointments)) return { verified: false, slots: [] };
+    if (!snap?.doc || !Array.isArray(snap.doc.appointments)) return { verified: false, capacityChecked: false, slots: [] };
     const merged = new Map<string, Appointment>();
     // CRM is authoritative; include any additional appointments in the mirror.
     try {
@@ -27,6 +27,6 @@ export async function loadPublicArrivalSlots(days: number, now = new Date()): Pr
       snap.doc.settings?.arrivalCapacity
     );
   } catch {
-    return { verified: false, slots: [] };
+    return { verified: false, capacityChecked: false, slots: [] };
   }
 }
