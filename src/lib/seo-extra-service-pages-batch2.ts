@@ -725,6 +725,24 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
   "naprawa-opon-warszawa": {
     bookServiceId: "tires",
     contentServiceId: "tires",
+    steps: [
+      {
+        title: L("Zgłoszenie przebicia", "Обращение по поводу прокола", "Report a puncture", "Звернення щодо проколу"),
+        description: L("Opisz uszkodzenie lub utratę ciśnienia. Termin potwierdzimy po kontakcie.", "Опишите повреждение или потерю давления. Подтвердим время после связи.", "Describe the damage or loss of pressure. We confirm the appointment after contact.", "Опишіть пошкодження або втрату тиску. Підтвердимо час після зв’язку."),
+      },
+      {
+        title: L("Demontaż i ocena opony", "Демонтаж и оценка шины", "Removal and tyre assessment", "Демонтаж та оцінка шини"),
+        description: L("Zdejmujemy koło i demontujemy oponę, aby ocenić miejsce uszkodzenia i możliwość bezpiecznej naprawy.", "Снимаем колесо и демонтируем шину, чтобы оценить повреждение и возможность безопасного ремонта.", "We remove the wheel and demount the tyre to assess the damage and whether repair is safe.", "Знімаємо колесо та демонтуємо шину, щоб оцінити пошкодження й можливість безпечного ремонту."),
+      },
+      {
+        title: L("Naprawa przebicia", "Ремонт прокола", "Puncture repair", "Ремонт проколу"),
+        description: L("Naprawiamy przebicie tylko wtedy, gdy opona nadaje się do bezpiecznej naprawy. W przeciwnym razie proponujemy wymianę.", "Ремонтируем прокол только при возможности безопасного ремонта. Иначе предлагаем замену шины.", "We repair the puncture only if the tyre can be repaired safely. Otherwise, we suggest replacement.", "Ремонтуємо прокол лише за умови безпечного ремонту. Інакше пропонуємо заміну шини."),
+      },
+      {
+        title: L("Montaż i kontrola ciśnienia", "Монтаж и контроль давления", "Refitting and pressure check", "Монтаж та контроль тиску"),
+        description: L("Po naprawie montujemy oponę, wyważamy koło i ustawiamy ciśnienie.", "После ремонта монтируем шину, балансируем колесо и устанавливаем давление.", "After repair, we refit the tyre, balance the wheel and set the pressure.", "Після ремонту монтуємо шину, балансуємо колесо та встановлюємо тиск."),
+      },
+    ],
     faqDuration: L("Naprawa przebicia zwykle ok. 30–60 minut — jeśli opona nadaje się do naprawy.", "Ремонт прокола обычно 30–60 минут.", "Puncture repair usually about 30–60 minutes if the tyre can be repaired safely.", "Ремонт прокола зазвичай 30–60 минут."),
     price: {
           fromZl: TIRE_PROMO_EXTRAS.punctureRepairZl,
