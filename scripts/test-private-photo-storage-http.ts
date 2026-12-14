@@ -167,13 +167,19 @@ async function main() {
     crm.appointments=[];
     crm.users=crm.users.map(u=>({...u,name:"Synthetic "+u.id,createdAt:"2026-01-01",phone:u.phone??(u.id==="fixture-client"?"+48000000103":"+48000000104")}));
     const fixture={...crm,passwordResets:[],mechanics:[],leads:[],settings:{automationDisabled:true}};
+    for(const user of fixture.users)if(user.role==="mechanic")user.password="synthetic-"+randomBytes(18).toString("hex");
     await db.query("insert into public.crm_store(id,doc) values ('main',$1)",[JSON.stringify(fixture)]);
     await db.query("notify pgrst, 'reload schema'");
     const nativeFetch=globalThis.fetch;
     const fakeOrigin="https://bess-disposable-fixture.supabase.co";
-    const envKeys=["SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY","JWT_SECRET","WORK_ORDER_PRIVATE_PHOTOS","NODE_ENV"] as const;
+    const envKeys=["SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY","JWT_SECRET","WORK_ORDER_PRIVATE_PHOTOS","NODE_ENV","ADMIN_PHONE","ADMIN_PASSWORD"] as const;
     const oldEnv=Object.fromEntries(envKeys.map(key=>[key,process.env[key]]));
     const {SignJWT}=await import("jose");
+    const {mechanicStaffBinding}=await import("../src/lib/server/staff-session-binding");
+    const {verifyToken}=await import("../src/lib/server/verify-session");
+    const {POST:staffRefresh}=await import("../src/app/api/auth/staff-refresh/route");
+    const {POST:staffLogin}=await import("../src/app/api/auth/staff-login/route");
+    const {hashPassword}=await import("../src/lib/crypto");
     const {GET,POST}=await import("../src/app/api/crm/work-order-photos/route");
     const {GET:staffGet}=await import("../src/app/api/crm-db/route");
     const {cloudGetCrmStore,patchCrmIfUnchanged}=await import("../src/lib/server/crm-cloud");
@@ -185,6 +191,8 @@ async function main() {
       process.env.SUPABASE_SERVICE_ROLE_KEY=local.serviceKey;
       process.env.JWT_SECRET=signingKey;
       process.env.WORK_ORDER_PRIVATE_PHOTOS="local";
+      process.env.ADMIN_PHONE="+48000000990";
+      process.env.ADMIN_PASSWORD=randomBytes(24).toString("hex");
       Object.assign(process.env,{NODE_ENV:"test"});
       globalThis.fetch=async(input,init)=>{
         const url=new URL(input instanceof Request?input.url:input.toString());
@@ -198,7 +206,11 @@ async function main() {
         if(!snap)await new Promise(r=>setTimeout(r,250));
       }
       assert.ok(snap,"fixture CRM REST read");
-      const token=async(sub:string,role:string,phone:string)=>new SignJWT({role,phone}).setProtectedHeader({alg:"HS256"}).setSubject(sub).setIssuedAt().setExpirationTime("5m").sign(new TextEncoder().encode(signingKey));
+      const token=async(sub:string,role:string,phone:string)=>{
+        const user=snap!.doc.users.find(u=>u.id===sub);
+        const staffBinding=role==="mechanic"&&user?await mechanicStaffBinding(user):null;
+        return new SignJWT({role,phone,...(staffBinding?{staffBinding}:{})}).setProtectedHeader({alg:"HS256"}).setSubject(sub).setIssuedAt().setExpirationTime("5m").sign(new TextEncoder().encode(signingKey));
+      };
       const staffToken=await token("fixture-mech","mechanic","+48000000101");
       const otherToken=await token("other-mech","mechanic","+48000000102");
       const clientToken=await token("fixture-client","client","+48000000103");
@@ -212,7 +224,7 @@ async function main() {
       assert.equal((await POST(request(uploadUrl,undefined,"POST",blue))).status,401);
       assert.equal((await POST(request(uploadUrl,clientToken,"POST",blue))).status,403);
       assert.equal((await POST(request(uploadUrl,otherToken,"POST",blue))).status,404);
-      assert.equal((await POST(request(uploadUrl,stalePhone,"POST",blue))).status,404);
+      assert.equal((await POST(request(uploadUrl,stalePhone,"POST",blue))).status,401);
       const attached=await POST(request(uploadUrl,staffToken,"POST",blue));
       assert.equal(attached.status,200,"actual photo route writes real Storage and CRM CAS");
       const body=await attached.json();
@@ -228,7 +240,7 @@ async function main() {
       assert.ok((await downloaded.arrayBuffer()).byteLength>0);
       assert.equal((await GET(request(downloadUrl,otherToken))).status,404);
       assert.equal((await GET(request(downloadUrl,clientToken))).status,403);
-      assert.equal((await GET(request(downloadUrl,stalePhone))).status,404);
+      assert.equal((await GET(request(downloadUrl,stalePhone))).status,401);
       const latest=await cloudGetCrmStore();
       assert.ok(latest);
       assert.equal(latest.doc.workOrders[0].files.filter(f=>f.id===fileId).length,1);
@@ -238,7 +250,36 @@ async function main() {
       const safeDoc=(await staffView.json()).db;
       assert.ok(safeDoc.users.every((u:Record<string,unknown>)=>!("password" in u)&&!("passwordHash" in u)));
       assert.equal((await staffGet(request("http://127.0.0.1/api/crm-db",clientToken))).status,403);
+      // Test password rotation with the same real local CRM and actual login/refresh routes.
+      const loginRequest=(password:string)=>new Request("http://127.0.0.1/api/auth/staff-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:"+48000000101",password})});
+      const oldPassword=latest.doc.users.find(u=>u.id==="fixture-mech")!.password!;
+      const logged=await staffLogin(loginRequest(oldPassword));
+      assert.equal(logged.status,200);
+      const oldToken=(await logged.json()).token;
+      assert.equal((await GET(request(downloadUrl,oldToken))).status,200);
+      const nextPassword="synthetic-"+randomBytes(18).toString("hex");
+      const next=structuredClone(latest.doc);
+      const account=next.users.find(u=>u.id==="fixture-mech")!;
+      account.passwordHash=await hashPassword(nextPassword);
+      delete account.password;
+      assert.equal(await patchCrmIfUnchanged(next,latest.updatedAt),"ok");
+      assert.equal(await verifyToken(oldToken),null);
+      assert.equal((await GET(request(downloadUrl,oldToken))).status,401);
+      assert.equal((await staffRefresh(request("http://127.0.0.1/api/auth/staff-refresh",oldToken,"POST"))).status,401);
+      assert.equal((await staffLogin(loginRequest(oldPassword))).status,401);
+      const newLogin=await staffLogin(loginRequest(nextPassword));
+      assert.equal(newLogin.status,200);
+      const newToken=(await newLogin.json()).token;
+      assert.equal((await GET(request(downloadUrl,newToken))).status,200);
+      const freshSnapshot=await cloudGetCrmStore();
+      assert.ok(freshSnapshot);
+      const removed=structuredClone(freshSnapshot.doc);
+      removed.users=removed.users.filter(u=>u.id!=="fixture-mech");
+      assert.equal(await patchCrmIfUnchanged(removed,freshSnapshot.updatedAt),"ok");
+      assert.equal(await verifyToken(newToken),null);
+      assert.equal((await staffRefresh(request("http://127.0.0.1/api/auth/staff-refresh",newToken,"POST"))).status,401);
       console.log("Combined CRM/Storage HTTP acceptance: actual route, synthetic JWT roles, real SQL CAS, safe staff view, idempotency and unauthorized access passed");
+      console.log("Staff session binding: actual local CRM credential rotation and removal, old token rejection, new login and refresh verified");
     } finally {
       globalThis.fetch=nativeFetch;
       for(const key of envKeys){if(oldEnv[key]===undefined)delete process.env[key];else Object.assign(process.env,{[key]:oldEnv[key]});}

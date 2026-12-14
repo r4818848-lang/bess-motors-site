@@ -36,3 +36,7 @@ interfaces, never by inventing records or sending fake live conversions.
 Production and private-photo/scheduler write switches remain unchanged. No
 actual secret, personal data, live connector report or internal account
 identifier is committed to this public repository.
+
+## Staff JWT credential binding
+
+The next candidate binds hosted staff sessions to a domain-separated HMAC of the current credential and identity. Admin validation uses the server-configured identity; mechanic validation reads only the current user directory via the server REST API, without a cached authorization decision. Old unbound hosted staff tokens require a fresh login after deployment. Password changes, deletion, or changes to the bound identity invalidate previous tokens on subsequent validation; refresh cannot upgrade an old token to a new credential. Credential values and MAC keys never enter browser CRM snapshots. The isolated local REST/Storage test exercises actual staff login, password rotation, subsequent protected access, refresh, re-login and removal. Do not treat this as revocation of separate Telegram sessions or all client tokens, or as cancellation of an already authorized in-flight request. Existing production passwords are unchanged, and the owner must coordinate the real rotation and re-login before activation. Test the production configuration and the staff workflow before deployment.

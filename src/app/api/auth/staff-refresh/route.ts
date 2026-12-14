@@ -18,9 +18,11 @@ function bearerToken(req: Request): string | null {
 async function issueStaffToken(
   userId: string,
   role: "admin" | "mechanic",
-  phone?: string
+  phone?: string,
+  staffBinding?:string
 ): Promise<string> {
-  const claims: { role: "admin" | "mechanic"; phone?: string } = { role };
+  const claims: { role: "admin" | "mechanic"; phone?: string; staffBinding?:string } = { role };
+  if(staffBinding)claims.staffBinding=staffBinding;
   if (phone) claims.phone = normalizePhone(phone);
   return new SignJWT(claims)
     .setProtectedHeader({ alg: "HS256" })
@@ -51,6 +53,7 @@ export async function POST(req: Request) {
     userId = "admin-1";
   }
 
-  const fresh = await issueStaffToken(userId, session.role, session.phone);
+  // Never upgrade an old token with the credential binding from a newer snapshot.
+  const fresh = await issueStaffToken(userId, session.role, session.phone,session.staffBinding);
   return NextResponse.json({ ok: true, token: fresh, userId, role: session.role });
 }
