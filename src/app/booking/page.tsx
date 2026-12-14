@@ -16,8 +16,7 @@ export default function BookingPage() {
             Umów wizytę — BESS MOTORS
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-bm-copy">
-            Wybierz usługi z cennika i zostaw telefon. Potwierdzimy termin telefonicznie. Bez konta
-            i logowania.
+            Opisz, czego potrzebujesz, wybierz termin przyjazdu i zostaw numer telefonu. Potwierdzimy wizytę telefonicznie. Bez konta i logowania.
           </p>
           <p className="mt-3 flex max-w-xl flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-bm-label">
             <span>{siteConfig.address}</span>
@@ -42,8 +41,7 @@ export default function BookingPage() {
             <div className="rounded-xl border border-white/10 p-5">
               <h3 className="text-lg font-semibold text-white">1. Opisz potrzebę</h3>
               <p className="mt-2 text-sm leading-6 text-bm-copy">
-                Wybierz usługę. Przy wycenie części przyda się marka, model, silnik
-                oraz VIN samochodu.
+                Opisz potrzebną pracę lub problem. Dane samochodu i VIN możesz podać opcjonalnie.
               </p>
             </div>
             <div className="rounded-xl border border-white/10 p-5">

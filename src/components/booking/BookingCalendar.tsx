@@ -26,10 +26,11 @@ interface BookingCalendarProps {
   selected: Date | null;
   onSelect: (date: Date) => void;
   locale: Locale;
+  availableDates?: readonly string[];
 }
 
-export function BookingCalendar({ selected, onSelect, locale }: BookingCalendarProps) {
-  const [current, setCurrent] = useState(new Date());
+export function BookingCalendar({ selected, onSelect, locale, availableDates }: BookingCalendarProps) {
+  const [current, setCurrent] = useState(() => selected ?? (availableDates?.[0] ? new Date(availableDates[0] + "T12:00:00") : new Date()));
   const dfLocale = localeMap[locale];
 
   const monthStart = startOfMonth(current);
@@ -43,12 +44,14 @@ export function BookingCalendar({ selected, onSelect, locale }: BookingCalendarP
   );
 
   return (
-    <div className="glass-red rounded-xl p-6 neon-border">
+    <div className="glass-red rounded-xl p-3 sm:p-5 neon-border">
       <div className="flex items-center justify-between mb-6">
         <button
           type="button"
+          aria-label={{pl:"Poprzedni miesiąc",ru:"Предыдущий месяц",uk:"Попередній місяць",en:"Previous month"}[locale]}
+          disabled={availableDates !== undefined && !availableDates.some(d => d < format(monthStart, "yyyy-MM-dd"))}
           onClick={() => setCurrent(subMonths(current, 1))}
-          className="p-2 rounded-lg hover:bg-bm-red/20 text-bm-red transition-colors"
+          className="p-2 rounded-lg hover:bg-bm-red/20 text-bm-red transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
         >
           <ChevronLeft size={20} />
         </button>
@@ -57,8 +60,10 @@ export function BookingCalendar({ selected, onSelect, locale }: BookingCalendarP
         </h3>
         <button
           type="button"
+          aria-label={{pl:"Następny miesiąc",ru:"Следующий месяц",uk:"Наступний місяць",en:"Next month"}[locale]}
+          disabled={availableDates !== undefined && !availableDates.some(d => d > format(monthEnd, "yyyy-MM-dd"))}
           onClick={() => setCurrent(addMonths(current, 1))}
-          className="p-2 rounded-lg hover:bg-bm-red/20 text-bm-red transition-colors"
+          className="p-2 rounded-lg hover:bg-bm-red/20 text-bm-red transition-colors disabled:opacity-20 disabled:cursor-not-allowed"
         >
           <ChevronRight size={20} />
         </button>
@@ -75,13 +80,18 @@ export function BookingCalendar({ selected, onSelect, locale }: BookingCalendarP
           <div key={`pad-${i}`} />
         ))}
         {days.map((day) => {
-          const disabled = !isDateBookable(day, today);
+          const disabled = availableDates !== undefined
+            ? !availableDates.includes(format(day, "yyyy-MM-dd"))
+            : !isDateBookable(day, today);
           const isSelected = selected && isSameDay(day, selected);
           const isCurrentMonth = isSameMonth(day, current);
 
           return (
             <button
               key={day.toISOString()}
+              aria-label={format(day, "PPPP", { locale: dfLocale })}
+              aria-pressed={Boolean(isSelected)}
+              data-date={format(day, "yyyy-MM-dd")}
               type="button"
               disabled={disabled}
               onClick={() => onSelect(day)}
@@ -90,7 +100,7 @@ export function BookingCalendar({ selected, onSelect, locale }: BookingCalendarP
                 !isCurrentMonth && "opacity-30",
                 disabled && "opacity-20 cursor-not-allowed",
                 isSelected && "bg-bm-red text-white shadow-neon-sm",
-                !isSelected && !disabled && "hover:bg-bm-red/20 hover:text-bm-red",
+                !isSelected && !disabled && (availableDates !== undefined ? "bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25" : "hover:bg-bm-red/20 hover:text-bm-red"),
                 !isSelected && disabled && "text-bm-muted"
               )}
             >
