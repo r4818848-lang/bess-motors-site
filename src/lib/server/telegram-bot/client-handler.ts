@@ -53,7 +53,6 @@ import {
   clientOrdersKeyboard,
   clientServiceCategoryKeyboard,
   clientSkipCommentKeyboard,
-  clientStartReplyKeyboard,
   clientTimeKeyboard,
   vinAskPlateKeyboard,
   vinConfirmKeyboard,
@@ -220,11 +219,6 @@ async function promptLanguage(
   }
 }
 
-async function attachStartKeyboard(chatId: number, locale: BotLocale): Promise<void> {
-  const L = getClientBotLabels(locale);
-  await sendTelegramMessage(chatId, L.startKeyboardHint, clientStartReplyKeyboard(L));
-}
-
 async function onLocaleChosen(
   chatId: number,
   locale: BotLocale,
@@ -239,9 +233,8 @@ async function onLocaleChosen(
   if (messageId) {
     await editTelegramMessage(chatId, messageId, savedText);
   } else {
-    await sendTelegramMessage(chatId, savedText);
+    await sendTelegramMessage(chatId, savedText, removeReplyKeyboard());
   }
-  await attachStartKeyboard(chatId, locale);
   if (pending !== "chat") {
     await showClientMenu(chatId, undefined, locale, pending);
   }
@@ -328,14 +321,11 @@ async function showClientMenu(
   await tryRestoreTelegramChatLink(minimalTelegramProfile(chatId));
   const slice = await getClientPortalByChat(chatKey);
 
-  if (slice) {
-    const text = formatLinkedWelcome(locale, slice.user.name);
-    const kb = clientUserMenu(locale, slice);
-    await replyOrEdit(chatId, messageId, locale, text, kb);
-    return;
-  }
-
-  await replyOrEdit(chatId, messageId, locale, L.welcome, clientMainKeyboard(locale, false));
+  const text = slice ? formatLinkedWelcome(locale, slice.user.name) : L.welcome;
+  const keyboard = slice ? clientUserMenu(locale, slice) : clientMainKeyboard(locale, false);
+  // Clear a legacy Start keyboard on /start or /menu, then add inline actions to the same message.
+  const target = messageId ?? await sendTelegramMessage(chatId, text, removeReplyKeyboard());
+  await replyOrEdit(chatId, target ?? undefined, locale, text, keyboard);
 }
 
 async function startLinkFlow(

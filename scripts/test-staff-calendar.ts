@@ -25,9 +25,7 @@ import { adminReplyKeyboard, mainMenuKeyboard } from "../src/lib/server/telegram
 import { mechanicMainKeyboard } from "../src/lib/server/telegram-bot/mechanic-handler";
 import {
   clientMainKeyboard,
-  clientStartReplyKeyboard,
 } from "../src/lib/server/telegram-bot/client-keyboards";
-import { getClientBotLabels } from "../src/lib/server/telegram-bot/client-i18n";
 import {
   CALENDAR_REPLY_LABEL,
   calendarAppUrl,
@@ -278,12 +276,13 @@ assert.equal(menu.menu_button.web_app.url, calendarUrl);
 assert.throws(() => staffCalendarMenuButtonBody(Number.NaN));
 
 const clientMarkup = JSON.stringify([
-  clientStartReplyKeyboard(getClientBotLabels("ru")),
   clientMainKeyboard("ru"),
   clientMainKeyboard("pl"),
 ]);
 assert.equal(clientMarkup.includes("telegram/calendar"), false);
 assert.equal(clientMarkup.includes("web_app"), false);
+assert.match(clientMarkup, /\/booking/);
+assert.doesNotMatch(clientMarkup, /is_persistent/);
 
 const apiSource = readFileSync(join(process.cwd(), "src/lib/server/telegram-api.ts"), "utf8");
 assert.match(apiSource, /telegramRequest\("setChatMenuButton", body\)/);

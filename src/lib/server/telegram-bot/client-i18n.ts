@@ -10,7 +10,6 @@ export function isBotLocale(v: string): v is BotLocale {
 
 export type ClientBotLabels = {
   startBtn: string;
-  startKeyboardHint: string;
   chooseLanguage: string;
   languageSaved: (name: string) => string;
   welcome: string;
@@ -233,7 +232,6 @@ export type ClientBotLabels = {
 const LABELS: Record<BotLocale, ClientBotLabels> = {
   pl: {
     startBtn: "🏠 Start",
-    startKeyboardHint: "Użyj przycisku <b>Start</b> poniżej, aby wrócić do menu.",
     chooseLanguage: "🌐 <b>Wybierz język / Choose language</b>\n\nWybierz język obsługi w bocie:",
     languageSaved: (name) => `✅ Język: <b>${name}</b>`,
     welcome:
@@ -484,7 +482,6 @@ const LABELS: Record<BotLocale, ClientBotLabels> = {
   },
   ru: {
     startBtn: "🏠 Старт",
-    startKeyboardHint: "Нажмите <b>Старт</b> внизу экрана, чтобы открыть главное меню.",
     chooseLanguage: "🌐 <b>Выберите язык</b>\n\nНа каком языке вести диалог?",
     languageSaved: (name) => `✅ Язык: <b>${name}</b>`,
     welcome:
@@ -737,7 +734,6 @@ const LABELS: Record<BotLocale, ClientBotLabels> = {
   },
   uk: {
     startBtn: "🏠 Старт",
-    startKeyboardHint: "Натисніть <b>Старт</b> внизу, щоб відкрити головне меню.",
     chooseLanguage: "🌐 <b>Оберіть мову</b>\n\nМовою спілкування в боті:",
     languageSaved: (name) => `✅ Мова: <b>${name}</b>`,
     welcome:
@@ -984,7 +980,6 @@ const LABELS: Record<BotLocale, ClientBotLabels> = {
   },
   en: {
     startBtn: "🏠 Start",
-    startKeyboardHint: "Tap <b>Start</b> below to open the main menu.",
     chooseLanguage: "🌐 <b>Choose your language</b>\n\nSelect bot language:",
     languageSaved: (name) => `✅ Language: <b>${name}</b>`,
     welcome:

@@ -8,7 +8,6 @@ import {
   type BotLocale,
   getClientBotLabels,
   LANGUAGE_NAMES,
-  type ClientBotLabels,
 } from "./client-i18n";
 import {
   getCategorySubOptions,
@@ -44,20 +43,13 @@ export function clientLanguageKeyboard(): InlineKeyboardMarkup {
   return { inline_keyboard: rows };
 }
 
-export function clientStartReplyKeyboard(L: ClientBotLabels): ReplyKeyboardMarkup {
-  return {
-    keyboard: [[{ text: L.startBtn }]],
-    resize_keyboard: true,
-    is_persistent: true,
-  };
-}
-
 /** Guest + linked menu — booking / call only (no client cabinet) */
 export function clientMainKeyboard(locale: BotLocale, linked = false): InlineKeyboardMarkup {
   void linked;
   const L = getClientBotLabels(locale);
   return {
     inline_keyboard: [
+      [{ text: L.bookOnSite, url: `${siteBase()}/booking` }],
       [
         { text: L.book, callback_data: "cl:book" },
         { text: L.call, callback_data: "cl:call" },

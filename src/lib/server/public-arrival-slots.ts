@@ -1,3 +1,4 @@
+import { applyArrivalCapacity } from "@/lib/arrival-capacity";
 import { cloudGetCrmStore } from "./crm-cloud";
 import { cloudListAppointmentsForAdmin } from "./appointments-cloud";
 import { buildPublicArrivalSlots, type PublicArrivalSlot } from "@/lib/public-arrival-slots";
@@ -20,7 +21,11 @@ export async function loadPublicArrivalSlots(days: number, now = new Date()): Pr
         unavailable.add(apt.date + "|" + apt.time);
       }
     }
-    return { verified: true, slots: buildPublicArrivalSlots(days, now, unavailable) };
+    return applyArrivalCapacity(
+      buildPublicArrivalSlots(days, now, unavailable),
+      merged.values(),
+      snap.doc.settings?.arrivalCapacity
+    );
   } catch {
     return { verified: false, slots: [] };
   }
