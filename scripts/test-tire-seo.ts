@@ -2,7 +2,7 @@
  * Warsaw tyre pages stay city-level, and public prices stay tied to the catalogue.
  */
 import assert from "node:assert/strict";
-import { getServiceLandingFaq } from "../src/lib/service-landing-content";
+import { getServiceLandingFaq, getServiceLandingSteps } from "../src/lib/service-landing-content";
 import { getServiceFaqForSchema } from "../src/lib/seo-service-faq";
 import { resolveLandingContentServiceId } from "../src/lib/seo-landing-slug-profiles";
 import { businessConfig } from "../src/lib/businessConfig";
@@ -15,6 +15,20 @@ import {
   TIRE_PROMO_EXTRAS,
   TIRE_PROMO_LADDER,
 } from "../src/lib/tire-promo-prices";
+
+// Puncture service must not inherit the seasonal tyre-change process.
+const repairSteps = getServiceLandingSteps("tires", "naprawa-opon-warszawa");
+assert.equal(repairSteps.length, 4);
+assert.equal(repairSteps[2]?.title.pl, "Naprawa przebicia");
+assert.match(repairSteps[2]?.description.pl ?? "", /bezpiecznej naprawy/);
+assert.match(repairSteps[3]?.description.pl ?? "", /wyważamy/);
+for (const step of repairSteps) {
+  for (const locale of ["pl", "ru", "en", "uk"] as const) {
+    assert.ok(step.title[locale]?.trim(), locale);
+    assert.ok(step.description[locale]?.trim(), locale);
+  }
+}
+assert.notEqual(getServiceLandingSteps("tires", "wymiana-opon-warszawa")[2]?.title.pl, repairSteps[2]?.title.pl);
 
 const cityTyreSlugs = [
   "wulkanizacja-warszawa",
