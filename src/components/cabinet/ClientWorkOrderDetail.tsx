@@ -91,11 +91,10 @@ export function ClientWorkOrderDetail({ order, db, onBack, documentLocale }: Pro
       {(localOrder.files.some(
         (f) =>
           f.type === "image" &&
-          (f.dataUrl || f.storageUrl) &&
-          (f.category === "before" || f.category === "after")
+          (f.privatePhotoOwner === undefined ? Boolean(f.dataUrl || f.storageUrl) && (f.category === "before" || f.category === "after") : f.privatePhotoOwner === localOrder.userId && f.category !== "internal")
       )) && (
         <div className="rounded-xl border border-bm-border bg-white p-4">
-          <WorkOrderPhotoGallery files={localOrder.files} variant="form" />
+          <WorkOrderPhotoGallery files={localOrder.files.filter(f => f.privatePhotoOwner === undefined ? f.category === "before" || f.category === "after" : f.privatePhotoOwner === localOrder.userId && f.category !== "internal")} orderId={localOrder.id} variant="form" includeOther />
         </div>
       )}
 

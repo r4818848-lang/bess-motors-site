@@ -5,6 +5,7 @@ import { SignJWT } from "jose";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { normalizePhone, phoneDigitsMatch } from "@/lib/server/normalize-phone";
 import { getJwtSecretBytes } from "@/lib/server/jwt-secret";
+import { adminStaffBinding, configuredAdminCredentials, mechanicStaffBinding } from "@/lib/server/staff-session-binding";
 import { verifyPassword } from "@/lib/crypto";
 import { cloudGetCrmStore } from "@/lib/server/crm-cloud";
 import type { Database, User } from "@/lib/store";
@@ -27,19 +28,13 @@ function equalSecret(left: string, right: string): boolean {
   return timingSafeEqual(createHash("sha256").update(left).digest(), createHash("sha256").update(right).digest());
 }
 
-function adminCredentials(): { phone: string; password: string } | null {
-  const phone = process.env.ADMIN_PHONE?.trim();
-  const password = process.env.ADMIN_PASSWORD?.trim();
-  if (!phone || !password) return null;
-  return { phone: stripEnvQuotes(phone), password: stripEnvQuotes(password) };
-}
-
 async function issueStaffToken(
   userId: string,
   role: "admin" | "mechanic",
-  phone?: string
+  phone: string,
+  staffBinding: string
 ): Promise<string> {
-  const claims: { role: "admin" | "mechanic"; phone?: string } = { role };
+  const claims: { role: "admin" | "mechanic"; phone?: string; staffBinding:string } = { role,staffBinding };
   if (phone) claims.phone = normalizePhone(phone);
   return new SignJWT(claims)
     .setProtectedHeader({ alg: "HS256" })
@@ -93,7 +88,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
   }
 
-  const admin = adminCredentials();
+  const admin = configuredAdminCredentials();
   if (!admin) {
     return NextResponse.json(
       { ok: false, error: "admin_not_configured" },
@@ -103,7 +98,7 @@ export async function POST(req: Request) {
 
   const adminPassword = admin.password.trim();
   if (phoneDigitsMatch(admin.phone, phone) && equalSecret(password, adminPassword)) {
-    const token = await issueStaffToken("admin-1", "admin", admin.phone);
+    const token = await issueStaffToken("admin-1", "admin", admin.phone, await adminStaffBinding(admin));
     return NextResponse.json({
       ok: true,
       role: "admin" as const,
@@ -123,10 +118,11 @@ export async function POST(req: Request) {
   }
 
   const db = snap.doc as Database;
-  const mechanic = db.users.find(
+  const matches = db.users.filter(
     (u) => u.role === "mechanic" && normalizePhone(u.phone) === normalized
   );
-  if (!mechanic) {
+  const mechanic=matches.length===1?matches[0]:null;
+  if (!mechanic || db.users.filter(u=>u.id===mechanic.id).length!==1) {
     return NextResponse.json({ ok: false, error: "invalid_credentials" }, { status: 401 });
   }
 
@@ -135,7 +131,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "invalid_credentials" }, { status: 401 });
   }
 
-  const token = await issueStaffToken(mechanic.id, "mechanic", mechanic.phone);
+  const binding=await mechanicStaffBinding(mechanic);
+  if(!binding)return NextResponse.json({ok:false,error:"invalid_credentials"},{status:401,headers:{"Cache-Control":"no-store"}});
+  const token = await issueStaffToken(mechanic.id, "mechanic", mechanic.phone,binding);
   return NextResponse.json({
     ok: true,
     role: "mechanic" as const,

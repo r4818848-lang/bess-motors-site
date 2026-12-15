@@ -1,6 +1,7 @@
 import { hashPassword, verifyPassword } from "@/lib/crypto";
 import { normalizePhone, normalizePlateKey } from "@/lib/auth";
 import type { Database, User, Vehicle, WorkOrder } from "@/lib/store";
+import { withoutUserCredentials } from "@/lib/crm-credential-view";
 
 export type ClientPortalSlice = {
   user: User;
@@ -148,9 +149,12 @@ export function sliceForClient(db: Database, userId: string): ClientPortalSlice 
   if (!user) return null;
   const phone = normalizePhone(user.phone);
   return {
-    user,
+    user: withoutUserCredentials(user),
     vehicles: db.vehicles.filter((v) => v.userId === userId),
-    workOrders: db.workOrders.filter((o) => o.userId === userId),
+    workOrders: db.workOrders.filter((o) => o.userId === userId).map(o => ({
+      ...o,
+      files: (o.files ?? []).filter(f => f.category !== "internal" && (f.privatePhotoOwner === undefined || f.privatePhotoOwner === userId)),
+    })),
     appointments: db.appointments.filter(
       (a) =>
         a.userId === userId ||

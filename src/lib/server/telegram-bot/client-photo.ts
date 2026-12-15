@@ -1,49 +1,37 @@
-import { downloadTelegramPhotoAsDataUrl } from "@/lib/server/telegram-api";
-import { mutateCrm } from "./crm-actions";
+import { downloadTelegramPhotoAsDataUrl, downloadTelegramFileBuffer } from "@/lib/server/telegram-api";
+import { attachPrivateOrderPhoto, privatePhotoWritesEnabled } from "@/lib/server/work-order-private-photos";
+import { loadCrmFromCloud, mutateCrm } from "./crm-actions";
+import { resolvePhotoTarget, saveBoundClientTelegramPhoto, telegramPhotoAttachmentId } from "./photo-target";
 
 export async function saveClientTelegramPhoto(params: {
   chatKey: string;
   fileId: string;
   orderId?: string;
 }): Promise<{ ok: boolean; orderNumber?: string; error?: string }> {
-  const dataUrl = await downloadTelegramPhotoAsDataUrl(params.fileId);
-  if (!dataUrl) {
-    return { ok: false, error: "download_failed" };
-  }
-
-  const result = await mutateCrm((db) => {
-    const user = db.users.find(
-      (u) => u.role === "client" && u.telegramChatId === params.chatKey
-    );
-    if (!user) return false;
-
-    let order = params.orderId
-      ? db.workOrders.find((o) => o.id === params.orderId && o.userId === user.id)
-      : undefined;
-
-    if (!order) {
-      order = [...db.workOrders]
-        .filter((o) => o.userId === user.id && o.status !== "delivered")
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-    }
-
-    if (!order) return false;
-
-    order.files = order.files ?? [];
-    order.files.push({
-      id: `tg-photo-${Date.now()}`,
-      name: `Telegram ${new Date().toISOString().slice(0, 10)}`,
-      type: "image",
-      category: "document",
-      dataUrl,
-      uploadedAt: new Date().toISOString(),
+  if (privatePhotoWritesEnabled()) {
+    if (!params.chatKey || !params.fileId || params.fileId.length > 512) return { ok: false, error: "download_failed" };
+    const db = await loadCrmFromCloud();
+    const order = db && resolvePhotoTarget(db, params.chatKey, params.orderId);
+    if (!order) return { ok: false, error: "no_order" };
+    const orderId = order.id;
+    const owner = order.userId;
+    const id = telegramPhotoAttachmentId(orderId, params.fileId);
+    if (order.files?.some(f => f.id === id)) return { ok: true, orderNumber: order.number };
+    const file = await downloadTelegramFileBuffer(params.fileId);
+    if (!file) return { ok: false, error: "download_failed" };
+    const saved = await attachPrivateOrderPhoto({
+      orderId, fileId: id, category: "document", bytes: file.buffer,
+      select: live => {
+        const selected = resolvePhotoTarget(live, params.chatKey, orderId);
+        return selected && selected.userId === owner &&
+          (params.orderId !== undefined || selected.status !== "delivered") ? selected : null;
+      },
     });
-    order.updatedAt = new Date().toISOString();
-    return order.number;
-  });
-
-  if (!result.ok || typeof result.result !== "string") {
-    return { ok: false, error: result.error ?? "no_order" };
+    return saved.ok ? { ok: true, orderNumber: saved.orderNumber } : { ok: false, error: saved.error };
   }
-  return { ok: true, orderNumber: result.result };
+  return saveBoundClientTelegramPhoto(params, {
+    load: loadCrmFromCloud,
+    download: downloadTelegramPhotoAsDataUrl,
+    mutate: mutateCrm,
+  });
 }

@@ -4,6 +4,7 @@ import { emptyLiveSnapshot, syntheticSnapshot, withDisplayNames, type SchedulerA
 import type { SchedulerSettings } from "@/lib/smart-scheduler/settings";
 import { visibleToActor, type SchedulerActor } from "@/lib/smart-scheduler/visibility";
 import type { WorkshopHours } from "@/lib/workshop-schedule";
+import { mechanicColumn } from "@/lib/smart-scheduler/identity";
 
 export function assembleBoard(input: {
   mode: "live" | "test";
@@ -45,16 +46,19 @@ export function assembleBoard(input: {
     operationCode: "",
     operationName: "",
     category: "MA",
-    lift: "",
-    leavesCar: false,
-    pickupDate: "",
-    appointmentStatus: "scheduled",
+    lift: item.resourceIds.find(id => input.settings.resources.some(resource => resource.id === id && resource.kind === "lift")) ?? "",
+    resourceIds: item.resourceIds,
+    leavesCar: item.leavesCar,
+    pickupDate: item.pickupDate,
+    appointmentStatus: item.appointmentStatus,
     workOrderId: item.workOrderId,
     clientId: "",
   }));
   const allowed = new Set(rows.map((item) => item.mechanicId));
-  const names = new Map(read.mechanicNames.map((item) => [item.id, item.name]));
-  const snapshot = withDisplayNames(emptyLiveSnapshot(input.now), input.settings);
+  const actualMechanics = read.mechanicNames.map(mechanicColumn);
+  const snapshot = withDisplayNames({ ...emptyLiveSnapshot(input.now), mechanics: actualMechanics }, input.settings);
+  const planned = new Set(read.holds.map(hold => hold.id.slice(0, hold.id.lastIndexOf(":"))));
+  const incomplete = rows.filter(row => !planned.has(row.id) || !actualMechanics.some(mechanic => mechanic.id === row.mechanicId)).length;
   return {
     snapshot: {
       ...snapshot,
@@ -62,11 +66,8 @@ export function assembleBoard(input: {
       crmConnected: true,
       appointments,
       crmHolds: read.holds.filter((hold) => allowed.has(hold.mechanicId)),
-      mechanics: snapshot.mechanics.map((mechanic) => {
-        const crmName = names.get(mechanic.id);
-        return crmName ? { ...mechanic, crmName } : mechanic;
-      }),
+      mechanics: snapshot.mechanics,
     },
-    message: "Записи прочитаны с сервера. Браузер не получает служебный ключ базы.",
+    message: "Записи прочитаны с сервера. Браузер не получает служебный ключ базы." + (incomplete ? ` Записей без полного плана: ${incomplete}. Отсутствие блока не означает свободный пост.` : ""),
   };
 }

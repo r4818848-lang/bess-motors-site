@@ -1,74 +1,48 @@
 import { hashPassword } from "@/lib/crypto";
-import {
-  ensureClientForSign,
-  pickWorkOrderForClient,
-  sliceForClient,
-  type ClientPortalSlice,
-} from "@/lib/client-sign";
+import { sliceForClient, type ClientPortalSlice } from "@/lib/client-sign";
 import { normalizePlateKey } from "@/lib/server/normalize-phone";
-import { verifyPassword } from "@/lib/crypto";
 import type { WorkOrder } from "@/lib/store";
-import { cloudGetCrmStore, cloudPutCrmStore } from "@/lib/server/crm-cloud";
+import { cloudGetCrmStore, patchCrmIfUnchanged } from "@/lib/server/crm-cloud";
 import { isSupabaseConfigured } from "@/lib/server/supabase-config";
+import { authenticateRecordedClient, recordedClientOrder, currentClientIdentity } from "@/lib/server/recorded-client-identity";
 
 export type { ClientPortalSlice };
 
-export async function cloudClientPortalAccess(
-  phone: string,
-  plate: string,
-  orderId?: string
-): Promise<{ slice: ClientPortalSlice; order: WorkOrder } | null> {
-  if (!isSupabaseConfigured()) return null;
-  const snap = await cloudGetCrmStore();
-  if (!snap) return null;
-
-  const db = snap.doc;
-  const orderHint = orderId
-    ? db.workOrders.find((o) => o.id === orderId) ?? null
-    : null;
-
-  const { user } = await ensureClientForSign(db, phone, plate, orderHint);
-  const order = pickWorkOrderForClient(db, user.id, orderId);
-  if (!order) return null;
-
-  const put = await cloudPutCrmStore(db);
-  if (!put.ok) return null;
-
-  const slice = sliceForClient(db, user.id);
-  if (!slice) return null;
-
-  return { slice, order };
+export async function cloudClientPortalAccess(phone:string,plate:string,orderId?:string):Promise<{slice:ClientPortalSlice;order:WorkOrder}|null>{
+  if(!isSupabaseConfigured())return null;
+  const snap=await cloudGetCrmStore();
+  if(!snap)return null;
+  const user=await authenticateRecordedClient(snap.doc,phone,plate);
+  if(!user)return null;
+  const order=recordedClientOrder(snap.doc,user,orderId);
+  if(!order)return null;
+  const slice=sliceForClient(snap.doc,user.id);
+  const visibleOrder=slice?.workOrders.find(o=>o.id===order.id);
+  return slice&&visibleOrder?{slice,order:visibleOrder}:null;
 }
 
-export async function cloudGetClientPortal(userId: string): Promise<ClientPortalSlice | null> {
-  if (!isSupabaseConfigured()) return null;
-  const snap = await cloudGetCrmStore();
-  if (!snap) return null;
-  return sliceForClient(snap.doc, userId);
+export async function cloudGetClientPortal(userId:string,phone?:string):Promise<ClientPortalSlice|null>{
+  if(!isSupabaseConfigured())return null;
+  const snap=await cloudGetCrmStore();
+  if(!snap||!currentClientIdentity(snap.doc,userId,phone))return null;
+  return sliceForClient(snap.doc,userId);
 }
 
-export async function cloudChangeClientPassword(
-  userId: string,
-  currentPlate: string,
-  newPlate: string
-): Promise<"ok" | "invalid_current" | "invalid_new" | "cloud_error"> {
-  if (!isSupabaseConfigured()) return "cloud_error";
-  const snap = await cloudGetCrmStore();
-  if (!snap) return "cloud_error";
-
-  const user = snap.doc.users.find((u) => u.id === userId && u.role === "client");
-  if (!user?.passwordHash) return "invalid_current";
-
-  const currentKey = normalizePlateKey(currentPlate);
-  const valid = await verifyPassword(currentKey, user.passwordHash);
-  if (!valid) return "invalid_current";
-
-  const newKey = normalizePlateKey(newPlate);
-  if (newKey.length < 2) return "invalid_new";
-
-  user.passwordHash = await hashPassword(newKey);
-  delete user.password;
-
-  const put = await cloudPutCrmStore(snap.doc);
-  return put.ok ? "ok" : "cloud_error";
+export async function cloudChangeClientPassword(userId:string,currentPlate:string,newPlate:string,phone?:string):Promise<"ok"|"invalid_current"|"invalid_new"|"cloud_error">{
+  if(!isSupabaseConfigured())return "cloud_error";
+  if(typeof newPlate!=="string"||newPlate.length>40)return "invalid_new";
+  const newKey=normalizePlateKey(newPlate);
+  if(newKey.length<2)return "invalid_new";
+  const snap=await cloudGetCrmStore();
+  if(!snap)return "cloud_error";
+  const user=currentClientIdentity(snap.doc,userId,phone);
+  if(!user||!phone)return "invalid_current";
+  const authenticated=await authenticateRecordedClient(snap.doc,phone,currentPlate);
+  if(authenticated?.id!==userId)return "invalid_current";
+  const db=structuredClone(snap.doc);
+  const target=db.users.find(u=>u.id===userId)!;
+  target.passwordHash=await hashPassword(newKey);
+  delete target.password;
+  const put=await patchCrmIfUnchanged(db,snap.updatedAt);
+  return put==="ok"?"ok":"cloud_error";
 }

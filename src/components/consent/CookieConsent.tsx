@@ -22,12 +22,12 @@ function publishConsent(value: "granted" | "denied"): void {
   } catch {
     /* ignore */
   }
-  if (value === "granted" && typeof window.gtag === "function") {
+  if (typeof window.gtag === "function") {
     window.gtag("consent", "update", {
-      ad_storage: "granted",
-      ad_user_data: "granted",
-      ad_personalization: "granted",
-      analytics_storage: "granted",
+      ad_storage: value,
+      ad_user_data: value,
+      ad_personalization: value,
+      analytics_storage: value,
     });
   }
   window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT));

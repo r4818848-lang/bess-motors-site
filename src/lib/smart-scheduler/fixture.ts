@@ -17,6 +17,7 @@ export type SchedulerAppointment = {
   operationName: string;
   category: string;
   lift: string;
+  resourceIds?: string[];
   leavesCar: boolean;
   pickupDate: string;
   appointmentStatus: string;

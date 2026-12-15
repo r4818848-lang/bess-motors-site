@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "pg";
+import { schedulerFixtureUrl } from "./scheduler-fixture-connection";
 import { workshopHours } from "../src/lib/businessConfig";
 import { parseOperationCatalog } from "../src/lib/smart-scheduler/catalog";
 import { canonicalCrmDigest } from "../src/lib/smart-scheduler/crm-reconcile";
@@ -11,6 +12,7 @@ import { issueCrmSnapshot, openActorSession } from "../src/lib/smart-scheduler/p
 
 delete process.env.VERCEL_ENV;
 delete process.env.SUPABASE_URL;
+if(process.env.BESS_SCHEDULER_DISPOSABLE_CI==="1")process.env.SCHEDULER_CRM_COPY_URL=schedulerFixtureUrl("bess_crm_copy_test");
 
 const hours = workshopHours();
 const catalog = parseOperationCatalog(readFileSync(join(process.cwd(), "data/smart-scheduler/bess_operation_seed.csv"), "utf8"));
@@ -38,7 +40,7 @@ const existing = {
 };
 
 async function bootstrap(): Promise<void> {
-  const admin = new Client({ connectionString: "postgresql://ubuntu@/postgres?host=/var/run/postgresql" });
+  const admin = new Client({ connectionString: schedulerFixtureUrl("postgres") });
   await admin.connect();
   await admin.query("select pg_terminate_backend(pid) from pg_stat_activity where datname = 'bess_crm_copy_test' and pid <> pg_backend_pid()");
   await admin.query("drop database if exists bess_crm_copy_test");

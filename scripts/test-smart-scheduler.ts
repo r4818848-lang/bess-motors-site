@@ -531,3 +531,36 @@ void (async () => {
   console.error(error);
   process.exit(1);
 });
+
+
+// Keep real CRM equipment assignments in both the read-only board and occupancy.
+const resourceFixture = {
+  mechanics: [{id:"mech-1",name:"Siergiej"},{id:"real-new",name:"Fixture mechanic"}],
+  workOrders: [],
+  appointments: [
+    {id:"resource-active",date:"2026-11-09",time:"11:00",workStart:"11:00",workMinutes:60,mechanicId:"mech-1",resourceId:"lift-1",resourceIds:["tyre-1","lift-1","balancer-1"],appointmentStatus:"confirmed",leavesCar:true,pickupDate:"2026-11-10"},
+    {id:"shared-resource",date:"2026-11-09",time:"11:15",workStart:"11:15",workMinutes:45,mechanicId:"real-new",resourceId:"lift-2",resourceIds:["tyre-1"],appointmentStatus:"scheduled"},
+    {id:"hidden-resource",date:"2026-11-09",time:"11:00",workStart:"11:00",workMinutes:60,mechanicId:"mech-1",resourceId:"lift-2",calendarHidden:true},
+    {id:"cancelled-resource",date:"2026-11-09",time:"11:00",workStart:"11:00",workMinutes:60,mechanicId:"mech-1",resourceId:"lift-2",appointmentStatus:"cancelled"},
+    {id:"completed-resource",date:"2026-11-09",time:"11:00",workStart:"11:00",workMinutes:60,mechanicId:"mech-1",appointmentStatus:"completed"},
+    {id:"no-show-resource",date:"2026-11-09",time:"11:00",workStart:"11:00",workMinutes:60,mechanicId:"mech-1",visitState:"no_show"},
+    {id:"unplanned-resource",date:"2026-11-09",time:"12:00",mechanicId:"mech-1"},
+  ],
+};
+const actualBoard=assembleBoard({mode:"live",actor:{role:"owner",canEdit:true},now:new Date("2026-11-09T08:00:00Z"),hours,crm:resourceFixture,settings:defaultSchedulerSettings});
+assert.deepEqual(actualBoard.snapshot.mechanics.map(x=>x.id),["mech-1","real-new"]);
+assert.equal(actualBoard.snapshot.mechanics.find(x=>x.id==="real-new")?.confirmed,false);
+assert.deepEqual(actualBoard.snapshot.appointments.map(x=>x.id),["resource-active","shared-resource","unplanned-resource"]);
+assert.deepEqual(actualBoard.snapshot.appointments[0].resourceIds,["tyre-1","lift-1","balancer-1"]);
+assert.equal(actualBoard.snapshot.appointments[0].appointmentStatus,"confirmed");
+assert.equal(actualBoard.snapshot.appointments[0].leavesCar,true);
+assert.equal(actualBoard.snapshot.appointments[0].lift,"lift-1");
+assert.deepEqual(actualBoard.snapshot.crmHolds[0].resourceIds,["tyre-1","lift-1","balancer-1"]);
+assert.equal(actualBoard.snapshot.crmHolds.length,2);
+assert.match(actualBoard.message,/Записей без полного плана: 1/);
+assert.equal(actualBoard.snapshot.writable,false);
+assert.equal(findHoldConflict([actualBoard.snapshot.crmHolds[0]],actualBoard.snapshot.crmHolds[1])?.resourceId,"tyre-1");
+assert.ok(workOverlapWarnings(actualBoard.snapshot.appointments).some(x=>x.includes("Пересечение tyre-1")));
+const emptyActual=assembleBoard({mode:"live",actor:{role:"owner",canEdit:true},now:new Date("2026-11-09T08:00:00Z"),hours,crm:{mechanics:[],appointments:[],workOrders:[]},settings:defaultSchedulerSettings});
+assert.equal(emptyActual.snapshot.mechanics.length,0);
+console.log("Live scheduler: actual mechanics, multi-resource holds, inactive rows and unplanned visits verified");

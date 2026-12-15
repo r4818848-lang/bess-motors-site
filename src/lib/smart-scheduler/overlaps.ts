@@ -7,6 +7,7 @@ export type OverlapRow = {
   workStart: string;
   workMinutes: number;
   lift: string;
+  resourceIds?: string[];
   plate: string;
 };
 
@@ -25,8 +26,10 @@ export function workOverlapWarnings(rows: OverlapRow[]): string[] {
       if (first.mechanicId && first.mechanicId === second.mechanicId) {
         warnings.push(`Пересечение механика ${first.mechanicId}: ${first.plate || first.id} и ${second.plate || second.id}. Записи не изменены.`);
       }
-      if (first.lift && first.lift === second.lift) {
-        warnings.push(`Пересечение ${first.lift}: ${first.plate || first.id} и ${second.plate || second.id}. Записи не изменены.`);
+      const a = new Set([first.lift, ...(first.resourceIds ?? [])].filter(Boolean));
+      const b = new Set([second.lift, ...(second.resourceIds ?? [])].filter(Boolean));
+      for (const resource of a) {
+        if (b.has(resource)) warnings.push(`Пересечение ${resource}: ${first.plate || first.id} и ${second.plate || second.id}. Записи не изменены.`);
       }
     }
   }

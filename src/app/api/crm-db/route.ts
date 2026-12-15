@@ -3,6 +3,10 @@ import { verifyToken } from "@/lib/server/verify-session";
 import type { Database } from "@/lib/store";
 import { cloudGetCrmStore, commitCrmSnapshot, isSupabaseConfigured } from "@/lib/server/crm-cloud";
 import { preserveVerifiedAcquisitionForStaff } from "@/lib/attribution-access";
+import { preservePrivateOrderPhotos } from "@/lib/private-order-photo-metadata";
+import { withoutCrmCredentials } from "@/lib/crm-credential-view";
+import { parseStaffManagement, protectAdminCrmSnapshot, type StaffManagement } from "@/lib/server/crm-admin-authority";
+import { activeCrmMechanic, protectMechanicCrmSnapshot, mechanicOrderIdentityIntact } from "@/lib/server/crm-mechanic-authority";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -45,14 +49,16 @@ export async function GET(req: Request) {
   if ("error" in auth && auth.error) return auth.error;
 
   const snapshot = await cloudGetCrmStore();
+  if(auth.session.role==="mechanic"&&!activeCrmMechanic(snapshot?.doc,auth.session))return NextResponse.json({error:snapshot?"forbidden":"cloud_unavailable"},{status:snapshot?403:503,headers:{"Cache-Control":"no-store"}});
   if (!snapshot) {
     return NextResponse.json({ cloud: true, db: null, updatedAt: null });
   }
   return NextResponse.json({
     cloud: true,
-    db: snapshot.doc,
+    db: withoutCrmCredentials(snapshot.doc),
     updatedAt: snapshot.updatedAt,
-  });
+    credentialPolicy: "server-managed-v1",
+  },{headers:{"Cache-Control":"private, no-store"}});
 }
 
 export async function PUT(req: Request) {
@@ -61,16 +67,23 @@ export async function PUT(req: Request) {
 
   let db: Database;
   let lastCloudSyncedAt: string | undefined;
+  let management: StaffManagement | undefined;
   try {
-    const body = (await req.json()) as Database | { db?: Database; lastCloudSyncedAt?: string };
+    const body = (await req.json()) as Database | { db?: Database; lastCloudSyncedAt?: string; staffManagement?: unknown };
     if (body && typeof body === "object" && "db" in body && body.db) {
       db = body.db;
+      if ("staffManagement" in body && body.staffManagement !== undefined) {
+        if (auth.session.role !== "admin") return NextResponse.json({error:"forbidden"},{status:403});
+        const parsed = parseStaffManagement(body.staffManagement);
+        if (!parsed) return NextResponse.json({error:"invalid"},{status:400});
+        management = parsed;
+      }
       lastCloudSyncedAt =
         typeof body.lastCloudSyncedAt === "string" ? body.lastCloudSyncedAt : undefined;
     } else {
       db = body as Database;
     }
-    if (!db || typeof db !== "object" || !Array.isArray(db.workOrders)) {
+    if (!db || typeof db !== "object" || !Array.isArray(db.workOrders) || !Array.isArray(db.users) || !Array.isArray(db.vehicles) || !Array.isArray(db.mechanics) || !Array.isArray(db.appointments)) {
       return NextResponse.json({ error: "invalid" }, { status: 400 });
     }
   } catch {
@@ -78,6 +91,7 @@ export async function PUT(req: Request) {
   }
 
   const before = await cloudGetCrmStore();
+  if(auth.session.role==="mechanic"&&!activeCrmMechanic(before?.doc,auth.session))return NextResponse.json({error:before?"forbidden":"cloud_unavailable"},{status:before?403:503});
   const { mergeCloudDocuments, collectRemovedIds } = await import("@/lib/crm-db-merge");
   const { applyWorkOrderClosure } = await import("@/lib/work-order-lifecycle");
   const { applyWorkOrderCompletedAt } = await import("@/lib/work-order-dates");
@@ -90,13 +104,26 @@ export async function PUT(req: Request) {
       applyWorkOrderCompletedAt(applyWorkOrderClosure(o))
     ),
   });
-  const payload = before?.doc
+  let payload = before?.doc
     ? docForCloud(
         mergeCloudDocuments(before.doc, incoming, { lastCloudSyncedAt })
       )
     : incoming;
+  if(auth.session.role==="mechanic"&&before){
+    const protectedSnapshot=protectMechanicCrmSnapshot(before.doc,payload,auth.session);
+    if(!protectedSnapshot.ok)return NextResponse.json({ok:false,error:protectedSnapshot.error},{status:protectedSnapshot.error==="invalid"?400:403});
+    payload=protectedSnapshot.doc;
+  }
+  if(auth.session.role==="admin"){
+    const protectedSnapshot=await protectAdminCrmSnapshot({before:before?.doc??null,incoming,merged:payload,currentVersion:before?.updatedAt??null,management});
+    if(!protectedSnapshot.ok)return NextResponse.json({ok:false,error:protectedSnapshot.error},{status:protectedSnapshot.error==="invalid"?400:protectedSnapshot.error==="identity_change"?403:409});
+    payload=protectedSnapshot.doc;
+  }
+  // The generic browser snapshot cannot create, replace or remove private storage references.
+  payload.workOrders = preservePrivateOrderPhotos(payload.workOrders, before?.doc?.workOrders ?? []);
   const { runCrmAutomation } = await import("@/lib/crm-automation");
   runCrmAutomation(payload, before?.doc ?? null);
+  if(auth.session.role==="mechanic"&&before&&!mechanicOrderIdentityIntact(before.doc,payload))return NextResponse.json({ok:false,error:"identity_change"},{status:403});
   if (before?.doc) {
     const { invalidAppointmentChange } = await import("@/lib/staff-calendar");
     const { workshopHours } = await import("@/lib/businessConfig");

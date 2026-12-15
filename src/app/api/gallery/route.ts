@@ -18,7 +18,7 @@ export type PublicGalleryItem = {
 };
 
 function pickImage(files: WorkOrder["files"], category: "before" | "after"): string | undefined {
-  const f = files.find((x) => x.category === category && x.type === "image" && x.dataUrl);
+  const f = files.find((x) => x.category === category && x.type === "image" && x.privatePhotoOwner === undefined && x.dataUrl);
   return f?.dataUrl;
 }
 

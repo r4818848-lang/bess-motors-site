@@ -4,9 +4,8 @@ import { useState } from "react";
 import { Settings, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { normalizePhone } from "@/lib/auth";
-import { hashPassword } from "@/lib/crypto";
-import { loadDb, saveDb, type MechanicProfile } from "@/lib/store";
-import { saveDbAndPushCrm } from "@/lib/cloud-crm-db";
+import { loadDb, type MechanicProfile } from "@/lib/store";
+import { getCloudSyncedAt, saveDbAndPushCrm, pullCrmFromCloud } from "@/lib/cloud-crm-db";
 import { Button } from "@/components/ui/Button";
 import { PriceNumberInput } from "@/components/ui/PriceNumberInput";
 import { DataBackupPanel } from "@/components/crm/DataBackupPanel";
@@ -24,12 +23,15 @@ function loadMechanicRows(): MechRow[] {
 }
 
 export function SettingsPanel({ onUpdate }: { onUpdate: () => void }) {
-  const { t } = useI18n();
+  const { t,locale } = useI18n();
+  const passwordHint={pl:"Nowe hasło: 12–128 znaków. Puste pole zachowuje obecne hasło.",ru:"Новый пароль: 12–128 символов. Пустое поле сохраняет действующий пароль.",uk:"Новий пароль: 12–128 символів. Порожнє поле зберігає чинний пароль.",en:"New password: 12–128 characters. Leave blank to keep an existing password."}[locale];
+  const versionHint={pl:"Dane CRM zostały zmienione. Odświeżono ustawienia; sprawdź je i ponów zapis.",ru:"Данные CRM изменились. Настройки обновлены; проверьте их и повторите сохранение.",uk:"Дані CRM змінилися. Налаштування оновлено; перевірте їх і повторіть збереження.",en:"CRM data changed. Settings refreshed; review them and save again."}[locale];
   const c = t.crm;
   const w = t.wo;
   const db = loadDb();
   const [settings, setSettings] = useState({ ...db.settings });
   const [mechanics, setMechanics] = useState<MechRow[]>(loadMechanicRows);
+  const [baseVersion,setBaseVersion]=useState(getCloudSyncedAt);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
@@ -44,7 +46,7 @@ export function SettingsPanel({ onUpdate }: { onUpdate: () => void }) {
         partsPercent: settings.defaultPartsPercent,
         bonusPerOrder: 0,
         phone: "",
-        newPassword: "1234",
+        newPassword: "",
       },
     ]);
   };
@@ -62,7 +64,27 @@ export function SettingsPanel({ onUpdate }: { onUpdate: () => void }) {
     setSaving(true);
     setSaveError("");
     try {
-      const fresh = loadDb();
+      if(!baseVersion||baseVersion!==getCloudSyncedAt()){
+        const pulled=await pullCrmFromCloud({force:true});
+        if(pulled==="merged"||pulled==="unchanged"){
+          setBaseVersion(getCloudSyncedAt());
+          setSettings({...loadDb().settings});
+          setMechanics(loadMechanicRows());
+          setSaveError(versionHint);
+        }else setSaveError(c.pushSyncFailed);
+        return;
+      }
+      const fresh = structuredClone(loadDb());
+      const passwordUpdates:{userId:string;password:string}[]=[];
+      for(const row of mechanics){
+        const password=row.newPassword.trim();
+        const existing=fresh.users.some(u=>u.id===row.id&&u.role==="mechanic");
+        if((!existing||password)&&(password.length<12||password.length>128)){
+          setSaveError(passwordHint);
+          return;
+        }
+        if(password)passwordUpdates.push({userId:row.id,password});
+      }
       const removedIds = fresh.mechanics
         .filter((m) => !mechanics.some((n) => n.id === m.id))
         .map((m) => m.id);
@@ -99,22 +121,23 @@ export function SettingsPanel({ onUpdate }: { onUpdate: () => void }) {
         }
         user.name = row.name.trim() || w.addMechanic;
         if (phone) user.phone = phone;
-        if (row.newPassword.trim()) {
-          user.passwordHash = await hashPassword(row.newPassword.trim());
-          delete user.password;
-        } else if (!user.passwordHash && !user.password) {
-          user.password = "1234";
-        }
+        // The server retains existing credentials or applies the explicit new password.
+        delete user.password;
+        delete user.passwordHash;
       }
 
-      const ok = await saveDbAndPushCrm(fresh);
+      const ok = await saveDbAndPushCrm(fresh,{staffManagement:{baseVersion,passwordUpdates},skipPull:false});
       if (!ok) {
         setSaveError(c.pushSyncFailed);
+        setBaseVersion(getCloudSyncedAt());
+        setSettings({...loadDb().settings});
         setMechanics(loadMechanicRows());
         onUpdate();
         return;
       }
       setSaveError("");
+      setBaseVersion(getCloudSyncedAt());
+      setSettings({...loadDb().settings});
       setMechanics(loadMechanicRows());
       onUpdate();
     } finally {
@@ -291,7 +314,9 @@ export function SettingsPanel({ onUpdate }: { onUpdate: () => void }) {
                   </td>
                   <td>
                     <input
-                      type="text"
+                      type="password"
+                      autoComplete="new-password"
+                      maxLength={128}
                       className="input-premium py-1 text-sm min-w-[100px]"
                       placeholder={w.passwordKeepHint}
                       value={m.newPassword}
@@ -354,7 +379,7 @@ export function SettingsPanel({ onUpdate }: { onUpdate: () => void }) {
             </tbody>
           </table>
         </div>
-        <p className="px-4 py-2 text-[10px] text-bm-muted">{w.mechanicLoginHint}</p>
+        <p className="px-4 py-2 text-[10px] text-bm-muted">{w.mechanicLoginHint} {passwordHint}</p>
       </div>
 
       <DataBackupPanel onUpdate={onUpdate} />

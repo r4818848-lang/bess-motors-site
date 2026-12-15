@@ -1,4 +1,5 @@
 import { mergeStoredDb, saveDb, loadDb, type Database } from "./store";
+import { withoutCrmCredentials } from "./crm-credential-view";
 
 export const DB_BACKUP_KEY = "bess-motors-db-backup";
 export const DB_BACKUP_PREV_KEY = "bess-motors-db-backup-prev";
@@ -28,7 +29,7 @@ export function restoreFromBackup(key: string): boolean {
 }
 
 export function exportDbDownload(): void {
-  const json = JSON.stringify(loadDb(), null, 2);
+  const json = JSON.stringify(withoutCrmCredentials(loadDb()), null, 2);
   const blob = new Blob([json], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

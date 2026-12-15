@@ -39,7 +39,7 @@ export const siteConfig = {
 
   forgedCarbonImage: "/images/forged-carbon.png",
 
-  /** Local dev only — production: ADMIN_PHONE + ADMIN_PASSWORD on Vercel */
+  /** No bundled staff password. Use server-side ADMIN_PHONE + ADMIN_PASSWORD. */
   adminPhone: "",
   adminPassword: "",
   /** Dev fallback; production JWT must be JWT_SECRET on Vercel only */
