@@ -396,7 +396,7 @@ void (async () => {
   if (savedFlag === undefined) delete process.env.SMART_WORK_SCHEDULER;
   else process.env.SMART_WORK_SCHEDULER = savedFlag;
 
-  const draft = readFileSync(join(process.cwd(), "supabase/drafts/smart-scheduler.sql"), "utf8");
+  const draft = readFileSync(join(process.cwd(), "supabase/drafts/smart-scheduler.sql"), "utf8").replace(/\r\n/g, "\n"); // the file is stored with CRLF
   assert.match(draft, /DRAFT ONLY/);
   assert.match(draft, /revoke all on table public.scheduler_operations from public, scheduler_anon/);
   assert.match(draft, /'anon', 'authenticated'/);
@@ -405,7 +405,7 @@ void (async () => {
   assert.match(draft, /scheduler_resource_no_overlap/);
   assert.match(draft, /scheduler_reservations/);
   assert.match(draft, /'maintenance', false/);
-  const seed = readFileSync(join(process.cwd(), "supabase/drafts/smart-scheduler-test-seed.sql"), "utf8");
+  const seed = readFileSync(join(process.cwd(), "supabase/drafts/smart-scheduler-test-seed.sql"), "utf8").replace(/\r\n/g, "\n");
   assert.match(seed, /TEST DATABASE ONLY/);
   assert.doesNotMatch(seed, /\+48\d/);
   const route = readFileSync(join(process.cwd(), "src/app/api/internal/schedule/reservations/route.ts"), "utf8");
