@@ -3,6 +3,7 @@ import { normalizePhone } from "@/lib/auth";
 import { handleAppointmentNotification } from "@/lib/client-notifications";
 import { ensureClientForBooking } from "@/lib/create-work-order-from-booking";
 import { assertBookingSlotAvailable } from "@/lib/server/booking-slot-validation";
+import { findArrivalSlotConflict } from "@/lib/booking-slot-conflict";
 import { cloudUpsertAppointment } from "@/lib/server/appointments-cloud";
 import { notifyAdminTelegram } from "@/lib/server/telegram-api";
 import type { Appointment } from "@/lib/store";
@@ -72,6 +73,8 @@ export async function createTelegramBooking(params: {
     date: params.date,
     time: params.time,
     serviceIds: [params.serviceId],
+    rejectTakenArrival: true,
+    clientPhone: params.clientPhone,
   });
   if (!slotCheck.ok) {
     return { ok: false, error: slotCheck.error };
@@ -81,6 +84,7 @@ export async function createTelegramBooking(params: {
   const aptId = `apt-tg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
   const result = await mutateCrm((db) => {
+    if (findArrivalSlotConflict(db.appointments, { id: aptId, date: params.date, time: params.time, clientPhone: params.clientPhone })) return "slot_taken";
     const { userId, vehicleId } = ensureClientForBooking(
       db,
       params.clientName,
@@ -116,6 +120,9 @@ export async function createTelegramBooking(params: {
     created = apt;
   });
 
+  if (result.ok && result.result === "slot_taken") {
+    return { ok: false, error: "slot_taken" };
+  }
   if (!result.ok || !created) {
     return { ok: false, error: result.error ?? "save_failed" };
   }
@@ -146,6 +153,9 @@ async function createTelegramBookingUnified(params: {
   const outcome = await withUnifiedCrm(async (db) => {
     const arrival = evaluateArrivalTime({ date: params.date, time: params.time });
     if (!arrival.ok) return { abort: { error: arrival.error, status: 400 } };
+    if (findArrivalSlotConflict(db.appointments, { id: aptId, date: params.date, time: params.time, clientPhone: params.clientPhone })) {
+      return { abort: { error: "slot_taken", status: 409, reason: "Время приезда уже занято." } };
+    }
     const { userId, vehicleId } = ensureClientForBooking(db, params.clientName, params.clientPhone);
     if (params.telegramProfile) tryLinkTelegramOnBooking(db, userId, params.telegramProfile, params.locale);
     const apt: Appointment = {

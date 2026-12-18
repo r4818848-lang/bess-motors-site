@@ -12,6 +12,7 @@ import { finishClaimedLeadNotice, productionLeadChatIds, releaseClaimedLeadNotic
 import { claimLeadNotice, upsertWebsiteLead, type LeadNoticeClaim } from "@/lib/service-leads";
 import { normalizePhone } from "@/lib/server/normalize-phone";
 import { normalizeMarketingAttribution } from "@/lib/utm";
+import { findArrivalSlotConflict } from "@/lib/booking-slot-conflict";
 import type { Appointment, Database } from "@/lib/store";
 import {
   cloudDeleteAppointment,
@@ -79,6 +80,8 @@ export async function POST(req: Request) {
       durationMinutes,
       serviceIds: apt.serviceIds,
       mechanicId: apt.mechanicId,
+      rejectTakenArrival: true,
+      clientPhone: apt.clientPhone,
     });
     if (!slotCheck.ok) {
       const status = slotCheck.error === "slot_taken" ? 409 : 400;
@@ -96,6 +99,8 @@ export async function POST(req: Request) {
   let bookingClaims: LeadNoticeClaim[] = [];
   let noticeLeadId = "";
   const crmPut = await cloudMutateCrmStore(async (db) => {
+    // Re-check inside the read-modify-write: another booking may have landed after the pre-check.
+    if (!keepsSlot && findArrivalSlotConflict(db.appointments, apt)) return "slot_taken";
     await applyWebsiteBooking(db, apt);
     const row = bookingLead(db, apt);
     noticeLeadId = row?.id ?? "";
@@ -109,6 +114,9 @@ export async function POST(req: Request) {
       { ok: false, error: crmPut.error ?? "crm_sync_failed" },
       { status: 502 }
     );
+  }
+  if (crmPut.result === "slot_taken") {
+    return NextResponse.json({ ok: false, error: "slot_taken" }, { status: 409 });
   }
 
   const tablePut = await cloudUpsertAppointment(apt);
@@ -268,6 +276,11 @@ async function saveWebsiteBookingUnified(apt: Appointment): Promise<NextResponse
   const outcome = await withUnifiedCrm(async (db) => {
     const arrival = evaluateArrivalTime({ date: apt.date, time: apt.time });
     if (!arrival.ok) return { abort: { error: arrival.error, status: 400 } };
+    const stored = db.appointments.find((item) => item.id === apt.id);
+    const keepsSlot = Boolean(stored && stored.date === apt.date && stored.time === apt.time);
+    if (!keepsSlot && findArrivalSlotConflict(db.appointments, apt)) {
+      return { abort: { error: "slot_taken", status: 409, reason: "Время приезда уже занято." } };
+    }
     const { runCrmAutomation } = await import("@/lib/crm-automation");
     const previous = structuredClone(db);
     await applyWebsiteBooking(db, apt);

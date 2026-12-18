@@ -8,6 +8,7 @@ import { resolveBookingDurationMinutes } from "@/lib/workshop-schedule";
 import type { Appointment, AppSettings, Database } from "@/lib/store";
 import { cloudListAppointmentsForAdmin } from "./appointments-cloud";
 import { cloudGetCrmStore } from "./crm-cloud";
+import { findArrivalSlotConflict } from "@/lib/booking-slot-conflict";
 
 const DEFAULT_SETTINGS: AppSettings = {
   defaultLaborPercent: 50,
@@ -23,7 +24,7 @@ function isValidDateKey(key: string): boolean {
 }
 
 function addBusySlot(busy: Set<string>, apt: Appointment, excludeAptId?: string): void {
-  if (apt.appointmentStatus === "cancelled") return;
+  if (apt.appointmentStatus === "cancelled" || apt.calendarHidden) return;
   if (excludeAptId && apt.id === excludeAptId) return;
   if (!apt.date || !apt.time) return;
   busy.add(`${apt.date}|${apt.time}`);
@@ -90,6 +91,10 @@ export async function assertBookingSlotAvailable(params: {
   workStart?: string;
   workMinutes?: number;
   now?: Date;
+  /** Client-facing bookings (site, Telegram, receptionist): reject an arrival time another client holds. Staff tools leave it off. */
+  rejectTakenArrival?: boolean;
+  /** Same client re-submitting the same arrival is not a conflict. */
+  clientPhone?: string;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const { date, time, excludeAptId } = params;
   const schedule = evaluateArrivalTime({ date, time, now: params.now });
@@ -111,11 +116,15 @@ export async function assertBookingSlotAvailable(params: {
     return { ok: false, error: "slot_blocked" };
   }
 
+  const merged = await loadMergedAppointments();
+  if (params.rejectTakenArrival && findArrivalSlotConflict(merged, { id: excludeAptId || "incoming", date, time, clientPhone: params.clientPhone })) {
+    return { ok: false, error: "slot_taken" };
+  }
+
   const workMinutes = params.workMinutes && params.workMinutes > 0 ? params.workMinutes : 0;
   if (params.mechanicId && params.workStart && workMinutes) {
-    const appointments = await loadMergedAppointments();
     const conflict = findMechanicConflict(
-      appointments,
+      merged,
       {
         id: excludeAptId || "incoming",
         date,
