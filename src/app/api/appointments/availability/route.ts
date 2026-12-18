@@ -5,6 +5,7 @@ import { isCloudAppointmentsEnabled } from "@/lib/server/appointments-cloud";
 import { arrivalTimes } from "@/lib/arrival-window";
 import { cloudGetCrmStore } from "@/lib/server/crm-cloud";
 import { BOOKING_HORIZON_DAYS } from "@/lib/booking-horizon";
+import { collectBusyBookingSlots } from "@/lib/server/booking-slot-validation";
 import type { AppSettings, Database } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,8 @@ export async function GET(req: Request) {
 
   const today = parseDateKey(formatWarsawDateKey(now));
   const blocked = new Set(settings.blockedBookingSlots ?? []);
+  // Arrival times already held by an active appointment are not offered again (no client data leaves the server).
+  for (const key of await collectBusyBookingSlots()) blocked.add(key);
   for (let d = 0; d < days; d++) {
     const day = addDays(today, d);
     const dateStr = formatWarsawDateKey(day);

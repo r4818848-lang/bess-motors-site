@@ -1,8 +1,9 @@
 import { cleanEnvValue } from "@/lib/server/supabase-config";
 import {
-  handleWhatsAppClientMessage,
+  handleWhatsAppClientMessage as handleClientMessage,
   type WhatsAppIncomingMessage,
 } from "./client-handler";
+import { claimWhatsAppMessage, releaseWhatsAppMessage } from "./inbound-dedup";
 
 type WebhookValue = {
   messaging_product?: string;
@@ -62,7 +63,13 @@ function parseMessage(raw: Record<string, unknown>): WhatsAppIncomingMessage | n
   return null;
 }
 
-export async function handleWhatsAppWebhook(body: WebhookBody): Promise<void> {
+export async function handleWhatsAppWebhook(
+  body: WebhookBody,
+  deps: { claim?: typeof claimWhatsAppMessage; release?: typeof releaseWhatsAppMessage; handle?: typeof handleClientMessage } = {}
+): Promise<void> {
+  const claimMessage = deps.claim ?? claimWhatsAppMessage;
+  const releaseMessage = deps.release ?? releaseWhatsAppMessage;
+  const handleMessage = deps.handle ?? handleClientMessage;
   if (body.object !== "whatsapp_business_account") return;
 
   for (const entry of body.entry ?? []) {
@@ -76,7 +83,14 @@ export async function handleWhatsAppWebhook(body: WebhookBody): Promise<void> {
       for (const raw of value.messages) {
         const msg = parseMessage(raw);
         if (!msg) continue;
-        await handleWhatsAppClientMessage(msg, contactName);
+        const claim = await claimMessage(msg.id);
+        if (claim === "duplicate") continue;
+        try {
+          await handleMessage(msg, contactName);
+        } catch (e) {
+          if (claim === "new") await releaseMessage(msg.id);
+          throw e;
+        }
       }
     }
   }
