@@ -174,7 +174,7 @@ const priceListItemsCatalog: PriceListItem[] = [
     namePl: "Diagnostyka zawieszenia",
     nameRu: "Диагностика подвески",
     nameEn: "Suspension diagnostics",
-    nameUk: "Діагностика призупинення",
+    nameUk: "Діагностика підвіски",
     basePrice: 150,
     unit: "fixed",
     priceFrom: true,

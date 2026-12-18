@@ -24,8 +24,31 @@ export default function PrivacyPage() {
         </p>
         <p>
           Przetwarzamy dane podane przy rezerwacji wizyty, w koncie klienta, podpisie dokumentów
-          oraz w komunikacji (Telegram, e-mail, telefon) — w celu realizacji usług serwisowych,
+          oraz w komunikacji (WhatsApp, Telegram, e-mail, telefon) — w celu realizacji usług serwisowych,
           rozliczeń i kontaktu z klientem.
+        </p>
+        <h2 id="whatsapp" className="font-display text-lg uppercase text-white pt-4">
+          WhatsApp i Telegram
+        </h2>
+        <p>
+          Gdy piszesz do nas przez WhatsApp (WhatsApp Business Platform, Meta Platforms Ireland Ltd.) lub
+          Telegram, przetwarzamy Twój numer telefonu, imię widoczne w komunikatorze, treść wiadomości oraz
+          przesłane zdjęcia, dokumenty i nagrania głosowe — wyłącznie po to, aby odpowiedzieć na zapytanie,
+          podać cenę, umówić wizytę i przypomnieć o niej. Część odpowiedzi może przygotowywać nasz
+          asystent automatyczny działający na komputerze serwisu; zawsze możesz poprosić o kontakt z
+          pracownikiem. Nie sprzedajemy tych danych i nie używamy ich do reklam. Wiadomości przechowujemy
+          do 24 miesięcy od ostatniego kontaktu, chyba że są potrzebne dłużej do rozliczeń.
+        </p>
+        <h2 id="usuniecie-danych" className="font-display text-lg uppercase text-white pt-4">
+          Usunięcie danych
+        </h2>
+        <p>
+          Aby usunąć swoje dane (w tym historię rozmowy z WhatsApp i Telegram), napisz na{" "}
+          <a href={`mailto:${siteConfig.email}`} className="text-bm-red hover:underline">
+            {siteConfig.email}
+          </a>{" "}
+          lub wyślij nam wiadomość „usuń moje dane” z numeru, którego dotyczy prośba. Usuniemy dane w ciągu
+          30 dni, z wyjątkiem dokumentów, które musimy przechowywać na podstawie przepisów podatkowych.
         </p>
         <p>
           Podstawa prawna: wykonanie umowy (art. 6 ust. 1 lit. b RODO), prawnie uzasadniony interes

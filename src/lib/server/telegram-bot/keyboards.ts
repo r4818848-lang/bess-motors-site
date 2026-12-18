@@ -12,6 +12,7 @@ import type { ExpenseCategory, RepairStatus } from "@/lib/store";
 import type { HotOrderRow } from "@/lib/hot-orders";
 import { REPAIR_STATUS_RU } from "./labels";
 import { BOT } from "./labels";
+import { AI_MENU_LABEL } from "@/lib/server/rx-admin-relay";
 
 const STATUSES: RepairStatus[] = [
   "received",
@@ -29,6 +30,7 @@ export function mainMenuKeyboard(): InlineKeyboardMarkup {
       [{ text: CALENDAR_REPLY_LABEL, web_app: { url: calendarAppUrl() } }],
       ...(smart ? [smart] : []),
       [{ text: STAFF_LEADS_LABEL, callback_data: "leads:new" }],
+      [{ text: AI_MENU_LABEL, callback_data: "ai:menu" }],
       [{ text: STAFF_TODAY_LABEL, callback_data: "cal:today" }],
       [{ text: STAFF_NEW_LABEL, web_app: { url: calendarAppUrl(undefined, { create: true }) } }],
     ],
@@ -45,6 +47,7 @@ export function adminReplyKeyboard(): ReplyKeyboardMarkup {
     keyboard: [
       [{ text: CALENDAR_REPLY_LABEL }, { text: STAFF_LEADS_LABEL }],
       [{ text: STAFF_TODAY_LABEL }, { text: STAFF_NEW_LABEL }],
+      [{ text: AI_MENU_LABEL }],
     ],
     resize_keyboard: true,
     is_persistent: true,

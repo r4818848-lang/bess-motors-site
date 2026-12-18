@@ -76,6 +76,7 @@ import { BOT, REPAIR_STATUS_RU } from "./labels";
 import { handleClientTelegramUpdate } from "./client-handler";
 import { handleMechanicTelegramUpdate, mechanicDashKeyboard } from "./mechanic-handler";
 import { isAdminTelegramChat, resolveMechanicActor } from "./telegram-actor";
+import { AI_AWAIT_STEP, AI_MENU_LABEL, AI_PREFIX, enqueueAdminCommand, receptionistLooksOffline } from "@/lib/server/rx-admin-relay";
 import {
   STAFF_LEADS_LABEL,
   STAFF_NEW_LABEL,
@@ -322,10 +323,40 @@ export async function handleTelegramUpdate(update: {
   }
 }
 
+/** "🤖 AI-администратор": queue the owner's action for the local receptionist; never runs AI on Vercel. */
+async function forwardToAiAdmin(
+  chatId: number,
+  messageId: number | undefined,
+  cmd: { data?: string; text?: string; await?: Record<string, string> }
+): Promise<void> {
+  const offline = await receptionistLooksOffline().catch(() => false);
+  const queued = await enqueueAdminCommand({ chat_id: chatId, message_id: messageId ?? null, ...cmd }).catch(() => false);
+  if (!queued) {
+    await sendTelegramMessage(chatId, "⚠️ AI-администратор: база недоступна, команда не принята. Попробуйте позже.");
+    return;
+  }
+  if (offline) {
+    await sendTelegramMessage(chatId, "⏳ AI-администратор сейчас не на связи (компьютер сервиса выключен или служба остановлена). Команда сохранена и будет выполнена после запуска.");
+  }
+}
+
 async function handleMessage(msg: TelegramMessage): Promise<void> {
   const chatId = msg.chat.id;
   const text = msg.text?.trim() ?? "";
   const chatKey = String(chatId);
+
+  if (text === AI_MENU_LABEL || text === "/ai") {
+    await forwardToAiAdmin(chatId, undefined, { data: "ai:menu" });
+    return;
+  }
+  {
+    const aiSession = await getTelegramSession(chatKey);
+    if (aiSession.step === AI_AWAIT_STEP && aiSession.data?.kind && aiSession.data?.leadId && !text.startsWith("/")) {
+      await setTelegramSession(chatKey, null);
+      await forwardToAiAdmin(chatId, undefined, { text, await: { kind: aiSession.data.kind, leadId: aiSession.data.leadId } });
+      return;
+    }
+  }
 
   if (/^\/(cash|balance|income|debt|wage|settle)(?:\s|$)/.test(text)) {
     if (msg.from?.id !== chatId || (await resolveStaffCalendarActor(chatId))?.role !== "owner") return;
@@ -563,6 +594,11 @@ async function handleCallback(cb: TelegramCallback): Promise<void> {
   await answerCallbackQuery(cb.id);
 
   const chatKey = String(chatId);
+
+  if (data.startsWith(AI_PREFIX)) {
+    await forwardToAiAdmin(chatId, messageId, { data });
+    return;
+  }
 
   if (await handleLeadCallback(chatId, data)) return;
 
