@@ -21,6 +21,7 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
  * GET /api/internal/receptionist?op=client&phone=+48...
  * GET /api/internal/receptionist?op=wa_inbox&limit=20     (WhatsApp relay inbox, unacknowledged rows)
  * POST /api/internal/receptionist?op=wa_ack  {"ids":[...]}  (mark relay rows processed)
+ * GET /api/internal/receptionist?op=leads&since=ISO       (site service leads created/updated since, newest 100; for the AI admin)
  * GET /api/internal/receptionist?op=ai_cmds&limit=20     (owner actions from "🤖 AI-администратор" in the main bot)
  * POST /api/internal/receptionist?op=ai_ack  {"ids":[1,2]}
  * POST /api/internal/receptionist?op=owner_notify {"chatId"?, "messageId"?, "text", "keyboard"?, "await"?}
@@ -116,6 +117,24 @@ export async function GET(req: Request) {
     } catch (e) {
       return json({ ok: false, error: e instanceof Error ? e.message : "inbox_failed" }, 502);
     }
+  }
+
+  if (op === "leads") {
+    const since = url.searchParams.get("since") ?? "";
+    if (!/^\d{4}-\d{2}-\d{2}T/.test(since)) return json({ ok: false, error: "since_required" }, 400);
+    const crm = await cloudGetCrmStore();
+    const doc = crm?.doc as Database | undefined;
+    const items = (doc?.leads ?? [])
+      .filter((l) => (l.updatedAt || l.createdAt) >= since)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .slice(-100)
+      .map((l) => ({
+        id: l.id, createdAt: l.createdAt, updatedAt: l.updatedAt, name: [l.firstName, l.lastName].filter(Boolean).join(" "), phone: l.phone,
+        car: [l.make, l.model].filter(Boolean).join(" "), vin: l.vin, services: l.services.map((s) => s.label), totalText: l.totalText,
+        comment: l.comment ?? "", desired: [l.desiredDate, l.desiredTime].filter(Boolean).join(" "), locale: l.siteLocale, source: l.source,
+        utmSource: l.marketing?.utmSource ?? "", status: l.status,
+      }));
+    return json({ ok: true, items });
   }
 
   if (op === "ai_cmds") {

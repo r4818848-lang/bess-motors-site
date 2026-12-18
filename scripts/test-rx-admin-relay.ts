@@ -88,6 +88,10 @@ async function main(): Promise<void> {
   const all = await (await rx("POST", "op=owner_notify", { text: "📊 отчёт" })).json();
   assert.equal(all.sent, 2, "without chatId: every admin chat");
   assert.equal((await rx("POST", "op=owner_notify", { chatId: 111, text: "" })).status, 400);
+  // CRM leads for the AI admin: since is required, response is a list
+  assert.equal((await rx("GET", "op=leads")).status, 400);
+  const leads = await (await rx("GET", "op=leads&since=2026-12-18T00:00:00Z")).json();
+  assert.equal(leads.ok, true); assert.ok(Array.isArray(leads.items));
   console.log("rx-admin-relay: ok");
 }
 
