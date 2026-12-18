@@ -3,6 +3,7 @@ import { getSupabaseConfig } from "@/lib/server/supabase-config";
 const ROW_ID = "telegram_bot";
 
 export type TelegramSessionStep =
+  | "ai_await"
   | "expense_input"
   | "report_custom_from"
   | "report_custom_to"
