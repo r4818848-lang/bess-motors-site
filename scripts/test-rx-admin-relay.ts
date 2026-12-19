@@ -105,6 +105,7 @@ async function main(): Promise<void> {
   assert.equal(decideAiAwait(sess, "/today", t0 + 1000, menu), "release");
   assert.equal(decideAiAwait(sess, "🤖 AI-администратор", t0 + 1000, menu), "release");
   assert.equal(decideAiAwait(sess, "текст", t0 + AI_AWAIT_TTL_MS + 1, menu), "expired", "stale wait after 15 min");
+  assert.equal(decideAiAwait(sess, "📅 Календарь", t0 + AI_AWAIT_TTL_MS + 1, menu), "release", "menu button after expiry is handled, not swallowed");
   assert.equal(decideAiAwait({ step: "ai_await", data: { kind: "fix", leadId: "L1" } }, "текст", t0, menu), "expired", "wait from an older build (no timestamp) is dropped");
   assert.equal(decideAiAwait({ step: "client_name", data: {} }, "текст", t0, menu), "none");
   assert.equal(decideAiAwait(null, "текст", t0, menu), "none");

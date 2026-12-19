@@ -39,12 +39,13 @@ export function decideAiAwait(
   menuLabels: readonly string[] = []
 ): AwaitDecision {
   if (!session || session.step !== AI_AWAIT_STEP || !session.data?.kind || !session.data?.leadId) return "none";
+  const t = text.trim();
+  // Commands and menu buttons always pass through (also after expiry: no notice swallows them).
+  if (t.startsWith("/") || menuLabels.includes(t) || t === AI_MENU_LABEL) return "release";
   const at = Number(session.data.at || 0);
   if (!at || nowMs - at > AI_AWAIT_TTL_MS) return "expired";
-  const t = text.trim();
   if (!t) return "none";
   if (CANCEL_WORDS.test(t)) return "cancel";
-  if (t.startsWith("/") || menuLabels.includes(t) || t === AI_MENU_LABEL) return "release";
   return "forward";
 }
 

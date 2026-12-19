@@ -360,7 +360,7 @@ async function handleMessage(msg: TelegramMessage): Promise<void> {
       await sendTelegramMessage(chatId, "✖️ Ввод для AI-администратора отменён. Ничего не сохранено и клиенту не отправлено.");
       return;
     }
-    if (decision === "expired" && !text.startsWith("/") && text !== AI_MENU_LABEL) {
+    if (decision === "expired") {
       await sendTelegramMessage(chatId, "⌛ Ожидание ответа для AI-администратора истекло (15 мин), текст не передан. Нажмите кнопку в карточке ещё раз.");
       return;
     }
