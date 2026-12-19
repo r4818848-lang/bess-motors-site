@@ -77,7 +77,7 @@ async function ownerNotify(req: Request): Promise<NextResponse> {
     if (messageId === null) messageId = await sendTelegramMessage(chatId, html, markup);
     const aw = b?.await as { kind?: unknown; leadId?: unknown } | null | undefined;
     if (aw && typeof aw.kind === "string" && typeof aw.leadId === "string") {
-      await setTelegramSession(chatId, { step: AI_AWAIT_STEP, data: { kind: aw.kind.slice(0, 20), leadId: aw.leadId.slice(0, 40) } });
+      await setTelegramSession(chatId, { step: AI_AWAIT_STEP, data: { kind: aw.kind.slice(0, 20), leadId: aw.leadId.slice(0, 40), at: String(Date.now()) } });
     }
     results.push({ chatId: chatId.replace(/\d(?=\d{3})/g, "*"), messageId });
   }

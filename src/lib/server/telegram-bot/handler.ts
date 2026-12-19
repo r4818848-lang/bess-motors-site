@@ -76,8 +76,9 @@ import { BOT, REPAIR_STATUS_RU } from "./labels";
 import { handleClientTelegramUpdate } from "./client-handler";
 import { handleMechanicTelegramUpdate, mechanicDashKeyboard } from "./mechanic-handler";
 import { isAdminTelegramChat, resolveMechanicActor } from "./telegram-actor";
-import { AI_AWAIT_STEP, AI_MENU_LABEL, AI_PREFIX, enqueueAdminCommand, receptionistLooksOffline } from "@/lib/server/rx-admin-relay";
+import { AI_AWAIT_STEP, AI_MENU_LABEL, AI_PREFIX, decideAiAwait, enqueueAdminCommand, receptionistLooksOffline } from "@/lib/server/rx-admin-relay";
 import {
+  CALENDAR_REPLY_LABEL,
   STAFF_LEADS_LABEL,
   STAFF_NEW_LABEL,
   STAFF_TODAY_LABEL,
@@ -345,17 +346,28 @@ async function handleMessage(msg: TelegramMessage): Promise<void> {
   const text = msg.text?.trim() ?? "";
   const chatKey = String(chatId);
 
+  {
+    // AI typed-answer wait: forwarded once; "отмена", any slash command, a bottom-menu button or a 15-min timeout
+    // ends it, so a stale wait never swallows an unrelated message (survives restarts: the session lives in the DB).
+    const aiSession = await getTelegramSession(chatKey);
+    const decision = decideAiAwait(aiSession, text, Date.now(), [CALENDAR_REPLY_LABEL, STAFF_LEADS_LABEL, STAFF_TODAY_LABEL, STAFF_NEW_LABEL, BOT.menu]);
+    if (decision !== "none") await setTelegramSession(chatKey, null);
+    if (decision === "forward") {
+      await forwardToAiAdmin(chatId, undefined, { text, await: { kind: aiSession.data!.kind, leadId: aiSession.data!.leadId } });
+      return;
+    }
+    if (decision === "cancel") {
+      await sendTelegramMessage(chatId, "✖️ Ввод для AI-администратора отменён. Ничего не сохранено и клиенту не отправлено.");
+      return;
+    }
+    if (decision === "expired" && !text.startsWith("/") && text !== AI_MENU_LABEL) {
+      await sendTelegramMessage(chatId, "⌛ Ожидание ответа для AI-администратора истекло (15 мин), текст не передан. Нажмите кнопку в карточке ещё раз.");
+      return;
+    }
+  }
   if (text === AI_MENU_LABEL || text === "/ai") {
     await forwardToAiAdmin(chatId, undefined, { data: "ai:menu" });
     return;
-  }
-  {
-    const aiSession = await getTelegramSession(chatKey);
-    if (aiSession.step === AI_AWAIT_STEP && aiSession.data?.kind && aiSession.data?.leadId && !text.startsWith("/")) {
-      await setTelegramSession(chatKey, null);
-      await forwardToAiAdmin(chatId, undefined, { text, await: { kind: aiSession.data.kind, leadId: aiSession.data.leadId } });
-      return;
-    }
   }
 
   if (/^\/(cash|balance|income|debt|wage|settle)(?:\s|$)/.test(text)) {
@@ -596,6 +608,9 @@ async function handleCallback(cb: TelegramCallback): Promise<void> {
   const chatKey = String(chatId);
 
   if (data.startsWith(AI_PREFIX)) {
+    // Any AI button ends a pending typed-answer wait; the receptionist sets a new one if this button needs input.
+    const aiSession = await getTelegramSession(chatKey);
+    if (aiSession.step === AI_AWAIT_STEP) await setTelegramSession(chatKey, null);
     await forwardToAiAdmin(chatId, messageId, { data });
     return;
   }
