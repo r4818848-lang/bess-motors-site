@@ -1,7 +1,7 @@
 // "🤖 AI-администратор" bridge: command queue (fake Supabase REST), owner_notify to admin chats only (fake Telegram).
 import assert from "node:assert/strict";
 import { GET as rxGET, POST as rxPOST } from "../src/app/api/internal/receptionist/route";
-import { AI_AWAIT_TTL_MS, decideAiAwait, enqueueAdminCommand, receptionistLooksOffline, sanitizeKeyboard } from "../src/lib/server/rx-admin-relay";
+import { AI_AWAIT_TTL_MS, aiMissionControlData, decideAiAwait, enqueueAdminCommand, receptionistLooksOffline, sanitizeKeyboard } from "../src/lib/server/rx-admin-relay";
 
 const realFetch = globalThis.fetch;
 const rows: { id: number; chat_id: number; message_id: number | null; data: string | null; text: string | null; await: unknown; created_at: string; done_at: string | null }[] = [];
@@ -109,6 +109,12 @@ async function main(): Promise<void> {
   assert.equal(decideAiAwait({ step: "ai_await", data: { kind: "fix", leadId: "L1" } }, "текст", t0, menu), "expired", "wait from an older build (no timestamp) is dropped");
   assert.equal(decideAiAwait({ step: "client_name", data: {} }, "текст", t0, menu), "none");
   assert.equal(decideAiAwait(null, "текст", t0, menu), "none");
+  assert.equal(aiMissionControlData("/tasks"), "ai:mc:tasks");
+  assert.equal(aiMissionControlData("/resources@BessMotors_bot"), "ai:mc:resources");
+  assert.equal(aiMissionControlData("/pause"), "ai:pause");
+  assert.equal(aiMissionControlData("/resume"), "ai:resume");
+  assert.equal(aiMissionControlData("/tasks rm -rf"), null, "no arguments accepted");
+  assert.equal(aiMissionControlData("tasks"), null);
   console.log("rx-admin-relay: ok");
 }
 

@@ -76,7 +76,7 @@ import { BOT, REPAIR_STATUS_RU } from "./labels";
 import { handleClientTelegramUpdate } from "./client-handler";
 import { handleMechanicTelegramUpdate, mechanicDashKeyboard } from "./mechanic-handler";
 import { isAdminTelegramChat, resolveMechanicActor } from "./telegram-actor";
-import { AI_AWAIT_STEP, AI_MENU_LABEL, AI_PREFIX, decideAiAwait, enqueueAdminCommand, receptionistLooksOffline } from "@/lib/server/rx-admin-relay";
+import { AI_AWAIT_STEP, AI_MENU_LABEL, AI_PREFIX, aiMissionControlData, decideAiAwait, enqueueAdminCommand, receptionistLooksOffline } from "@/lib/server/rx-admin-relay";
 import {
   CALENDAR_REPLY_LABEL,
   STAFF_LEADS_LABEL,
@@ -368,6 +368,15 @@ async function handleMessage(msg: TelegramMessage): Promise<void> {
   if (text === AI_MENU_LABEL || text === "/ai") {
     await forwardToAiAdmin(chatId, undefined, { data: "ai:menu" });
     return;
+  }
+  {
+    // Mission Control (owner only): read-only views answered by the receptionist PC through the AI-admin queue.
+    const mc = aiMissionControlData(text);
+    if (mc) {
+      if (msg.from?.id !== chatId || (await resolveStaffCalendarActor(chatId))?.role !== "owner") return;
+      await forwardToAiAdmin(chatId, undefined, { data: mc });
+      return;
+    }
   }
 
   if (/^\/(cash|balance|income|debt|wage|settle)(?:\s|$)/.test(text)) {

@@ -24,6 +24,14 @@ export const AI_AWAIT_STEP = "ai_await";
 export const AI_AWAIT_TTL_MS = 15 * 60 * 1000;
 const CANCEL_WORDS = /^(отмена|отменить|cancel|anuluj|стоп|stop|\/cancel)$/i;
 
+const MC = /^\/(agents|tasks|progress|audit|tests|system|errors|resources|report|pause|resume)(?:@\w+)?$/;
+/** Owner Mission Control commands -> AI-admin callback data (pause/resume reuse the existing menu actions). */
+export function aiMissionControlData(text: string): string | null {
+  const m = MC.exec(text.trim());
+  if (!m) return null;
+  return m[1] === "pause" ? "ai:pause" : m[1] === "resume" ? "ai:resume" : `ai:mc:${m[1]}`;
+}
+
 export type AwaitDecision = "forward" | "cancel" | "expired" | "release" | "none";
 
 /**
