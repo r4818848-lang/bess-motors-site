@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getSeoLandingPage } from "../src/lib/seo-landing-pages";
+import { getServiceLandingFaq } from "../src/lib/service-landing-content";
+import { getServiceFaqForSchema } from "../src/lib/seo-service-faq";
 import { pendingNoIndexSlugs, publicSitemapPaths, sitemapExcludedSlugs, sitemapLastModifiedFor } from "../src/lib/seo";
 import { pageCanonical } from "../src/lib/seo-metadata";
 import { translations } from "../src/lib/i18n/translations";
@@ -58,4 +60,25 @@ for (const slug of ["naprawa-opon-warszawa", "wymiana-filtrow-warszawa", "wymian
 }
 const puncture = EXTRA_SEO_SERVICE_PROFILES_BATCH2["naprawa-opon-warszawa"];
 assert.ok(puncture.faqExtra?.some(faq => faq.q.pl.includes("Ile kosztuje naprawa przebitej opony") && faq.a.pl.includes(String(TIRE_PROMO_EXTRAS.punctureRepairZl) + " zł")));
+
+// General waiting FAQ must not claim oil-change timing for unrelated services.
+for (const [serviceId, slug] of [
+  ["tires", "wymiana-opon-warszawa"],
+  ["tires", "naprawa-opon-warszawa"],
+  ["brakePads", "hamulce"],
+  ["oil", "wymiana-oleju"],
+] as const) {
+  const waitingFaq = getServiceLandingFaq(serviceId, slug).find(item =>
+    item.q.pl === "Czy mogę zostać i poczekać podczas serwisu?"
+  );
+  assert.ok(waitingFaq, slug + ": waiting FAQ");
+  for (const locale of ["pl", "ru", "en", "uk"] as const) {
+    const answer = waitingFaq.a[locale] ?? "";
+    assert.ok(answer.trim().length > 20, slug + ": " + locale);
+    assert.doesNotMatch(answer, /wymiana oleju|замена масла|oil change|заміна масла/i);
+  }
+  assert.ok(getServiceFaqForSchema(serviceId, slug).some(item =>
+    item.q === waitingFaq.q.pl && item.a === waitingFaq.a.pl
+  ), slug + ": FAQ schema parity");
+}
 console.log("local service indexation regression checks OK");
