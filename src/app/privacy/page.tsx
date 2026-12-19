@@ -57,7 +57,25 @@ export default function PrivacyPage() {
         <p>
           Dane przechowujemy przez okres niezbędny do obsługi klienta i wymogów księgowych. Masz
           prawo dostępu, sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia danych
-          oraz sprzeciwu — pisząc na adres e-mail serwisu.
+          oraz sprzeciwu — pisząc na adres e-mail serwisu. Zgodę (np. na marketing) możesz wycofać w
+          dowolnym momencie; nie wpływa to na zgodność z prawem przetwarzania przed jej wycofaniem. Masz
+          też prawo wnieść skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).
+        </p>
+        <h2 id="odbiorcy" className="font-display text-lg uppercase text-white pt-4">
+          Odbiorcy danych
+        </h2>
+        <p>
+          Dane powierzamy wyłącznie podmiotom, które pomagają nam świadczyć usługi: dostawcom hostingu
+          strony i bazy danych (Vercel, Supabase), komunikatorów (WhatsApp — Meta Platforms Ireland Ltd.,
+          Telegram) oraz narzędzi analitycznych (Google). Część z nich może przetwarzać dane poza
+          Europejskim Obszarem Gospodarczym (np. w USA) — wtedy na podstawie decyzji Komisji Europejskiej
+          stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework) lub standardowych
+          klauzul umownych.
+        </p>
+        <p>
+          Podanie danych jest dobrowolne, ale bez numeru telefonu i informacji o samochodzie nie możemy
+          umówić wizyty ani przygotować wyceny. Asystent automatyczny nie podejmuje wobec Ciebie decyzji
+          wywołujących skutki prawne (art. 22 RODO) — ceny i terminy potwierdza serwis.
         </p>
         <p>
           Pliki cookies i narzędzia analityczne (Google, Meta) służą statystyce i reklamom —
