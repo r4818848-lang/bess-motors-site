@@ -20,6 +20,42 @@ function rest(path: string): { url: string; headers: Record<string, string> } | 
 export const AI_PREFIX = "ai:";
 export const AI_MENU_LABEL = "🤖 AI-администратор";
 export const AI_AWAIT_STEP = "ai_await";
+/** A typed-answer wait ("Исправить ответ", "Ввести расчёт", settings) expires after 15 minutes. */
+export const AI_AWAIT_TTL_MS = 15 * 60 * 1000;
+const CANCEL_WORDS = /^(отмена|отменить|cancel|anuluj|стоп|stop|\/cancel)$/i;
+
+const MC = /^\/(agents|tasks|progress|audit|tests|system|errors|resources|report|pause|resume)(?:@\w+)?$/;
+/** Owner Mission Control commands -> AI-admin callback data (pause/resume reuse the existing menu actions). */
+export function aiMissionControlData(text: string): string | null {
+  const m = MC.exec(text.trim());
+  if (!m) return null;
+  return m[1] === "pause" ? "ai:pause" : m[1] === "resume" ? "ai:resume" : `ai:mc:${m[1]}`;
+}
+
+export type AwaitDecision = "forward" | "cancel" | "expired" | "release" | "none";
+
+/**
+ * What to do with an owner's text while an AI typed-answer wait may be active.
+ * forward: send the text to the receptionist as the answer; cancel: owner typed "отмена";
+ * expired: the wait is older than the TTL (or has no timestamp from an older build) - drop it, handle text normally;
+ * release: a slash command or a bottom-menu button - drop the wait, handle the text normally (never capture it).
+ */
+export function decideAiAwait(
+  session: { step?: string; data?: Record<string, string> } | null | undefined,
+  text: string,
+  nowMs: number,
+  menuLabels: readonly string[] = []
+): AwaitDecision {
+  if (!session || session.step !== AI_AWAIT_STEP || !session.data?.kind || !session.data?.leadId) return "none";
+  const t = text.trim();
+  // Commands and menu buttons always pass through (also after expiry: no notice swallows them).
+  if (t.startsWith("/") || menuLabels.includes(t) || t === AI_MENU_LABEL) return "release";
+  const at = Number(session.data.at || 0);
+  if (!at || nowMs - at > AI_AWAIT_TTL_MS) return "expired";
+  if (!t) return "none";
+  if (CANCEL_WORDS.test(t)) return "cancel";
+  return "forward";
+}
 
 /** Queue one owner action. Returns false when the CRM database is unavailable. */
 export async function enqueueAdminCommand(cmd: AdminCommand, fetchImpl: FetchLike = fetch): Promise<boolean> {

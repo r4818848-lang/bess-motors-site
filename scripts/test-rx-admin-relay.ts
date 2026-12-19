@@ -1,7 +1,7 @@
 // "🤖 AI-администратор" bridge: command queue (fake Supabase REST), owner_notify to admin chats only (fake Telegram).
 import assert from "node:assert/strict";
 import { GET as rxGET, POST as rxPOST } from "../src/app/api/internal/receptionist/route";
-import { enqueueAdminCommand, receptionistLooksOffline, sanitizeKeyboard } from "../src/lib/server/rx-admin-relay";
+import { AI_AWAIT_TTL_MS, aiMissionControlData, decideAiAwait, enqueueAdminCommand, receptionistLooksOffline, sanitizeKeyboard } from "../src/lib/server/rx-admin-relay";
 
 const realFetch = globalThis.fetch;
 const rows: { id: number; chat_id: number; message_id: number | null; data: string | null; text: string | null; await: unknown; created_at: string; done_at: string | null }[] = [];
@@ -92,6 +92,29 @@ async function main(): Promise<void> {
   assert.equal((await rx("GET", "op=leads")).status, 400);
   const leads = await (await rx("GET", "op=leads&since=2026-12-18T00:00:00Z")).json();
   assert.equal(leads.ok, true); assert.ok(Array.isArray(leads.items));
+  // Typed-answer wait ("Исправить ответ"): stored with a timestamp; cancel / timeout / menu buttons / commands never get captured
+  await rx("POST", "op=owner_notify", { chatId: 111, text: "Напишите исправленный ответ", await: { kind: "fix", leadId: "L1" } });
+  const sess = (sessions as Record<string, { step?: string; data?: Record<string, string> }>)["111"];
+  assert.equal(sess?.step, "ai_await"); assert.ok(Number(sess?.data?.at) > 0, "await carries its start time");
+  const t0 = Number(sess!.data!.at);
+  const menu = ["📅 Календарь", "📥 Заявки"];
+  assert.equal(decideAiAwait(sess, "Добрый день, приезжайте в 10:00", t0 + 1000, menu), "forward");
+  assert.equal(decideAiAwait(sess, "отмена", t0 + 1000, menu), "cancel");
+  assert.equal(decideAiAwait(sess, "Anuluj", t0 + 1000, menu), "cancel");
+  assert.equal(decideAiAwait(sess, "📥 Заявки", t0 + 1000, menu), "release", "bottom-menu button is not an answer");
+  assert.equal(decideAiAwait(sess, "/today", t0 + 1000, menu), "release");
+  assert.equal(decideAiAwait(sess, "🤖 AI-администратор", t0 + 1000, menu), "release");
+  assert.equal(decideAiAwait(sess, "текст", t0 + AI_AWAIT_TTL_MS + 1, menu), "expired", "stale wait after 15 min");
+  assert.equal(decideAiAwait(sess, "📅 Календарь", t0 + AI_AWAIT_TTL_MS + 1, menu), "release", "menu button after expiry is handled, not swallowed");
+  assert.equal(decideAiAwait({ step: "ai_await", data: { kind: "fix", leadId: "L1" } }, "текст", t0, menu), "expired", "wait from an older build (no timestamp) is dropped");
+  assert.equal(decideAiAwait({ step: "client_name", data: {} }, "текст", t0, menu), "none");
+  assert.equal(decideAiAwait(null, "текст", t0, menu), "none");
+  assert.equal(aiMissionControlData("/tasks"), "ai:mc:tasks");
+  assert.equal(aiMissionControlData("/resources@BessMotors_bot"), "ai:mc:resources");
+  assert.equal(aiMissionControlData("/pause"), "ai:pause");
+  assert.equal(aiMissionControlData("/resume"), "ai:resume");
+  assert.equal(aiMissionControlData("/tasks rm -rf"), null, "no arguments accepted");
+  assert.equal(aiMissionControlData("tasks"), null);
   console.log("rx-admin-relay: ok");
 }
 
