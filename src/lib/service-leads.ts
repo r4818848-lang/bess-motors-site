@@ -433,29 +433,48 @@ export function telegramText(value: string | undefined, max = 180): string {
   return safe + (raw.length > max ? "…" : "");
 }
 
-export function formatLeadMessage(lead: ServiceLead): string {
-  const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ");
-  const car = [lead.make, lead.model].filter(Boolean).join(" ");
-  const services = lead.services.slice(0, 6).map(item =>
-    telegramText(item.label, 85) + ": " + telegramText(item.priceText, 35)
-  );
-  if (lead.services.length > 6) services.push("… Остальные позиции в CRM");
-  const description = lead.comment?.trim();
-  return [
-    "<b>Новая заявка</b>",
-    "ID: <code>" + telegramText(lead.id, 100) + "</code>",
-    "Время: " + telegramText(lead.createdAt, 35),
-    "Клиент: <b>" + telegramText(name, 100) + "</b>",
-    "Телефон: <b>" + telegramText(lead.phone, 40) + "</b>",
-    "Авто: " + telegramText(car, 120),
-    "Номер: " + telegramText(lead.plate, 25),
-    "VIN: " + (lead.vin ? "<code>" + telegramText(lead.vin, 17) + "</code>" : "Не указано"),
-    "Услуги:\n" + (services.join("\n") || "Не указано"),
-    "Предварительно: " + telegramText(lead.totalText, 90),
-    "Желаемое: " + telegramText(lead.desiredDate, 10) + " " + telegramText(lead.desiredTime, 5),
-    "Язык сайта: " + siteLocaleLabel(lead.siteLocale),
-    "Источник: " + telegramText(lead.source, 40),
-    "Форма: " + telegramText(lead.sourceUrl, 120),
-    description ? "Описание: " + telegramText(description, 500) + (description.length > 500 ? " (полный текст в CRM)" : "") : "",
-  ].filter(Boolean).join("\n");
+function leadField(value?: string): string {
+  const s = value?.trim() ?? "";
+  return /^(?:не указан[оа]?|brak|n\/a|null|undefined|[-—])$/i.test(s) ? "" : s;
+}
+
+export function formatLeadMessage(lead: ServiceLead, title = "Новая заявка"): string {
+  const join = (...parts: (string | undefined)[]) => parts.map(leadField).filter(Boolean).join(" ");
+  const car = join(lead.make, lead.model);
+  const phone = leadField(lead.phone);
+  const name = join(lead.firstName, lead.lastName);
+  const digits = name.replace(/\D/g, "");
+  const generated = /^(?:klient|клиент|client)?[ +()\d-]*$/i.test(name)
+    && (!digits || phone.replace(/\D/g, "").endsWith(digits));
+  const lines = ["<b>" + telegramText(title, 60) + "</b>"];
+  const field = (label: string, value?: string, limit = 120) => {
+    const clean = leadField(value);
+    if (clean) lines.push(label + " · " + telegramText(clean, limit));
+  };
+  if (!generated && name.toLowerCase() !== car.toLowerCase()) field("👤", name);
+  field("📞", phone, 40);
+  field("🚗", car);
+  field("Госномер", lead.plate, 25);
+  if (leadField(lead.vin)) lines.push("VIN · <code>" + telegramText(lead.vin, 40) + "</code>");
+  const date = leadField(lead.desiredDate).replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3.$2.$1");
+  field("🗓 Желаемое время", join(date, lead.desiredTime));
+  const items = lead.services.filter(item => leadField(item.label));
+  if (items.length) lines.push("", "<b>Услуги</b>");
+  for (const item of items.slice(0, 8)) {
+    const price = leadField(item.priceText);
+    lines.push("• " + telegramText(item.label, 100) + (price ? " — " + telegramText(price, 40) : ""));
+  }
+  if (items.length > 8) lines.push("… Остальные позиции в CRM");
+  if (items.length > 1 || (items.length === 1 && !leadField(items[0].priceText))) {
+    field("Предварительно", lead.totalText, 60);
+  }
+  const note = leadField(lead.comment).split(/[|\n]/).map(s => s.trim()).filter(s => {
+    if (!leadField(s) || /^Szybka rezerwacja [—-] klient podał tylko telefon$/i.test(s)) return false;
+    if (/^(?:PROMO BessMotors:|\[RAZEM:[^\]]+\]$)/i.test(s)) return false;
+    if (s === "VIN: " + lead.vin || s === "Pojazd: " + car) return false;
+    return !items.some(item => s === item.label ||
+      (s.startsWith(item.label + ":") && /^:\s*(?:od |от )?\d+(?:[.,]\d+)?\s*zł$/i.test(s.slice(item.label.length))));
+  }).join("\n");
+  if (note) lines.push("", "<b>Комментарий</b>", telegramText(note, 1500) + (note.length > 1500 ? " (полный текст в CRM)" : ""));
+  return lines.join("\n");
 }
