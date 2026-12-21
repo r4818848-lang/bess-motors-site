@@ -65,20 +65,30 @@ function leadText(lead: ServiceLead): string {
   return formatLeadMessage(lead, "Заявка · " + leadStatusLabel(lead.status));
 }
 
-export async function sendLeadInbox(chatId: number, status: LeadStatus = "new"): Promise<void> {
+export async function sendLeadInbox(chatId: number, status: LeadStatus = "new", requestedPage = 0): Promise<void> {
   const db = await loadCrmFromCloud();
   if (!db) {
     await sendTelegramMessage(chatId, "☁️ CRM недоступна.", statusKeyboard());
     return;
   }
-  const rows = (db.leads ?? []).filter((lead) => lead.status === status).slice(-20).reverse();
-  const lines = [`📥 <b>${leadStatusLabel(status)}</b>`, ""];
+  const all = (db.leads ?? []).filter((lead) => lead.status === status).reverse();
+  const size = 12;
+  const pages = Math.max(1, Math.ceil(all.length / size));
+  const page = Math.min(requestedPage, pages - 1);
+  const rows = all.slice(page * size, (page + 1) * size);
+  const lines = [`📥 <b>${leadStatusLabel(status)} · ${all.length}</b>`];
+  if (pages > 1) lines.push(`Страница ${page + 1} из ${pages}`);
   if (!rows.length) lines.push("В этой категории заявок нет.");
   const keyboard = statusKeyboard();
   for (const lead of rows) {
-    lines.push(telegramText(leadName(lead), 110));
-    keyboard.inline_keyboard.push([{ text: leadName(lead).slice(0, 95), callback_data: `lo:${lead.id}` }]);
+    const service = lead.services?.find(item => item.label && item.label !== "Не указано")?.label;
+    const label = [leadName(lead), service].filter(Boolean).join(" · ");
+    keyboard.inline_keyboard.push([{ text: label.slice(0, 95), callback_data: `lo:${lead.id}` }]);
   }
+  const nav = [];
+  if (page > 0) nav.push({ text: "← Назад", callback_data: `leads:${status}:${page - 1}` });
+  if (page + 1 < pages) nav.push({ text: "Далее →", callback_data: `leads:${status}:${page + 1}` });
+  if (nav.length) keyboard.inline_keyboard.push(nav);
   await sendTelegramMessage(chatId, lines.join("\n"), keyboard);
 }
 
@@ -98,8 +108,9 @@ async function mutateLead(
 }
 
 export async function handleLeadCallback(chatId: number, data: string): Promise<boolean> {
-  if (data.startsWith("leads:") && isStatus(data.slice(6))) {
-    await sendLeadInbox(chatId, data.slice(6) as LeadStatus);
+  const inbox = /^leads:([a-z_]+)(?::(\d{1,6}))?$/.exec(data);
+  if (inbox && isStatus(inbox[1])) {
+    await sendLeadInbox(chatId, inbox[1], Number(inbox[2] ?? 0));
     return true;
   }
   const open = /^lo:([A-Za-z0-9_-]{1,80})$/.exec(data);
