@@ -1,5 +1,5 @@
 import { cloudMutateCrmStore } from "@/lib/server/crm-cloud-mutate";
-import { sendTelegramMessage, type InlineKeyboardMarkup } from "@/lib/server/telegram-api";
+import { sendTelegramMessage, editTelegramMessageDetailed, type InlineKeyboardMarkup } from "@/lib/server/telegram-api";
 import { applyLeadAction, leadStatusLabel, formatLeadMessage, telegramText } from "@/lib/service-leads";
 import type { LeadStatus, ServiceLead } from "@/lib/store";
 import { loadCrmFromCloud } from "./crm-actions";
@@ -57,6 +57,7 @@ function leadKeyboard(lead: ServiceLead): InlineKeyboardMarkup {
         { text: "Звонок был", callback_data: `ly:${lead.id}:call` },
         { text: "SMS отправлено", callback_data: `ly:${lead.id}:sms` },
       ],
+      [{ text: "← К заявкам", callback_data: `leads:${lead.status}` }],
     ],
   };
 }
@@ -65,10 +66,30 @@ function leadText(lead: ServiceLead): string {
   return formatLeadMessage(lead, "Заявка · " + leadStatusLabel(lead.status));
 }
 
-export async function sendLeadInbox(chatId: number, status: LeadStatus = "new", requestedPage = 0): Promise<void> {
+export async function sendLeadDemo(chatId: number): Promise<void> {
+  const now = new Date().toISOString();
+  const demo: ServiceLead = {
+    id: "demo", createdAt: now, updatedAt: now, firstName: "Алексей", lastName: "",
+    phone: "+48 XXX XXX XXX", make: "Toyota", model: "Prius 20", vin: "", plate: "",
+    services: [{ label: "Замена масла и масляного фильтра", priceText: "80 zł" }],
+    totalText: "80 zł", desiredDate: "", desiredTime: "11:00",
+    comment: "Масло и фильтр привезу с собой.", siteLocale: "ru", source: "website",
+    sourceUrl: "", status: "new", managerId: "", contacts: [], notifyStatus: "sent", notifyAttempts: 0,
+  };
+  await sendTelegramMessage(chatId, formatLeadMessage(demo, "ТЕСТ · Новая заявка"));
+}
+
+// Keep real incoming notifications separate from the interactive inbox.
+async function screen(chatId: number, messageId: number | undefined, text: string, keyboard: InlineKeyboardMarkup) {
+  if (!messageId) return sendTelegramMessage(chatId, text, keyboard);
+  const edit = await editTelegramMessageDetailed(chatId, messageId, text, keyboard);
+  if (!edit.ok) console.warn("Lead menu edit failed", messageId);
+}
+
+export async function sendLeadInbox(chatId: number, status: LeadStatus = "new", requestedPage = 0, messageId?: number): Promise<void> {
   const db = await loadCrmFromCloud();
   if (!db) {
-    await sendTelegramMessage(chatId, "☁️ CRM недоступна.", statusKeyboard());
+    await screen(chatId, messageId, "☁️ CRM недоступна.", statusKeyboard());
     return;
   }
   const all = (db.leads ?? []).filter((lead) => lead.status === status).reverse();
@@ -89,7 +110,7 @@ export async function sendLeadInbox(chatId: number, status: LeadStatus = "new", 
   if (page > 0) nav.push({ text: "← Назад", callback_data: `leads:${status}:${page - 1}` });
   if (page + 1 < pages) nav.push({ text: "Далее →", callback_data: `leads:${status}:${page + 1}` });
   if (nav.length) keyboard.inline_keyboard.push(nav);
-  await sendTelegramMessage(chatId, lines.join("\n"), keyboard);
+  await screen(chatId, messageId, lines.join("\n"), keyboard);
 }
 
 async function mutateLead(
@@ -107,10 +128,10 @@ async function mutateLead(
   return result.ok ? saved : null;
 }
 
-export async function handleLeadCallback(chatId: number, data: string): Promise<boolean> {
+export async function handleLeadCallback(chatId: number, data: string, messageId?: number): Promise<boolean> {
   const inbox = /^leads:([a-z_]+)(?::(\d{1,6}))?$/.exec(data);
   if (inbox && isStatus(inbox[1])) {
-    await sendLeadInbox(chatId, inbox[1], Number(inbox[2] ?? 0));
+    await sendLeadInbox(chatId, inbox[1], Number(inbox[2] ?? 0), messageId);
     return true;
   }
   const open = /^lo:([A-Za-z0-9_-]{1,80})$/.exec(data);
@@ -118,10 +139,10 @@ export async function handleLeadCallback(chatId: number, data: string): Promise<
     const db = await loadCrmFromCloud();
     const lead = db?.leads?.find((item) => item.id === open[1]);
     if (!lead) {
-      await sendTelegramMessage(chatId, "Заявка не найдена.", statusKeyboard());
+      await screen(chatId, messageId, "Заявка не найдена.", statusKeyboard());
       return true;
     }
-    await sendTelegramMessage(chatId, leadText(lead), leadKeyboard(lead));
+    await screen(chatId, messageId, leadText(lead), leadKeyboard(lead));
     return true;
   }
   const confirm = /^ly:([A-Za-z0-9_-]{1,64}):(call|sms)$/.exec(data);
@@ -130,7 +151,7 @@ export async function handleLeadCallback(chatId: number, data: string): Promise<
     const lead = await mutateLead(confirm[1], (item, now) => {
       applyLeadAction(item, action, now, String(chatId));
     });
-    await sendTelegramMessage(chatId, lead ? "Контакт записан в заявку." : "Не удалось сохранить.");
+    await screen(chatId, messageId, lead ? "✅ Контакт записан.\n" + leadText(lead) : "Не удалось сохранить.", lead ? leadKeyboard(lead) : statusKeyboard());
     return true;
   }
   const simple = /^l([nldx]):([A-Za-z0-9_-]{1,80})$/.exec(data);
@@ -140,7 +161,7 @@ export async function handleLeadCallback(chatId: number, data: string): Promise<
       const action = code === "n" ? "no_answer" : code === "l" ? "callback" : code === "x" ? "decline" : "done";
       applyLeadAction(item, action, now, String(chatId));
     });
-    await sendTelegramMessage(chatId, lead ? `Статус: ${leadStatusLabel(lead.status)}` : "Не удалось сохранить.");
+    await screen(chatId, messageId, lead ? leadText(lead) : "Не удалось сохранить.", lead ? leadKeyboard(lead) : statusKeyboard());
     return true;
   }
   if (data.startsWith("lc:") || data.startsWith("ls:")) {
@@ -148,12 +169,11 @@ export async function handleLeadCallback(chatId: number, data: string): Promise<
     const db = await loadCrmFromCloud();
     const lead = db?.leads?.find((item) => item.id === id);
     if (!lead) {
-      await sendTelegramMessage(chatId, "Заявка не найдена.");
+      await screen(chatId, messageId, "Заявка не найдена.", statusKeyboard());
       return true;
     }
     const phone = telegramText(lead.phone, 40);
-    await sendTelegramMessage(
-      chatId,
+    await screen(chatId, messageId,
       data.startsWith("lc:")
         ? `Позвоните: ${phone}\nНа телефоне нажмите номер. Затем подтвердите «Звонок был».`
         : `SMS: ${phone}\nОткройте сообщения на телефоне и подтвердите «SMS отправлено».`,

@@ -87,7 +87,7 @@ import {
   sendCalendarOpenPrompt,
   sendStaffDay,
 } from "./staff-calendar-bot";
-import { handleLeadCallback, sendLeadInbox } from "./staff-leads-bot";
+import { handleLeadCallback, sendLeadInbox, sendLeadDemo } from "./staff-leads-bot";
 import {
   formatUnsignedList,
   remindClientToSign,
@@ -422,6 +422,11 @@ async function handleMessage(msg: TelegramMessage): Promise<void> {
     return;
   }
 
+  if (text === "/lead_demo" && isAdminTelegramChat(chatId)) {
+    await sendLeadDemo(chatId);
+    return;
+  }
+
   if (text === "/leads" || text === STAFF_LEADS_LABEL) {
     await clearTelegramSession(chatKey);
     await sendLeadInbox(chatId, "new");
@@ -624,7 +629,7 @@ async function handleCallback(cb: TelegramCallback): Promise<void> {
     return;
   }
 
-  if (await handleLeadCallback(chatId, data)) return;
+  if (await handleLeadCallback(chatId, data, messageId)) return;
 
   if (data === "menu") {
     await showMainMenu(chatId, messageId);
