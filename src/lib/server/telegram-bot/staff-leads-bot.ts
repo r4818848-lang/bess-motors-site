@@ -1,6 +1,6 @@
 import { cloudMutateCrmStore } from "@/lib/server/crm-cloud-mutate";
 import { sendTelegramMessage, type InlineKeyboardMarkup } from "@/lib/server/telegram-api";
-import { applyLeadAction, leadStatusLabel, missingText, formatLeadMessage, telegramText } from "@/lib/service-leads";
+import { applyLeadAction, leadStatusLabel, formatLeadMessage, telegramText } from "@/lib/service-leads";
 import type { LeadStatus, ServiceLead } from "@/lib/store";
 import { loadCrmFromCloud } from "./crm-actions";
 import { calendarAppUrl } from "./staff-calendar-bot";
@@ -12,7 +12,10 @@ function isStatus(value: string): value is LeadStatus {
 }
 
 function leadName(lead: ServiceLead): string {
-  return missingText([lead.firstName, lead.lastName].filter(Boolean).join(" "));
+  const name = [lead.firstName, lead.lastName].filter(Boolean).join(" ").trim();
+  const car = [lead.make, lead.model].filter(Boolean).join(" ").trim();
+  const person = /^(?:klient|клиент|client)?[ +()\d-]*$/i.test(name) ? "" : name;
+  return Array.from(new Set([person, car, lead.phone].filter(Boolean))).join(" · ") || "Заявка";
 }
 
 function statusKeyboard(): InlineKeyboardMarkup {
@@ -59,14 +62,7 @@ function leadKeyboard(lead: ServiceLead): InlineKeyboardMarkup {
 }
 
 function leadText(lead: ServiceLead): string {
-  return [
-    `<b>${leadStatusLabel(lead.status)}</b>`,
-    formatLeadMessage(lead),
-    `Менеджер: ${telegramText(lead.managerId, 80)}`,
-    lead.appointmentId ? `Запись: ${telegramText(lead.appointmentId, 100)}` : "Запись: Не указано",
-    "",
-    "Кнопки «Позвонил» и «Написал SMS» открывают номер. Результат сохраняется только после «Звонок был» или «SMS отправлено».",
-  ].join("\n");
+  return formatLeadMessage(lead, "Заявка · " + leadStatusLabel(lead.status));
 }
 
 export async function sendLeadInbox(chatId: number, status: LeadStatus = "new"): Promise<void> {
@@ -80,8 +76,8 @@ export async function sendLeadInbox(chatId: number, status: LeadStatus = "new"):
   if (!rows.length) lines.push("В этой категории заявок нет.");
   const keyboard = statusKeyboard();
   for (const lead of rows) {
-    lines.push(`${telegramText(leadName(lead), 65)} · ${telegramText(lead.phone, 25)}`);
-    keyboard.inline_keyboard.push([{ text: leadName(lead), callback_data: `lo:${lead.id}` }]);
+    lines.push(telegramText(leadName(lead), 110));
+    keyboard.inline_keyboard.push([{ text: leadName(lead).slice(0, 95), callback_data: `lo:${lead.id}` }]);
   }
   await sendTelegramMessage(chatId, lines.join("\n"), keyboard);
 }
