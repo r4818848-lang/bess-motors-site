@@ -92,8 +92,9 @@ assert.equal(
   sitemapLastModifiedFor("/wulkanizacja-warszawa").toISOString(),
   "2026-12-13T00:00:00.000Z"
 );
-// PR #109 materially changed the public calculator and booking page on 13 December.
-for (const path of ["/", "/cennik", "/booking"]) {
+// The homepage gained a headliner service link on 22 December; pricing and booking were unchanged.
+assert.equal(sitemapLastModifiedFor("/").toISOString(), "2026-12-22T00:00:00.000Z");
+for (const path of ["/cennik", "/booking"]) {
   assert.equal(sitemapLastModifiedFor(path).toISOString(), "2026-12-13T00:00:00.000Z");
 }
 
