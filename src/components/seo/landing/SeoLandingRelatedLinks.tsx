@@ -7,7 +7,7 @@ import { getRelatedLandingLinks } from "@/lib/seo-landing-related";
 type Props = { slug: string };
 
 export function SeoLandingRelatedLinks({ slug }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const links = getRelatedLandingLinks(slug);
   if (!links.length) return null;
 
@@ -36,6 +36,13 @@ export function SeoLandingRelatedLinks({ slug }: Props) {
           </Link>
         </li>
       </ul>
+      {slug === "wymiana-rozrzadu-warszawa" ? (
+        <p className="mt-4 text-sm">
+          <Link href="/blog/wymiana-rozrzadu-ile-trwa" className="underline underline-offset-4 text-bm-red">
+            {({ pl: "Poradnik: ile trwa wymiana rozrządu?", ru: "Статья на польском: сколько длится замена ГРМ?", en: "Guide in Polish: how long does timing replacement take?", uk: "Стаття польською: скільки триває заміна ГРМ?" })[locale]}
+          </Link>
+        </p>
+      ) : null}
     </section>
   );
 }

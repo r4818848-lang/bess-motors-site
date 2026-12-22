@@ -154,9 +154,9 @@ export const seoLandingPages: SeoLandingPage[] = [
     title: "Serwis BMW",
     line1: "Niezależny serwis BMW — Warszawa",
     line2: "Doświadczenie z marką · części OEM/OES",
-    metaTitle: "Niezależny serwis BMW Warszawa",
+    metaTitle: "Niezależny serwis BMW Warszawa – diagnostyka i naprawy",
     metaDescription:
-      "Niezależny warsztat obsługujący BMW w Warszawie — diagnostyka, mechanika, olej. Nie jesteśmy dealerem BMW. BESS MOTORS, Aleja Krakowska.",
+      "Niezależny warsztat BMW w Warszawie Włochach: diagnostyka, rozrząd, hamulce, olej i zawieszenie. Wycena po VIN, Aleja Krakowska 48/52. Umów wizytę.",
     serviceId: "diagnostic",
     icon: "Gauge",
   },

@@ -82,7 +82,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // New genuine workshop service areas; unique canonical pages with substantive content.
   for (const slug of allEnhancementSlugs) {
-    add("/" + slug, "monthly", slug === ENHANCEMENT_HUB_SLUG ? 0.88 : 0.78, faqUpdatedSlugs.has(slug) ? faqUpdatedAt : undefined);
+    add("/" + slug, "monthly", slug === ENHANCEMENT_HUB_SLUG ? 0.88 : 0.78, ["gwiezdne-niebo-w-samochodzie-warszawa", "obszywanie-podsufitki-samochodowej-warszawa", "pranie-tapicerki-samochodowej-warszawa"].includes(slug) ? new Date("2026-12-22T00:00:00.000Z") : faqUpdatedSlugs.has(slug) ? faqUpdatedAt : undefined);
   }
 
   try {

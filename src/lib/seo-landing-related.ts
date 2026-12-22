@@ -42,13 +42,12 @@ const RELATED_SLUGS: Record<string, string[]> = {
     "wywazanie-kol-warszawa",
   ],
   bmw: [
-    "wymiana-opon-bmw-7-g70-warszawa",
-    "wymiana-opon-bmw-x3-warszawa",
-    "wymiana-klockow-hamulcowych-bmw-warszawa",
-    "wymiana-klockow-hamulcowych-warszawa",
-    "diagnostyka",
+    "diagnostyka-komputerowa-warszawa",
+    "wymiana-rozrzadu-warszawa",
     "wymiana-oleju",
-    "hamulce",
+    "wymiana-klockow-hamulcowych-bmw-warszawa",
+    "naprawa-zawieszenia-warszawa",
+    "wymiana-opon-bmw-7-g70-warszawa",
   ],
   mercedes: [
     "wymiana-opon-mercedes-warszawa",

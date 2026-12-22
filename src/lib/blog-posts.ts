@@ -266,11 +266,11 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "wymiana-rozrzadu-ile-trwa",
-    title: "Ile trwa wymiana rozrządu? Pasek, łańcuch i termin odbioru",
+    title: "Ile trwa wymiana rozrządu? Zwykle 1–2 dni robocze",
     date: "2026-10-21",
-    updatedAt: "2026-12-09",
+    updatedAt: "2026-12-22",
     excerpt:
-      "Ile trwa wymiana paska lub łańcucha rozrządu? Często 1–2 dni robocze. Sprawdź, od czego zależy czas, i zapytaj o koszt oraz termin po VIN w Warszawie Włochach.",
+      "Ile trwa wymiana paska, a ile łańcucha rozrządu? Zwykle 1–2 dni robocze. Zobacz, co wpływa na czas pracy, odbiór auta i wycenę w Warszawie.",
     primaryCta: { href: "/wymiana-rozrzadu-warszawa", label: "Wymiana rozrządu w Warszawie — wycena i termin" },
     body: "Na wymianę rozrządu w warsztacie często trzeba przewidzieć 1–2 dni robocze. Termin odbioru zależy od wersji silnika, dostępu do rozrządu i dostępności części. W BESS MOTORS w Warszawie Włochach wstępny zakres i termin ustalamy po VIN.",
     category: "maintenance",
@@ -283,6 +283,13 @@ export const blogPosts: BlogPost[] = [
           "Wymiana łańcucha może wymagać dodatkowego demontażu i dokładnej kontroli elementów napędu.",
           "Gdy zalecana jest wymiana pompy wody, rolek albo napinaczy, zakres ustalamy przed rozpoczęciem pracy.",
           "Przy zapieczonych śrubach, uszkodzeniach lub braku części termin może się wydłużyć."
+        ]
+      },
+      {
+        heading: "Czas robocizny a czas, przez który auto zostaje w warsztacie",
+        paragraphs: [
+          "Godziny pracy mechanika to nie to samo co czas od przyjęcia samochodu do odbioru. Oprócz samego montażu trzeba uwzględnić przygotowanie stanowiska, demontaż osprzętu, dostępność odpowiednich części i kontrolę po złożeniu auta.",
+          "Jeśli potrzebujesz auta na konkretną godzinę, zapytaj przed przyjazdem o przewidywany czas odbioru. Podanie VIN wcześniej pozwala ustalić konstrukcję rozrządu i przygotować odpowiedni zestaw części."
         ]
       },
       {
@@ -309,6 +316,11 @@ export const blogPosts: BlogPost[] = [
           "BESS MOTORS, Aleja Krakowska 48/52, Warszawa Włochy. Oferujemy ocenę zakresu i indywidualną wycenę przed naprawą. Telefon +48 791 257 229. Umówienie terminu i potwierdzenie dostępności części przed przyjazdem ułatwia planowanie usługi."
         ]
       }
+    ],
+    faq: [
+      { q: "Ile trwa wymiana paska rozrządu?", a: "Czas zależy od silnika i dostępu do napędu rozrządu. W prostszych konstrukcjach odbiór tego samego dnia bywa możliwy po uzgodnieniu; dokładny termin potwierdzamy po VIN i sprawdzeniu dostępności części." },
+      { q: "Czy wymiana łańcucha rozrządu trwa dłużej niż paska?", a: "Może trwać dłużej, jeśli wymaga szerszego demontażu i dodatkowej kontroli napędu. Sam rodzaj rozrządu nie wystarcza do ustalenia czasu pracy; potrzebna jest wersja silnika." },
+      { q: "Czy muszę zostawić samochód na noc?", a: "Często należy zaplanować 1–2 dni robocze, ale nie jest to gwarantowany termin. Odbiór ustalamy z klientem po potwierdzeniu zakresu i części." },
     ],
     relatedHrefs: [
       { href: "/wymiana-rozrzadu-warszawa", label: "Wymiana rozrządu Warszawa" },

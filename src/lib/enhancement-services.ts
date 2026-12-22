@@ -44,7 +44,7 @@ export const enhancementServices: EnhancementService[] = [
     title: "Montaż gwiezdnego nieba w podsufitce samochodu",
     titleRu: "Установка звёздного неба в потолок автомобиля",
     metaTitle: "Montaż gwiezdnego nieba w samochodzie Warszawa | BESS MOTORS",
-    metaDescription: "Gwiezdne niebo w samochodzie – montaż światłowodów w podsufitce w Warszawie Włochy. Zdjęcia efektu i etapów pracy, wycena indywidualna. BESS MOTORS.",
+    metaDescription: "Gwiezdna podsufitka w samochodzie – montaż światłowodów w Warszawie Włochy. Zobacz efekty, wybierz projekt i sprawdź, od czego zależy cena montażu.",
     category: "lighting",
     intro: "Marzysz o efekcie rozgwieżdżonego nieba nad fotelami? BESS MOTORS w Warszawie Włochy oferuje dobór i montaż światłowodowego oświetlenia podsufitki. Zobacz zdjęcia gotowego efektu, przygotowania podsufitki i testów włókien. Zakres i wycenę uzgadniamy dla konkretnego samochodu.",
     explanation: "Gwiezdne niebo to dekoracyjne punkty świetlne tworzone za pomocą włókien światłowodowych w podsufitce auta. Instalacja może wymagać demontażu podsufitki i części osłon, przygotowania punktów oraz poprowadzenia wiązek do źródła światła. Przed montażem sprawdzamy konstrukcję dachu, dostęp do instalacji, elementy bezpieczeństwa (w tym kurtyny powietrzne) oraz możliwości bezpiecznego zasilania. Liczbę punktów, kolory i tryby świecenia potwierdzamy dopiero po doborze zestawu. Zdjęcia pokazują przykładowy efekt i etapy wykonania, bez deklaracji identycznego rezultatu w każdym aucie.",
@@ -178,20 +178,22 @@ export const enhancementServices: EnhancementService[] = [
     slug: "obszywanie-podsufitki-samochodowej-warszawa",
     title: "Obszywanie podsufitki samochodowej",
     titleRu: "Перетяжка потолка автомобиля",
-    metaTitle: "Obszywanie podsufitki samochodowej Warszawa",
-    metaDescription: "Obszywanie podsufitki auta w Warszawie: dobór tkaniny, koloru i zakresu demontażu. Zapytaj o indywidualną wycenę BESS MOTORS Włochy.",
+    metaTitle: "Naprawa i obszywanie podsufitki Warszawa Włochy",
+    metaDescription: "Odkleja się podsufitka? Wymiana materiału, obszywanie sufitu auta, słupki i daszki po wycenie. BESS MOTORS, Warszawa Włochy, Aleja Krakowska 48/52.",
     category: "upholstery",
-    intro: "Odklejająca się tkanina, przetarcia lub chęć zmiany koloru podsufitki to powody, by rozważyć ponowne obszycie tego elementu kabiny.",
-    explanation: "Podsufitka jest dużym, delikatnym elementem o kształcie zależnym od modelu auta. Znaczenie mają otwory na lampki, uchwyty, słupki i ewentualny szyberdach. Przy wyborze tkaniny trzeba brać pod uwagę także stan podłoża i pianki.",
+    intro: "Zwisająca albo odklejająca się podsufitka, przetarcia lub zmiana jasnego sufitu na czarny? W BESS MOTORS w Warszawie Włochach oceniamy możliwość naprawy przez wymianę materiału i ponowne obszycie podsufitki. Wycenę ustalamy według modelu, zdjęć oraz wybranego materiału, z uwzględnieniem słupków, daszków przeciwsłonecznych i ewentualnego dachu panoramicznego.",
+    explanation: "Podsufitka jest dużym, delikatnym elementem o kształcie zależnym od modelu auta. Znaczenie mają otwory na lampki, uchwyty, słupki i ewentualny szyberdach. Przy wyborze tkaniny trzeba brać pod uwagę także stan podłoża i pianki. Jeśli pianka się kruszy, przyklejenie starej tkaniny może nie wystarczyć. Oceniamy stan podłoża i zakres demontażu, w tym dostęp do elementów oraz osłon kurtyn powietrznych.",
     scope: ["Ocena odklejonej lub uszkodzonej tkaniny", "Dobór nowego materiału i koloru podsufitki", "Omówienie demontażu i montażu elementu", "Uzgodnienie wykończenia widocznych krawędzi i otworów"],
     preparation: ["Prześlij zdjęcia całego sufitu i problematycznych miejsc.", "Podaj model, rocznik i informację o szyberdachu.", "Określ, czy chodzi o odnowienie czy zmianę stylu."],
     faq: [
       { question: "Czy można zmienić jasną podsufitkę na ciemną?", answer: "Zmiana koloru jest jednym z możliwych kierunków personalizacji. Dobór materiału i zakres pozostałych elementów należy omówić oddzielnie." },
       { question: "Czy wystarczy przykleić starą tkaninę?", answer: "To zależy od stanu tkaniny i warstwy pod nią. Po oględzinach oceniamy, jakie przygotowanie ma sens." },
-      { question: "Czy podsufitka z szyberdachem wymaga dodatkowych prac?", answer: "Budowa sufitu z szyberdachem może zmieniać zakres demontażu i obszycia, dlatego potrzebujemy danych konkretnego auta." },
+      { question: "Czy podsufitka z szyberdachem lub panoramą wymaga dodatkowych prac?", answer: "Takie rozwiązania mogą zmieniać zakres demontażu i obszycia. Podaj model auta oraz informację, czy wycena ma obejmować także roletę dachu panoramicznego." },
+      { question: "Czy można obszyć też słupki i daszki przeciwsłoneczne?", answer: "Możemy omówić wycenę tych elementów osobno, aby dopasować je kolorystycznie do podsufitki. Potrzebujemy zdjęć i informacji o wybranym materiale." },
+      { question: "Gdzie w Warszawie naprawić odklejoną podsufitkę?", answer: "BESS MOTORS przy Alei Krakowskiej 48/52 w dzielnicy Włochy. Prześlij zdjęcia sufitu i podaj model oraz rocznik auta, aby ustalić zakres naprawy." },
       { question: "Ile kosztuje obszycie podsufitki w Warszawie i ile trwa?", answer: "Cena i czas zależą od modelu, stanu podłoża, rodzaju materiału, zakresu demontażu oraz obecności szyberdachu. Po zdjęciach i oględzinach ustalamy zakres i termin." },
     ],
-    keywords: ["obszywanie podsufitki Warszawa", "wymiana materiału podsufitki", "czarna podsufitka samochód"],
+    keywords: ["obszywanie podsufitki Warszawa", "naprawa podsufitki samochodowej Warszawa", "wymiana materiału podsufitki", "czarna podsufitka samochód"],
   },
   {
     slug: "obszywanie-boczkow-drzwi-warszawa",
@@ -351,16 +353,17 @@ export const enhancementServices: EnhancementService[] = [
     slug: "pranie-tapicerki-samochodowej-warszawa",
     title: "Pranie tapicerki i czyszczenie wnętrza",
     titleRu: "Химчистка салона автомобиля",
-    metaTitle: "Pranie tapicerki i czyszczenie wnętrza Warszawa",
-    metaDescription: "Pranie tapicerki i czyszczenie wnętrza auta w Warszawie. Fotele, wykładzina i delikatne materiały — zakres po zdjęciach. BESS MOTORS, Aleja Krakowska 48/52.",
+    metaTitle: "Pranie tapicerki samochodowej Warszawa Włochy",
+    metaDescription: "Pranie tapicerki samochodowej, foteli i wykładziny oraz czyszczenie kabiny. BESS MOTORS Warszawa Włochy, Aleja Krakowska 48/52. Zapytaj o wycenę po zdjęciach.",
     category: "detailing",
-    intro: "Codzienne użytkowanie samochodu pozostawia ślady na siedzeniach, wykładzinach i elementach kabiny. Czyszczenie wnętrza pomaga zadbać o wygląd i higienę miejsc, z których korzystają kierowca i pasażerowie.",
-    explanation: "Metoda czyszczenia zależy od rodzaju powierzchni, zabrudzeń i stanu materiałów. Fotele tekstylne, skóra, plastiki i podsufitka wymagają odmiennego podejścia. Stare plamy lub nieprzyjemne zapachy nie zawsze da się całkowicie usunąć, dlatego zakres omawiamy przed rozpoczęciem pracy.",
+    intro: "Plamy na fotelach, brudna wykładzina po zimie lub nieprzyjemny zapach w kabinie? W BESS MOTORS w Warszawie Włochach możesz zamówić pranie tapicerki samochodowej i czyszczenie wybranych elementów wnętrza. Przed wizytą prześlij zdjęcia i ustal zakres: same fotele, wykładzina albo szersze czyszczenie kabiny.",
+    explanation: "Metoda czyszczenia zależy od rodzaju powierzchni, zabrudzeń i stanu materiałów. Fotele tekstylne, skóra, plastiki i podsufitka wymagają odmiennego podejścia. Stare plamy lub nieprzyjemne zapachy nie zawsze da się całkowicie usunąć, dlatego zakres omawiamy przed rozpoczęciem pracy. Jeżeli materiał podsufitki zwisa lub odkleja się od pianki, samo czyszczenie nie rozwiąże problemu: najpierw potrzebna jest ocena, czy wymaga wymiany.",
     scope: ["Pranie i czyszczenie wybranych elementów tapicerki", "Czyszczenie foteli, wykładzin i dostępnych powierzchni", "Dobór metody do materiału i rodzaju zabrudzenia", "Omówienie indywidualnego pakietu czyszczenia wnętrza"],
     preparation: ["Wyślij zdjęcia wnętrza i miejsc z zabrudzeniami.", "Podaj rodzaj tapicerki oraz model auta.", "Opisz źródło plam lub zapachu, jeśli je znasz."],
     faq: [
       { question: "Czy chemiczne czyszczenie usuwa wszystkie plamy?", answer: "Nie da się tego zagwarantować bez oceny rodzaju zabrudzenia i materiału. Wstępną ocenę możemy zrobić na podstawie zdjęć." },
-      { question: "Czy czyścicie również podsufitkę?", answer: "Dobór metody do delikatnego materiału wymaga osobnej oceny. Zakres czyszczenia ustalimy przed wykonaniem usługi." },
+      { question: "Czy czyścicie również podsufitkę?", answer: "Takie czyszczenie wymaga oceny delikatnego materiału i stanu klejenia. Jeśli tkanina się odkleja, wymiana poszycia może być właściwsza od prania. Ustalimy to przed wizytą." },
+      { question: "Gdzie w Warszawie można umówić pranie tapicerki?", answer: "BESS MOTORS mieści się przy Alei Krakowskiej 48/52 w Warszawie Włochach, niedaleko Okęcia. Prześlij zdjęcia wnętrza i zapytaj o wycenę oraz termin." },
       { question: "Czy trzeba zostawić samochód do wyschnięcia?", answer: "Czas zależy od zakresu, temperatury i użytej metody. Omówimy go przed umówieniem wizyty." },
       { question: "Ile kosztuje pranie tapicerki samochodowej w Warszawie?", answer: "Wycena zależy od liczby i rodzaju powierzchni, materiału oraz stopnia zabrudzenia. Prześlij zdjęcia wnętrza i określ, czy chodzi o fotele, wykładzinę czy szersze czyszczenie kabiny." },
     ],
@@ -447,4 +450,18 @@ export function getEnhancementService(slug: string): EnhancementService | undefi
 }
 export function isEnhancementSlug(slug: string): boolean {
   return allEnhancementSlugs.includes(slug);
+}
+
+/** Contextual cross-links between related customer needs; preserve the default for other services. */
+const relatedEnhancementSlugs: Record<string, readonly string[]> = {
+  "gwiezdne-niebo-w-samochodzie-warszawa": ["obszywanie-podsufitki-samochodowej-warszawa", "oswietlenie-ambientowe-samochodu-warszawa"],
+  "obszywanie-podsufitki-samochodowej-warszawa": ["gwiezdne-niebo-w-samochodzie-warszawa", "obszywanie-foteli-samochodowych-warszawa", "pranie-tapicerki-samochodowej-warszawa"],
+  "pranie-tapicerki-samochodowej-warszawa": ["obszywanie-podsufitki-samochodowej-warszawa", "obszywanie-foteli-samochodowych-warszawa", "obszywanie-boczkow-drzwi-warszawa"],
+};
+
+export function getRelatedEnhancementServices(service: EnhancementService): EnhancementService[] {
+  const curated = relatedEnhancementSlugs[service.slug];
+  if (curated) return curated.map(getEnhancementService).filter((item): item is EnhancementService => item !== undefined && item.slug !== service.slug);
+  const similar = enhancementServices.filter(item => item.slug !== service.slug && item.category === service.category);
+  return similar.length ? similar : enhancementServices.filter(item => item.slug !== service.slug).slice(0, 3);
 }

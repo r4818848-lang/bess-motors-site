@@ -7,6 +7,11 @@ import { join } from "path";
 
 const root = join(import.meta.dirname, "..", "src", "lib", "server", "telegram-bot");
 const handler = readFileSync(join(root, "handler.ts"), "utf8");
+const aiRelay = readFileSync(join(root, "..", "rx-admin-relay.ts"), "utf8");
+// Accept AI callbacks only if the real exported prefix and forwarding branch are present.
+const aiPrefix = aiRelay.match(/\bexport const AI_PREFIX\s*=\s*["']([^"']+)["']/)?.[1];
+const hasAiCallbackHandler = /if\s*\(\s*data\.startsWith\(AI_PREFIX\)\s*\)\s*\{[\s\S]*?await forwardToAiAdmin\(chatId,\s*messageId,\s*\{\s*data\s*\}\);[\s\S]*?return;/.test(handler);
+
 
 const callbacks = new Set();
 for (const file of readdirSync(root)) {
@@ -69,6 +74,7 @@ function handled(data) {
   if (data.startsWith("fpart:")) return true;
   if (data === "cal:today" || data === "cal:tomorrow") return true;
   if (data.startsWith("leads:")) return true;
+  if (aiPrefix && hasAiCallbackHandler && data.startsWith(aiPrefix)) return true;
   return false;
 }
 

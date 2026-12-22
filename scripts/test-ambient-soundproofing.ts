@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { enhancementServices, getEnhancementService, allEnhancementSlugs } from "../src/lib/enhancement-services";
+import { enhancementServices, getEnhancementService, getRelatedEnhancementServices, allEnhancementSlugs } from "../src/lib/enhancement-services";
 import { AMBIENT_LIGHTING_PHOTOS, SOUNDPROOFING_PHOTOS, STAR_HEADLINER_PHOTOS } from "../src/lib/enhancement-gallery";
 import { enhancementServiceSchema } from "../src/lib/enhancement-schema";
 import { enhancementUi, localizedEnhancementService, russianEnhancementSlugs } from "../src/lib/enhancement-localization";
@@ -239,3 +239,20 @@ assert.match(cityCopy, /nie jest to usługa mobilna/);
 assert.ok(cityCopy.includes('href="/services"'), "Cosmetic pages lead to core mechanical services");
 
 console.log("Customization: ambient 19 + soundproofing 3 + CarPlay BMW 4 + starlight headliner 5 photos, hub links, SEO and schema OK");
+
+// Discoverability of real upholstery and detailing services through contextual links.
+const upholsteryCleaning = getEnhancementService("pranie-tapicerki-samochodowej-warszawa")!;
+const headlinerRepair = getEnhancementService("obszywanie-podsufitki-samochodowej-warszawa")!;
+assert.match(upholsteryCleaning.metaTitle, /Pranie tapicerki samochodowej Warszawa/);
+assert.match(headlinerRepair.metaTitle, /Naprawa i obszywanie podsufitki/);
+assert.ok(getRelatedEnhancementServices(starlight).some(item => item.slug === headlinerRepair.slug));
+assert.ok(getRelatedEnhancementServices(headlinerRepair).some(item => item.slug === starlight.slug));
+assert.ok(getRelatedEnhancementServices(upholsteryCleaning).some(item => item.slug === headlinerRepair.slug));
+for (const service of enhancementServices) {
+  const links = getRelatedEnhancementServices(service).map(item => item.slug);
+  assert.ok(links.length > 0);
+  assert.equal(new Set(links).size, links.length);
+  assert.ok(!links.includes(service.slug));
+  assert.ok(links.every(slug => allEnhancementSlugs.includes(slug)));
+}
+assert.match(seoLinksSource, /href: "\/obszywanie-podsufitki-samochodowej-warszawa"/);
