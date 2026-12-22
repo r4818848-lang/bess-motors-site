@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { priceOilBundle, buildCartLine, cartSubtotal } from "../src/lib/booking-cart";
+import { getPriceItem as bundleItem } from "../src/lib/price-list";
 import { OIL_BRAKE_PROMO_OFFERS, OIL_BRAKE_PROMO_VALID_UNTIL, oilBrakePromoActive, oilBrakePromoCatalogSchema, oilBrakePromoBookingNote } from "../src/lib/oil-brake-promo";
 import { readFileSync } from "node:fs";
 import { getSeoLandingPage } from "../src/lib/seo-landing-pages";
@@ -175,3 +177,15 @@ if (oilBrakePromoActive()) {
   assert.match(oilBrakePromoBookingNote(["oil_filter"]) ?? "", /zawieszenia BEZPŁATNIE/);
   assert.equal(oilBrakePromoBookingNote(["suspension_diag"]), null);
 }
+
+const oilLine = buildCartLine(bundleItem("oil_filter")!, "oil", 1);
+const suspensionLine = buildCartLine(bundleItem("suspension_diag")!, "check", 1);
+const january = new Date("2027-01-31T22:59:59Z");
+const selectedBundle = [suspensionLine, oilLine];
+const billedBundle = priceOilBundle(selectedBundle, january);
+assert.equal(billedBundle[0]?.lineTotal, 0);
+assert.equal(billedBundle[0]?.isFree, true);
+assert.equal(cartSubtotal(billedBundle), oilLine.lineTotal);
+assert.ok(suspensionLine.lineTotal > 0);
+assert.equal(cartSubtotal(priceOilBundle([suspensionLine], january)), suspensionLine.lineTotal);
+assert.equal(priceOilBundle(selectedBundle, new Date("2027-01-31T23:00:00Z"))[0]?.lineTotal, suspensionLine.lineTotal);

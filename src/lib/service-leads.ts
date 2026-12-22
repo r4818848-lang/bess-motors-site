@@ -1,4 +1,4 @@
-import { calcLineTotal } from "@/lib/booking-cart";
+import { calcLineTotal, includedSuspensionIndex } from "@/lib/booking-cart";
 import { getPriceItem } from "@/lib/price-list";
 import type { CallRequest, Database, LeadContact, LeadNoticeRecipient, LeadStatus, ServiceLead, SiteLocale } from "@/lib/store";
 import { warsawParts } from "@/lib/workshop-schedule";
@@ -193,6 +193,10 @@ export function upsertWebsiteLead(db: Database, input: IncomingLead): { lead: Se
     : input.serviceId || input.serviceLabel
       ? [quoteService(input.serviceId, input.serviceLabel ?? "")]
       : [];
+  const included = includedSuspensionIndex(services.map(service => service.id), now);
+  if (included >= 0 && services[included] && (input.services?.[included]?.quantity ?? 1) === 1) {
+    services[included]!.priceText = "0 zł";
+  }
   const lead: ServiceLead = {
     id,
     createdAt: now.toISOString(),

@@ -5,7 +5,7 @@ import { Calculator } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { pickName } from "@/lib/i18n/locale-utils";
 import { getPriceItem, isPublicPriceItem, priceListItems, publicPriceCategories, type PriceListItem } from "@/lib/price-list";
-import { buildCartLine, cartSubtotal, cartHasFromPrices, defaultQuantity, formatPln, quantityLabel } from "@/lib/booking-cart";
+import { priceOilBundle, buildCartLine, cartSubtotal, cartHasFromPrices, defaultQuantity, formatPln, quantityLabel } from "@/lib/booking-cart";
 import { PromoPriceDisplay } from "@/components/pricing/PromoPriceDisplay";
 import { BookingLink } from "@/components/analytics/BookingLink";
 import { buildBookingEstimateUrl, normalizedEstimateQuantity } from "@/lib/booking-url";
@@ -33,10 +33,11 @@ export function PriceListCalculator() {
       : popularIds.map(getPriceItem).filter((item): item is PriceListItem => !!item && isPublicPriceItem(item));
     return items;
   }, [category, search, locale]);
-  const lines = useMemo(() => Object.entries(selected).flatMap(([id, quantity]) => {
+  const selectedLines = useMemo(() => Object.entries(selected).flatMap(([id, quantity]) => {
     const item = getPriceItem(id);
     return item && isPublicPriceItem(item) ? [buildCartLine(item, pickName(item, locale), normalizedEstimateQuantity(item, quantity))] : [];
   }), [selected, locale]);
+  const lines = priceOilBundle(selectedLines);
   const total = cartSubtotal(lines);
   const bookingHref = buildBookingEstimateUrl(lines);
   const toggle = (item: PriceListItem) => setSelected(previous => {

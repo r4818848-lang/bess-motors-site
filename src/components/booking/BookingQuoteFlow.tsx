@@ -27,6 +27,7 @@ import {
 } from "@/lib/price-list";
 import {
   buildCartLine,
+  priceOilBundle,
   cartSubtotal,
   cartHasFromPrices,
   calcLineTotal,
@@ -300,7 +301,8 @@ export function BookingQuoteFlow({ onDone }: Props) {
   }[locale];
   const categoryLabel = { pl: "Wybierz kategorię", ru: "Выберите категорию", uk: "Оберіть категорію", en: "Choose a category" }[locale];
   const [category, setCategory] = useState<PriceCategoryId>("maintenance");
-  const [cart, setCart] = useState<CartLine[]>([]);
+  const [selectedLines, setCart] = useState<CartLine[]>([]);
+  const cart = priceOilBundle(selectedLines);
   const [date, setDate] = useState<Date | null>(null);
   const [time, setTime] = useState("");
   const [note, setNote] = useState("");
