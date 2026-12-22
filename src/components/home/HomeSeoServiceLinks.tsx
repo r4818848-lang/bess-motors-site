@@ -8,6 +8,9 @@ type ServiceLink = { href: string; pl: string; ru: string; uk: string; en: strin
 
 /** Mechanical work remains the primary commercial cluster on the homepage. */
 const mechanical: ServiceLink[] = [
+  { href: "/serwis-okresowy-warszawa", pl: "Serwis okresowy i kalkulator kosztów", ru: "Плановое ТО и калькулятор стоимости", uk: "Планове ТО та розрахунок вартості", en: "Scheduled maintenance and cost calculator" },
+  { href: "/silnik", pl: "Diagnostyka i naprawa silnika", ru: "Диагностика и ремонт двигателя", uk: "Діагностика й ремонт двигуна", en: "Engine diagnostics and repair" },
+  { href: "/wymiana-filtrow-warszawa", pl: "Wymiana filtrów w samochodzie", ru: "Замена автомобильных фильтров", uk: "Заміна автомобільних фільтрів", en: "Car filter replacement" },
   { href: "/wymiana-oleju", pl: "Wymiana oleju i filtrów", ru: "Замена масла и фильтров", uk: "Заміна оливи та фільтрів", en: "Oil and filter change" },
   { href: "/wymiana-opon-warszawa", pl: "Wymiana i wyważanie opon", ru: "Шиномонтаж и балансировка", uk: "Шиномонтаж та балансування", en: "Tyres and wheel balancing" },
   { href: "/hamulce", pl: "Serwis hamulców", ru: "Ремонт тормозов", uk: "Ремонт гальм", en: "Brake service" },

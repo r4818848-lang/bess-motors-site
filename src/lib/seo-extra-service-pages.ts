@@ -63,9 +63,9 @@ const EXTRA_SEO_SERVICE_PAGES_BATCH1: SeoLandingPage[] = [
     title: "Wymiana sprzęgła Warszawa – BESS MOTORS",
     line1: "Komplet sprzęgła i diagnostyka",
     line2: "Ślizganie, szarpanie, trudna zmiana biegów",
-    metaTitle: "Wymiana sprzęgła Warszawa",
+    metaTitle: "Wymiana sprzęgła Warszawa – wycena sprzęgła i dwumasy",
     metaDescription:
-      "Wymiana sprzęgła w Warszawie — diagnostyka, komplet sprzęgła, dwumasa gdy potrzeba. BESS MOTORS Włochy, Aleja Krakowska 48/52. Wycena przed naprawą.",
+      "Sprzęgło się ślizga lub auto szarpie przy ruszaniu? Sprawdzimy sprzęgło i stan koła dwumasowego. Zapytaj o koszt części i robocizny. Warszawa Włochy.",
     serviceId: "clutch",
     icon: "Cog",
   },
@@ -87,7 +87,7 @@ const EXTRA_SEO_SERVICE_PAGES_BATCH1: SeoLandingPage[] = [
     line2: "Raport z kodami i wyceną napraw",
     metaTitle: "Diagnostyka komputerowa samochodu – Warszawa Włochy",
     metaDescription:
-      "Świeci kontrolka silnika? Sprawdzimy kody błędów i parametry pracy auta. Otrzymasz wyjaśnienie wyników i zalecenia. Warszawa Włochy, al. Krakowska 48/52.",
+      "Świeci Check Engine? Odczytamy błędy i sprawdzimy parametry pracy silnika. Omówimy wynik i dalsze kroki. BESS MOTORS, Warszawa Włochy, al. Krakowska 48/52.",
     serviceId: "diagnostic",
     icon: "ScanLine",
   },
@@ -129,9 +129,9 @@ const EXTRA_SEO_SERVICE_PAGES_BATCH1: SeoLandingPage[] = [
     title: "Naprawa zawieszenia Warszawa",
     line1: "Amortyzatory, wahacze, sworznie",
     line2: "Stuki, luz, nierówne zużycie opon",
-    metaTitle: "Naprawa zawieszenia Warszawa",
+    metaTitle: "Naprawa zawieszenia Warszawa – wahacze i amortyzatory",
     metaDescription:
-      "Naprawa zawieszenia w Warszawie: stuki, luzy, amortyzatory i wahacze. BESS MOTORS, Aleja Krakowska 48/52. Diagnoza i wycena przed naprawą.",
+      "Stuki na nierównościach? Sprawdzimy luzy, wahacze i amortyzatory. Koszt części i robocizny uzgodnimy przed naprawą. Warszawa Włochy, al. Krakowska 48/52.",
     serviceId: "suspension",
     icon: "Settings",
   },
