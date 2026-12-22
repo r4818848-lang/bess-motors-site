@@ -6,7 +6,7 @@ import type { SeoLandingPage } from "@/lib/seo-landing-pages";
 import type { SlugLandingProfile } from "@/lib/seo-landing-slug-profiles";
 import type { LocalizedText } from "@/lib/service-landing-content";
 import { getPriceItem } from "@/lib/price-list";
-import { oilLabourPromoZl, oilLabourWasZl } from "@/lib/service-prices";
+import { isPromoActive, OIL_BRAKE_PROMO_VALID_UNTIL, oilLabourPromoZl, oilLabourWasZl } from "@/lib/service-prices";
 import { acRechargeFromPln } from "@/lib/ac-recharge-prices";
 import {
   EXTRA_SEO_SERVICE_PAGES_BATCH2,
@@ -63,9 +63,9 @@ const EXTRA_SEO_SERVICE_PAGES_BATCH1: SeoLandingPage[] = [
     title: "Wymiana sprzęgła Warszawa – BESS MOTORS",
     line1: "Komplet sprzęgła i diagnostyka",
     line2: "Ślizganie, szarpanie, trudna zmiana biegów",
-    metaTitle: "Wymiana sprzęgła Warszawa",
+    metaTitle: "Wymiana sprzęgła Warszawa – wycena sprzęgła i dwumasy",
     metaDescription:
-      "Wymiana sprzęgła w Warszawie — diagnostyka, komplet sprzęgła, dwumasa gdy potrzeba. BESS MOTORS Włochy, Aleja Krakowska 48/52. Wycena przed naprawą.",
+      "Sprzęgło się ślizga lub auto szarpie przy ruszaniu? Sprawdzimy sprzęgło i stan koła dwumasowego. Zapytaj o koszt części i robocizny. Warszawa Włochy.",
     serviceId: "clutch",
     icon: "Cog",
   },
@@ -87,18 +87,18 @@ const EXTRA_SEO_SERVICE_PAGES_BATCH1: SeoLandingPage[] = [
     line2: "Raport z kodami i wyceną napraw",
     metaTitle: "Diagnostyka komputerowa samochodu – Warszawa Włochy",
     metaDescription:
-      "Świeci kontrolka silnika? Sprawdzimy kody błędów i parametry pracy auta. Otrzymasz wyjaśnienie wyników i zalecenia. Warszawa Włochy, al. Krakowska 48/52.",
+      "Świeci Check Engine? Odczytamy błędy i sprawdzimy parametry pracy silnika. Omówimy wynik i dalsze kroki. BESS MOTORS, Warszawa Włochy, al. Krakowska 48/52.",
     serviceId: "diagnostic",
     icon: "ScanLine",
   },
   {
     slug: "wymiana-oleju-warszawa",
     title: "Wymiana oleju Warszawa",
-    line1: `Robocizna ${oilLabourPromoZl()} zł — kod BessMotors`,
-    line2: "Zawieszenie gratis przy wymianie oleju · olej i filtr osobno",
-    metaTitle: "Wymiana oleju Warszawa Włochy – robocizna 80 zł | BESS MOTORS",
+    line1: `Robocizna ${oilLabourPromoZl()} zł${isPromoActive(undefined, OIL_BRAKE_PROMO_VALID_UNTIL) ? " z kodem BessMotors" : ""}`,
+    line2: "Dobór po VIN · olej i filtr płatne osobno",
+    metaTitle: "Wymiana oleju Warszawa Włochy – koszt i dobór po VIN | BESS MOTORS",
     metaDescription:
-      "Wymiana oleju i filtra w BESS MOTORS przy Alei Krakowskiej 48/52. Robocizna 80 zł, olej i filtr dobieramy do samochodu i wyceniamy osobno. Zadzwoń.",
+      `Wymiana oleju i filtra przy al. Krakowskiej 48/52. Robocizna ${oilLabourPromoZl()} zł${isPromoActive(undefined, OIL_BRAKE_PROMO_VALID_UNTIL) ? " z kodem BessMotors" : ""}. Olej i filtr dobieramy po VIN i wyceniamy osobno.`,
     serviceId: "oil",
     icon: "Droplets",
   },
@@ -129,9 +129,9 @@ const EXTRA_SEO_SERVICE_PAGES_BATCH1: SeoLandingPage[] = [
     title: "Naprawa zawieszenia Warszawa",
     line1: "Amortyzatory, wahacze, sworznie",
     line2: "Stuki, luz, nierówne zużycie opon",
-    metaTitle: "Naprawa zawieszenia Warszawa",
+    metaTitle: "Naprawa zawieszenia Warszawa – wahacze i amortyzatory",
     metaDescription:
-      "Naprawa zawieszenia w Warszawie: stuki, luzy, amortyzatory i wahacze. BESS MOTORS, Aleja Krakowska 48/52. Diagnoza i wycena przed naprawą.",
+      "Stuki na nierównościach? Sprawdzimy luzy, wahacze i amortyzatory. Koszt części i robocizny uzgodnimy przed naprawą. Warszawa Włochy, al. Krakowska 48/52.",
     serviceId: "suspension",
     icon: "Settings",
   },
@@ -179,7 +179,7 @@ const EXTRA_SEO_SERVICE_PROFILES_BATCH1: Record<string, SlugLandingProfile> = {
     } : null,
     education: [
       {
-        title: L("Kiedy wymieniać rozrząd?", "Когда міняти ГРМ?", "When to change the timing?", "Коли міняти ГРМ?"),
+        title: L("Kiedy wymieniać rozrząd?", "Когда менять ГРМ?", "When to change the timing?", "Коли міняти ГРМ?"),
         body: L("Według przebiegu lub wieku z instrukcji, przy hałasie łańcucha, wycieku z okładzin albo po zakupie używanego auta bez historii serwisowej. Nie czekaj na zerwanie — skutki bywają kosztowne.", "По регламенту пробега/срока, при шуме цепи или без истории обслуживания.", "According to the mileage or age from the manual, with the noise of the chain, leakage from the cladding or after the purchase of a used car without a service history. Don't wait to break up — the consequences can be costly.", "По регламенту пробега/срока, при шуме цепи або без истории обслуживания."),
       },
       {
@@ -216,7 +216,7 @@ const EXTRA_SEO_SERVICE_PROFILES_BATCH1: Record<string, SlugLandingProfile> = {
       fromZl: getPriceItem("clutch")?.basePrice ?? 1200,
       priceFrom: true,
       materialsExtra: true,
-      note: L("Wycena indywidualna: robocizna + komplet sprzęgła (i dwumasa, jeśli wymagana). Potwierdzamy przed demontażem.", "Индивидуальная смета: работа + комплект.", "Individual quote: labor + clutch set (and dual mass if required). Confirm before disassembly.", "Индивидуальная кошторис: робота + комплект."),
+      note: L("Wycena indywidualna: robocizna + komplet sprzęgła (i dwumasa, jeśli wymagana). Potwierdzamy przed demontażem.", "Индивидуальная смета: работа + комплект.", "Individual quote: labor + clutch set (and dual mass if required). Confirm before disassembly.", "Індивідуальний кошторис: робота + комплект."),
       includes: [
         L("Diagnostyka objawów sprzęgła", "Диагностика сцепления", "Diagnosis of clutch symptoms", "Діагностика сцепления"),
         L("Wymiana kompletu według wyceny", "Замена комплекта по смете", "Replacement of the set according to the valuation", "Заміна комплекта по смете"),
@@ -226,7 +226,7 @@ const EXTRA_SEO_SERVICE_PROFILES_BATCH1: Record<string, SlugLandingProfile> = {
     },
     education: [
       {
-        title: L("Kiedy potrzebna wymiana sprzęgła?", "Когда міняти зчеплення?", "When do I need to change the clutch?", "Коли міняти зчеплення?"),
+        title: L("Kiedy potrzebna wymiana sprzęgła?", "Когда менять сцепление?", "When do I need to change the clutch?", "Коли міняти зчеплення?"),
         body: L("Gdy pedał pracuje nietypowo, biegi wchodzą ciężko, auto szarpie przy ruszaniu albo obroty rosną bez przyspieszenia (ślizganie).", "Тяжёлое включение передач, рывки, пробуксовка.", "When the pedal works atypically, the gears enter heavily, the car jerks when starting or the rpm increases without acceleration (sliding).", "Зачеплення важкої передачі, ривки, прослизання."),
       },
       {
@@ -239,7 +239,7 @@ const EXTRA_SEO_SERVICE_PROFILES_BATCH1: Record<string, SlugLandingProfile> = {
       },
       {
         title: L("Czas i cena", "Срок и цена", "Time and price", "Срок і ціна"),
-        body: L("Orientacyjnie 1–2 dni. Cena: wycena indywidualna (robocizna + części). Dwumasa wyceniamy osobno, jeśli jest uszkodzona.", "1–2 дня. Индивидуальная смета.", "Approximately 1–2 days. Price: individual valuation (labor + parts). Dumas are valued separately if damaged.", "1–2 дня. Индивидуальная кошторис."),
+        body: L("Orientacyjnie 1–2 dni. Cena: wycena indywidualna (robocizna + części). Uszkodzone koło dwumasowe wyceniamy osobno.", "1–2 дня. Индивидуальная смета.", "Approximately 1–2 days. Price: individual valuation (labor + parts). A damaged dual-mass flywheel is quoted separately.", "1–2 дня. Індивідуальний кошторис."),
       },
       WHY_BESS_EDU,
     ],
@@ -346,25 +346,25 @@ const EXTRA_SEO_SERVICE_PROFILES_BATCH1: Record<string, SlugLandingProfile> = {
       priceFrom: false,
       materialsExtra: true,
       note: L(
-        `${oilLabourPromoZl()} zł robocizna (było ${oilLabourWasZl()} zł). Olej i filtr płatne osobno — dobór pod VIN. Przy wymianie oleju kontrola zawieszenia gratis.`,
-        `${oilLabourPromoZl()} zł работа. Масло и фильтр отдельно. Подвеска бесплатно при замене масла.`,
-        `${oilLabourPromoZl()} zł labour (was ${oilLabourWasZl()} zł). Oil and filter charged separately — matched by VIN. Free suspension check with oil change.`,
-        `${oilLabourPromoZl()} zł робота (було ${oilLabourWasZl()} zł). Олива та фільтр окремо — підбір за VIN. Перевірка підвіски безкоштовно при заміні оливи.`
+        `${oilLabourPromoZl()} zł robocizna (było ${oilLabourWasZl()} zł). Olej i filtr płatne osobno — dobór pod VIN. Kontrola zawieszenia w pakiecie z kodem BessMotors do ${OIL_BRAKE_PROMO_VALID_UNTIL.split("-").reverse().join(".")}.`,
+        `${oilLabourPromoZl()} zł работа. Масло и фильтр отдельно. Проверка подвески включена при замене масла по акции BessMotors до ${OIL_BRAKE_PROMO_VALID_UNTIL.split("-").reverse().join(".")}.`,
+        `${oilLabourPromoZl()} zł labour (was ${oilLabourWasZl()} zł). Oil and filter charged separately — matched by VIN. Suspension check included with code BessMotors through ${OIL_BRAKE_PROMO_VALID_UNTIL}.`,
+        `${oilLabourPromoZl()} zł робота (було ${oilLabourWasZl()} zł). Олива та фільтр окремо — підбір за VIN. Перевірка підвіски входить у пакет з кодом BessMotors до ${OIL_BRAKE_PROMO_VALID_UNTIL.split("-").reverse().join(".")}.`
       ),
       includes: [
-        L("Wymiana oleju silnikowego", "Замена моторного масла", "Replacement of engine oil", "Заміна моторного оливи"),
+        L("Wymiana oleju silnikowego", "Замена моторного масла", "Replacement of engine oil", "Заміна моторної оливи"),
         L("Wymiana filtra oleju", "Замена масляного фильтра", "Oil filter replacement", "Заміна масляного фільтра"),
-        L("Kontrola zawieszenia gratis przy oleju", "Проверка подвески бесплатно", "Free suspension control with oil", "Проверка підвіски бесплатно"),
-        L("Dobór oleju i filtra po VIN", "Подбор масла и фильтра по VIN", "Selection of oil and filter after Vin", "Подбор оливи і фільтра по VIN"),
+        L("Kontrola zawieszenia w promocyjnym pakiecie z wymianą oleju", "Проверка подвески бесплатно", "Suspension check included in the oil change promotion", "Безкоштовна перевірка підвіски в межах акції"),
+        L("Dobór oleju i filtra po VIN", "Подбор масла и фильтра по VIN", "Oil and filter matched by VIN", "Підбір оливи та фільтра за VIN"),
       ],
     },
     education: [
       {
-        title: L("Wymiana oleju w Warszawie Włochy", "Замена масла в Włochy", "Oil change in Warsaw Italy", "Заміна оливи в Włochy"),
-        body: L("W BESS MOTORS robocizna wymiany oleju i filtra to 80 zł z kodem BessMotors. Materiały (olej, filtr) dobieramy pod VIN i rozliczamy osobno — bez zgadywania „uniwersalnego” oleju.", "Работа 80 zł по коду BessMotors. Масло и фильтр по VIN отдельно.", "At BESS MOTORS, the labor of changing the oil and filter is PLN 80 with the BessMotors code. Materials (oil, filter) are selected under the Vin and settled separately — without guessing the \"universal\" oil.", "Робота 80 zł по коду BessMotors. Олива і фільтр по VIN отдельно."),
+        title: L("Wymiana oleju w dzielnicy Włochy w Warszawie", "Замена масла в Włochy", "Oil change in Włochy, Warsaw", "Заміна оливи в Włochy"),
+        body: L("Podaj VIN i przebieg auta. Dobierzemy olej zgodny z normą producenta oraz filtr. W wycenie oddzielimy materiały od robocizny.", "Сообщите VIN и пробег. Подберём масло по допуску производителя и фильтр. Работу и материалы посчитаем отдельно.", "Send the VIN and mileage. We match the oil to the manufacturer’s specification and quote the oil and filter separately from labour.", "Вкажіть VIN і пробіг. Підберемо оливу за допуском виробника та фільтр. Роботу й матеріали порахуємо окремо."),
       },
       {
-        title: L("Kiedy wymieniać olej?", "Когда міняти оливу?", "When to change the oil?", "Коли менять олива?"),
+        title: L("Kiedy wymieniać olej?", "Когда менять масло?", "When to change the oil?", "Коли міняти оливу?"),
         body: L("Według interwału producenta lub wcześniej przy krótkich trasach miejskich, turbodieslach i autach z DPF. Po zakupie używanego auta warto zrobić wymianę od razu.", "По регламенту или раньше при городской езде.", "According to the manufacturer's interval or earlier for short urban routes, turbodiesels and cars with DPF. After buying a used car, it is worth replacing it right away.", "По регламенту або раньше при городской езде."),
       },
       {
@@ -373,18 +373,18 @@ const EXTRA_SEO_SERVICE_PROFILES_BATCH1: Record<string, SlugLandingProfile> = {
       },
       {
         title: L("Czas i koszt", "Срок и цена", "Time and cost", "Срок і ціна"),
-        body: L("Ok. 45–60 min. Robocizna 80 zł + olej i filtr. Kontrola zawieszenia gratis wyłącznie przy pakiecie z wymianą oleju.", "~1 час. Работа 80 zł + материалы.", "Approx. 45–60 min. Labour PLN 80 + oil and filter. Suspension control free of charge only with the oil change package.", "~1 година. Робота 80 злотих + матеріали."),
+        body: L("Zwykle 45–60 minut. Przed wizytą potwierdzimy termin i łączny koszt z materiałami.", "Обычно 45–60 минут. До визита подтвердим время и сумму с материалами.", "Usually 45–60 minutes. We confirm the appointment and total cost including materials in advance.", "Зазвичай 45–60 хвилин. До візиту підтвердимо час і загальну вартість з матеріалами."),
       },
       WHY_BESS_EDU,
     ],
     faqExtra: [
       {
-        q: L("Czy 80 zł obejmuje olej?", "80 zł включает масло?", "Does PLN 80 include oil?", "80 zł включает олива?"),
-        a: L("Nie — 80 zł to robocizna. Olej i filtr płatne osobno po doborze VIN.", "Нет — 80 zł только работа.", "No — PLN 80 is labor. Oil and filter payable separately after Vin selection.", "Ні — 80 zł только робота."),
+        q: L("Czy cena robocizny obejmuje olej i filtr?", "В стоимость работы входят масло и фильтр?", "Does the labour price include oil and a filter?", "Чи входять олива та фільтр у вартість роботи?"),
+        a: L("Nie. Olej i filtr dobieramy po VIN i wyceniamy osobno.", "Нет. Масло и фильтр подбираем по VIN и считаем отдельно.", "No. Oil and filter are matched by VIN and quoted separately.", "Ні. Оливу та фільтр підбираємо за VIN і рахуємо окремо."),
       },
       {
-        q: L("Czy zawieszenie jest zawsze gratis?", "Подвеска всегда бесплатно?", "Is the suspension always free?", "Подвеска всегда бесплатно?"),
-        a: L("Kontrola zawieszenia jest gratis tylko razem z wymianą oleju w promocji — nie jako osobna usługa.", "Бесплатно только вместе с заменой масла.", "Suspension control is free only with the oil change in the promotion — not as a separate service.", "Бесплатно только вместе с заменой оливи."),
+        q: L("Kiedy kontrola zawieszenia jest w cenie?", "Когда проверка подвески входит в цену?", "When is the suspension check included?", "Коли перевірка підвіски входить у вартість?"),
+        a: L(`Tylko w promocyjnym pakiecie wymiany oleju z kodem BessMotors do ${OIL_BRAKE_PROMO_VALID_UNTIL.split("-").reverse().join(".")}. Osobną kontrolę rozliczamy według cennika.`, `Только при замене масла по акции с кодом BessMotors до ${OIL_BRAKE_PROMO_VALID_UNTIL.split("-").reverse().join(".")}. Отдельная проверка оплачивается по прайсу.`, `Only with the BessMotors oil change promotion through ${OIL_BRAKE_PROMO_VALID_UNTIL}. A separate check is charged at the listed rate.`, `Лише під час акційної заміни оливи з кодом BessMotors до ${OIL_BRAKE_PROMO_VALID_UNTIL.split("-").reverse().join(".")}. Окрему перевірку оплачуєте за прайсом.`),
       },
     ],
   },
@@ -413,7 +413,7 @@ const EXTRA_SEO_SERVICE_PROFILES_BATCH1: Record<string, SlugLandingProfile> = {
     education: [
       {
         title: L("Serwis klimatyzacji w Warszawie", "Сервис кондиционера в Варшаве", "Air conditioning service in Warsaw", "Сервис кондиционера у Варшаві"),
-        body: L("Nabijamy układy R134a i R1234yf, robimy próżnię i ocenę szczelności. Warsztat we Włochach — Aleja Krakowska 48/52.", "Заправка R134a/R1234yf, вакуум, герметичность. Włochy.", "We charge the R134a and R1234yf systems, make a vacuum and assess the tightness. Workshop in Italy — Aleja Krakowska 48/52.", "Заправка R134a/R1234yf, вакуум, герметичность. Włochy."),
+        body: L("Nabijamy układy R134a i R1234yf, robimy próżnię i ocenę szczelności. Warsztat we Włochach — Aleja Krakowska 48/52.", "Заправка R134a/R1234yf, вакуум, герметичность. Włochy.", "We charge the R134a and R1234yf systems, make a vacuum and assess the tightness. Our workshop is in Włochy, Warsaw — Aleja Krakowska 48/52.", "Заправка R134a/R1234yf, вакуум, герметичность. Włochy."),
       },
       {
         title: L("Kiedy serwisować klimę?", "Когда обслуживать?", "When to service the air conditioner?", "Коли обслуживать?"),

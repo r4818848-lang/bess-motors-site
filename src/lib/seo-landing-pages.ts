@@ -110,9 +110,9 @@ export const seoLandingPages: SeoLandingPage[] = [
     title: "Naprawa Silnika",
     line1: "Diagnostyka i naprawa silnika",
     line2: "Doświadczeni mechanicy",
-    metaTitle: "Naprawa silnika Warszawa — diagnostyka",
+    metaTitle: "Naprawa silnika Warszawa Włochy – diagnostyka i wycena",
     metaDescription:
-      "Naprawa silnika w BESS MOTORS Warszawa Włochy — diagnostyka, wycieki, rozrząd, turbosprężarka. Aleja Krakowska 48/52, zapis online.",
+      "Silnik pracuje nierówno, traci moc lub gubi olej? Ustalimy zakres diagnostyki i koszt naprawy. BESS MOTORS, Warszawa Włochy, Aleja Krakowska 48/52.",
     serviceId: "engine",
     icon: "Cog",
   },

@@ -10,6 +10,7 @@ export type RelatedLandingLink = {
 /** Internal links for SEO — related services per landing slug */
 const RELATED_SLUGS: Record<string, string[]> = {
   ...EXTRA_SEO_RELATED,
+  "naprawa-zawieszenia-warszawa": ["diagnostyka-zawieszenia-warszawa", "wymiana-amortyzatorow-warszawa", "wymiana-wahaczy-warszawa", "wymiana-drazkow-kierowniczych-warszawa", "wymiana-lozyska-kola-warszawa", "naprawa-ukladu-kierowniczego-warszawa"],
   // Keep the city tyre cluster ahead of model-specific links inherited from batch 5.
   "wulkanizacja-warszawa": ["wymiana-opon-warszawa", "sezonowa-wymiana-opon-warszawa", "wywazanie-kol-warszawa", "naprawa-opon-warszawa", "mechanik-warszawa-wlochy", "mechanik-warszawa-okecie"],
   "wymiana-opon-warszawa": ["opony", "wulkanizacja-warszawa", "naprawa-opon-warszawa", "wywazanie-kol-warszawa", "sezonowa-wymiana-opon-warszawa"],
@@ -18,20 +19,20 @@ const RELATED_SLUGS: Record<string, string[]> = {
   "wymiana-plynu-hamulcowego-warszawa": ["hamulce", "wymiana-klockow-hamulcowych-warszawa", "wymiana-tarcz-hamulcowych-warszawa", "naprawa-zawieszenia-warszawa"],
   "wymiana-klockow-hamulcowych-bmw-warszawa": ["wymiana-klockow-hamulcowych-warszawa", "hamulce", "wymiana-tarcz-hamulcowych-warszawa", "bmw"],
   "wymiana-klockow-hamulcowych-mercedes-warszawa": ["wymiana-klockow-hamulcowych-warszawa", "hamulce", "wymiana-tarcz-hamulcowych-warszawa", "mercedes"],
-  diagnostyka: ["diagnostyka-komputerowa-warszawa", "check-engine", "elektryka", "silnik", "wymiana-oleju", "hamulce"],
-  zawieszenie: ["naprawa-zawieszenia-warszawa", "diagnostyka-zawieszenia-warszawa", "hamulce", "opony", "diagnostyka", "wymiana-oleju"],
+  diagnostyka: ["diagnostyka-komputerowa-warszawa", "check-engine", "elektryka", "silnik", "diagnostyka-silnika-warszawa", "test-kompresji-warszawa"],
+  zawieszenie: ["naprawa-zawieszenia-warszawa", "diagnostyka-zawieszenia-warszawa", "hamulce", "wymiana-amortyzatorow-warszawa", "wymiana-lozyska-kola-warszawa", "naprawa-ukladu-kierowniczego-warszawa"],
   "diagnostyka-zawieszenia-warszawa": ["naprawa-zawieszenia-warszawa", "wymiana-wahaczy-warszawa", "wymiana-amortyzatorow-warszawa", "diagnostyka-komputerowa-warszawa"],
-  "wymiana-oleju": ["przeglad", "wymiana-rozrzadu-warszawa", "diagnostyka", "hamulce", "opony", "wymiana-oleju-skrzynia-automatyczna-warszawa"],
+  "wymiana-oleju": ["wymiana-filtrow-warszawa", "wymiana-rozrzadu-warszawa", "silnik", "hamulce", "wymiana-swiec-zaplonowych-warszawa", "wymiana-oleju-skrzynia-automatyczna-warszawa"],
   hamulce: [
     "wymiana-klockow-hamulcowych-warszawa",
     "wymiana-tarcz-hamulcowych-warszawa",
     "wymiana-plynu-hamulcowego-warszawa",
     "zawieszenie",
   ],
-  klimatyzacja: ["naprawa-klimatyzacji", "diagnostyka", "elektryka", "przeglad", "wymiana-oleju"],
+  klimatyzacja: ["naprawa-klimatyzacji", "serwis-klimatyzacji-warszawa", "odgrzybianie-klimatyzacji-warszawa", "sprawdzenie-szczelnosci-klimatyzacji-warszawa", "wymiana-filtrow-warszawa"],
   "naprawa-klimatyzacji": ["klimatyzacja", "diagnostyka", "elektryka", "przeglad", "wymiana-oleju"],
   geometria: ["zawieszenie", "opony", "hamulce", "diagnostyka", "wymiana-oleju"],
-  silnik: ["wymiana-rozrzadu-warszawa", "diagnostyka", "check-engine", "wymiana-oleju", "elektryka", "zawieszenie"],
+  silnik: ["diagnostyka-silnika-warszawa", "test-kompresji-warszawa", "wymiana-rozrzadu-warszawa", "wymiana-oleju", "wymiana-pompy-wody-warszawa", "wymiana-turbosprezarki-warszawa"],
   elektryka: ["diagnostyka", "check-engine", "klimatyzacja", "silnik", "bmw"],
   przeglad: ["wymiana-oleju", "hamulce", "diagnostyka", "opony", "zawieszenie"],
   opony: [

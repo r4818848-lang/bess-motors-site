@@ -113,3 +113,51 @@ const workshopFaq = getServiceLandingFaq("diagnostic", "mechanik-warszawa-wlochy
 assert.ok(workshopFaq.some(item => item.q.pl === "Gdzie dokładnie znajduje się warsztat BESS MOTORS?" && item.a.pl.includes("48/52")));
 
 assert.equal(getServiceLandingPrice("diagnostic", "mechanik-warszawa-wlochy")?.fromZl, 0, "One diagnostic price must not stand for all workshop repairs");
+
+// Routine maintenance is distinct from preparation for the roadworthiness test.
+const scheduledPath = "/serwis-okresowy-warszawa";
+assert.equal(publicSitemapPaths.filter(entry => entry.path === scheduledPath).length, 1);
+assert.equal(pageCanonical(scheduledPath), "https://www.bess-motors.com" + scheduledPath);
+const scheduledPage = readFileSync("src/app/serwis-okresowy-warszawa/page.tsx", "utf8");
+assert.match(scheduledPage, /<PublicMaintenanceEstimate \/>/);
+assert.match(scheduledPage, /<StructuredData data=\{schema\}/);
+assert.match(scheduledPage, /href="\/przeglad"/);
+assert.match(scheduledPage, /<PhoneLink /);
+assert.ok(readFileSync("src/components/home/HomeSeoServiceLinks.tsx", "utf8").includes(scheduledPath));
+for (const [source, target] of [
+  ["wymiana-oleju", "wymiana-filtrow-warszawa"],
+  ["wymiana-oleju", "silnik"],
+  ["diagnostyka", "test-kompresji-warszawa"],
+  ["naprawa-zawieszenia-warszawa", "wymiana-lozyska-kola-warszawa"],
+  ["klimatyzacja", "serwis-klimatyzacji-warszawa"],
+] as const) {
+  const links = getRelatedLandingLinks(source).map(item => item.slug);
+  assert.ok(links.includes(target), source + " must link to " + target);
+  assert.equal(new Set(links).size, links.length);
+}
+
+
+// General waiting FAQ must not claim oil-change timing for unrelated services.
+for (const [serviceId, slug] of [
+  ["tires", "wymiana-opon-warszawa"],
+  ["tires", "naprawa-opon-warszawa"],
+  ["brakePads", "hamulce"],
+  ["oil", "wymiana-oleju"],
+] as const) {
+  const waitingFaq = getServiceLandingFaq(serviceId, slug).find(item =>
+    item.q.pl === "Czy mogę zostać i poczekać podczas serwisu?"
+  );
+  assert.ok(waitingFaq, slug + ": waiting FAQ");
+  for (const locale of ["pl", "ru", "en", "uk"] as const) {
+    const answer = waitingFaq.a[locale] ?? "";
+    assert.ok(answer.trim().length > 20, slug + ": " + locale);
+    assert.doesNotMatch(answer, /wymiana oleju|замена масла|oil change|заміна масла/i);
+  }
+  assert.ok(getServiceFaqForSchema(serviceId, slug).some(item =>
+    item.q === waitingFaq.q.pl && item.a === waitingFaq.a.pl
+  ), slug + ": FAQ schema parity");
+}
+
+assert.match(localContent, /href="\/wymiana-tarcz-hamulcowych-warszawa"/);
+const extraServices = readFileSync("src/lib/seo-extra-service-pages.ts", "utf8");
+assert.doesNotMatch(extraServices, /Workshop in Italy|Warsaw Italy|Подвеска бесплатно|Когда міняти/);
