@@ -2,7 +2,14 @@ import { test, expect } from "@playwright/test";
 import { preparePage } from "./helpers";
 import { temporaryServicePhotos } from "../src/lib/temporary-service-photos";
 
-test.beforeEach(async ({ page }) => {
+const googleConsentTest = "optional analytics load after consent";
+const googleLocalTest = "local test visits cannot configure Google even with consent";
+
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.title === googleConsentTest || testInfo.title === googleLocalTest) {
+    await page.addInitScript(() => localStorage.setItem("bess-locale", "pl"));
+    return;
+  }
   await preparePage(page);
 });
 
@@ -28,19 +35,54 @@ test("optional analytics stay unloaded when consent is denied", async ({ page })
   expect(html).not.toMatch(/fbevents\.js/);
 });
 
-test("optional analytics load after consent", async ({ page }) => {
-  // Synthetic visits must not send requests to live analytics/advertising accounts.
-  // Keep the real application bootstrap and assertions; intercept only provider requests.
-  await page.route(url => /(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net|googleadservices\.com|facebook\.com|facebook\.net|mc\.yandex\.ru|mc\.yandex\.com)$/.test(url.hostname), route => route.abort());
-  await page.addInitScript(() => {
-    localStorage.setItem("bess-cookie-consent", "granted");
-  });
+test(googleLocalTest, async ({ page, baseURL }) => {
+  test.skip(!baseURL || !["localhost", "127.0.0.1"].includes(new URL(baseURL).hostname));
+  await page.route(url => url.origin !== new URL(baseURL!).origin, route => route.abort());
+  await page.addInitScript(() => localStorage.setItem("bess-cookie-consent", "granted"));
   await page.goto("/");
+  await expect.poll(async () => page.content()).toMatch(/mc\.yandex\.ru\/metrika\/tag\.js/);
+  await expect(page.locator('script#bess-google-gtag-loader')).toHaveCount(0);
+  expect(await page.evaluate(() => {
+    const queue = (window as Window & { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
+    return queue.some(args => args[0] === "config");
+  })).toBe(false);
+});
+
+test(googleConsentTest, async ({ page, baseURL }) => {
+  // Synthetic visits must not send requests to live analytics/advertising accounts.
+  // Serve the CI build locally with the public hostname. Never contact the real site or collectors.
+  const local = new URL(baseURL!);
+  test.skip(!["127.0.0.1", "localhost"].includes(local.hostname));
+  const origin = "https://www.bess-motors.com";
+  await page.route("**/*", async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === "https://www.googletagmanager.com" && url.pathname === "/gtag/js") {
+      return route.fulfill({ status: 200, contentType: "application/javascript", body: "/* offline */" });
+    }
+    if (url.origin !== origin || route.request().method() !== "GET") return route.abort();
+    const response = await page.request.get(local.origin + url.pathname + url.search, { maxRedirects: 0 });
+    return route.fulfill({ response });
+  });
+  await page.goto(origin + "/");
+  await expect(page.getByTestId("hero-quick-actions")).toBeVisible();
+  await expect(page.locator("script#bess-google-gtag-loader")).toHaveCount(0);
+  const consent = page.locator("[data-cookie-dialog]");
+  await expect(consent).toBeVisible();
+  await consent.locator("button").first().click();
+  await expect(consent).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("bess-cookie-consent"))).toBe("granted");
   await expect.poll(async () => page.content()).toMatch(/mc\.yandex\.ru\/metrika\/tag\.js/);
   const html = await page.content();
   expect(html).toMatch(/109683484/);
   await expect(page.locator('script#bess-google-gtag-loader')).toHaveCount(1);
-  await expect(page.locator('script#bess-google-gtag-config')).toHaveCount(1);
+  const commands = await page.evaluate(() => {
+    const queue = (window as Window & { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
+    return queue.filter(args => args[0] === "config").map(args => String(args[1]));
+  });
+  expect(commands.filter(id => id.startsWith("AW-"))).toHaveLength(1);
+  expect(new Set(commands).size).toBe(commands.length);
+  const tagUrl = await page.locator("script#bess-google-gtag-loader").getAttribute("src");
+  expect(commands).toContain(new URL(tagUrl!).searchParams.get("id"));
   await expect(page.locator('script#google-ads-gtag')).toHaveCount(0);
   await expect(page.locator('script#ga4')).toHaveCount(0);
   // A real UI click must enqueue the canonical event even with external collectors blocked.
