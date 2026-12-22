@@ -42,6 +42,16 @@ export function BrakesLocalContent() {
             układy z elektrycznym hamulcem postojowym i nietypowe konstrukcje wyceniamy indywidualnie.
             Ostateczny koszt potwierdzamy przed rozpoczęciem naprawy.
           </p>
+          <h2 className="mt-10 text-xl font-bold">Kiedy wystarczą klocki, a kiedy potrzebne są też tarcze?</h2>
+          <p className="mt-3 max-w-4xl leading-7 text-bm-copy">
+            Sam przebieg auta nie przesądza o wymianie tarcz. Sprawdzamy stan okładzin i powierzchni tarcz
+            oraz porównujemy ich grubość z minimum producenta. Przy wycenie podaj, czy chodzi o przód,
+            tył czy obie osie. Do doboru części przyda się VIN, a czasem także pomiar na samochodzie.
+          </p>
+          <p className="mt-3 max-w-4xl leading-7 text-bm-copy">
+            Sprawdź, co obejmuje <Link className="font-semibold underline underline-offset-4" href="/wymiana-tarcz-hamulcowych-warszawa">wymiana tarcz hamulcowych</Link>.
+            {" "}Jeśli auto ma czujniki zużycia klocków, przed naprawą ustalimy, czy trzeba je wymienić i ile kosztują.
+          </p>
           <h2 className="mt-10 text-xl font-bold">Czy można jechać z uszkodzonymi hamulcami?</h2>
           <p className="mt-3 max-w-4xl leading-7 text-bm-copy">
             Jeżeli pedał hamulca zachowuje się nieprawidłowo, pojawia się wyciek płynu

@@ -59,10 +59,10 @@ const GENERAL_FAQ: { q: LocalizedText; a: LocalizedText }[] = [
       uk: "Чи можу я залишитися і чекати під час обслуговування?",
     },
     a: {
-      pl: "Tak — mamy strefę oczekiwania z kawą i Wi-Fi. Wymiana oleju trwa ok. godziny, większość klientów zostaje na miejscu.",
-      ru: "Да — есть зона ожидания с кофе и Wi-Fi. Замена масла ~1 час, большинство клиентов остаются на месте.",
-      en: "Yes — we have a waiting area with coffee and Wi-Fi. The oil change takes about an hour, most customers stay in place.",
-      uk: "Так, є зона очікування з кавою та Wi-Fi. Заміна масла ~1 година, більшість клієнтів залишаються на місці.",
+      pl: "Tak — mamy strefę oczekiwania z kawą i Wi-Fi. Przy rezerwacji zapytaj o orientacyjny czas wybranej usługi.",
+      ru: "Да — есть зона ожидания с кофе и Wi-Fi. При записи уточните ориентировочную продолжительность выбранной услуги.",
+      en: "Yes — we have a waiting area with coffee and Wi-Fi. Ask about the estimated duration of your chosen service when booking.",
+      uk: "Так, є зона очікування з кавою та Wi-Fi. Під час запису уточніть орієнтовну тривалість обраної послуги.",
     },
   },
   {
@@ -75,7 +75,7 @@ const GENERAL_FAQ: { q: LocalizedText; a: LocalizedText }[] = [
     a: {
       pl: "Zależy od usługi — przy rezerwacji podajemy orientacyjny czas. Na stronie widzisz szacunek dla wybranej usługi.",
       ru: "Зависит от услуги — при записи называем ориентир. На странице есть оценка для выбранной услуги.",
-      en: "It depends on the service — we provide an approximate time when booking. On the page you can see the respect for the selected service.",
+      en: "It depends on the service — we provide an estimated duration when booking. See the page for the estimate for your chosen service.",
       uk: "Залежить від сервісу — під час запису ми називаємо орієнтир. На сторінці є оцінка обраної послуги.",
     },
   },
