@@ -1,3 +1,4 @@
+import { oilBrakePromoActive } from "./oil-brake-promo";
 import {
   getPriceItem,
   type PriceListItem,
@@ -72,6 +73,19 @@ export function buildCartLine(
             ? { grams100: q }
             : undefined,
   };
+}
+
+/** One complimentary check with an oil change. Never trust a browser-supplied price. */
+export function includedSuspensionIndex(ids: readonly (string | undefined)[], now = new Date()): number {
+  return ids.includes("oil_filter") && oilBrakePromoActive(now) ? ids.indexOf("suspension_diag") : -1;
+}
+
+export function priceOilBundle(lines: CartLine[], now = new Date()): CartLine[] {
+  const index = includedSuspensionIndex(lines.map(l => l.itemId), now);
+  if (index < 0 || lines[index]?.quantity !== 1) return lines;
+  return lines.map((line, i) => i === index
+    ? { ...line, unitPrice: 0, lineTotal: 0, isFree: true, priceFrom: false }
+    : line);
 }
 
 export function cartSubtotal(lines: CartLine[]): number {
