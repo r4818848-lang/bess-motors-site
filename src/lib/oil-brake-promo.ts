@@ -110,7 +110,7 @@ export function oilPromoMetaTitlePl(): string {
 }
 
 export function oilPromoMetaDescriptionPl(): string {
-  return `Wymiana oleju w Warszawie Włochach: ${BY_ID.oil_filter.nowZl} zł robocizna z kodem ${OIL_BRAKE_PROMO_CODE}. Materiały osobno po VIN. Oblicz koszt w kalkulatorze TO i umów wizytę.`;
+  return `Wymiana oleju – Warszawa Włochy: ${BY_ID.oil_filter.nowZl} zł robocizna z kodem ${OIL_BRAKE_PROMO_CODE}. Materiały osobno po VIN. Oblicz koszt w kalkulatorze TO i umów wizytę.`;
 }
 
 export const OIL_BRAKE_PROMO_VALID_UNTIL = "2026-12-31";

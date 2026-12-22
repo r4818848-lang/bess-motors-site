@@ -753,8 +753,8 @@ test("SEO 2026-11-18: strongest existing landing pages have local, honest snippe
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Okęcia.*wyważaniem.*Aleja Krakowska/);
 
   await page.goto("/wymiana-oleju");
-  await expect(page).toHaveTitle(/Wymiana oleju Warszawa.*80 zł robocizna/);
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Warszawa Włochy.*80 zł.*VIN/);
+  await expect(page).toHaveTitle(/Wymiana oleju i filtra Warszawa.*80 zł robocizna/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Warszawa Włochy.*80 zł.*kodem BessMotors.*Materiały osobno po VIN/);
 
   await page.goto("/wymiana-oleju-skrzynia-automatyczna-warszawa");
   await expect(page).toHaveTitle(/Wymiana oleju w skrzyni automatycznej Warszawa.*ATF i DSG/);
@@ -763,14 +763,14 @@ test("SEO 2026-11-18: strongest existing landing pages have local, honest snippe
   await expect(page.getByText("Nie oferujemy dynamicznej wymiany ATF.", { exact: false }).first()).toBeVisible();
 
   await page.goto("/blog/wymiana-rozrzadu-ile-trwa");
-  await expect(page).toHaveTitle(/Ile trwa wymiana rozrządu\? Pasek, łańcuch i termin odbioru/);
+  await expect(page).toHaveTitle(/Ile trwa wymiana rozrządu\? Zwykle 1–2 dni robocze/);
   await expect(page.locator("article h1")).toContainText("Ile trwa wymiana rozrządu?");
   await expect(page.locator("article")).toContainText("1–2 dni robocze");
   const timingCta = page.locator("article").getByRole("link", { name: "Wymiana rozrządu w Warszawie — wycena i termin" }).first();
   await expect(timingCta).toBeVisible();
   await expect(timingCta).toHaveAttribute("href", "/wymiana-rozrzadu-warszawa");
   await expect(page.locator("article").getByRole("link", { name: "Zadzwoń: +48 791 257 229", exact: true })).toHaveAttribute("href", "tel:+48791257229");
-  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute("content", /2026-12-09/);
+  await expect(page.locator('meta[property="article:modified_time"]')).toHaveAttribute("content", /2026-12-22/);
 });
 
 test("SEO 2026-11-18: sitemap lastmod is truthful and IndexNow host key is served", async ({ request }) => {
@@ -782,12 +782,14 @@ test("SEO 2026-11-18: sitemap lastmod is truthful and IndexNow host key is serve
   const response = await request.get("/sitemap.xml");
   expect(response.ok()).toBeTruthy();
   const xml = await response.text();
-  expect(xml).toMatch(/blog\/wymiana-rozrzadu-ile-trwa<\/loc>\s*<lastmod>2026-12-09/);
+  expect(xml).toMatch(/blog\/wymiana-rozrzadu-ile-trwa<\/loc>\s*<lastmod>2026-12-22/);
   expect(xml).toMatch(/wymiana-oleju-skrzynia-automatyczna-warszawa<\/loc>\s*<lastmod>2026-12-09/);
   expect(xml).toMatch(/\/hamulce<\/loc>/);
   expect(xml).not.toMatch(/\/hamulce-warszawa<\/loc>/);
   expect(xml).toContain("/oswietlenie-ambientowe-samochodu-warszawa");
-  expect(xml).toContain("/pranie-tapicerki-samochodowej-warszawa");
+  expect(xml).toMatch(/pranie-tapicerki-samochodowej-warszawa<\/loc>\s*<lastmod>2026-12-22/);
+  expect(xml).toMatch(/obszywanie-podsufitki-samochodowej-warszawa<\/loc>\s*<lastmod>2026-12-22/);
+  expect(xml).toMatch(/mechanik-warszawa-wlochy<\/loc>\s*<lastmod>2026-12-22/);
 });
 
 
