@@ -131,7 +131,7 @@ export function oilPromoMetaTitlePl(): string {
 
 export function oilPromoMetaDescriptionPl(): string {
   if (!oilBrakePromoActive()) return "Wymiana oleju i filtra w BESS MOTORS Warszawa Włochy. Materiały dobieramy po VIN i wyceniamy osobno.";
-  return `Wymiana oleju – Warszawa Włochy: ${BY_ID.oil_filter.nowZl} zł robocizna z kodem ${OIL_BRAKE_PROMO_CODE} do ${OIL_BRAKE_PROMO_DATE}. Olej i filtr osobno. Sprawdź koszt i umów wizytę.`;
+  return `Wymiana oleju – Warszawa Włochy: ${BY_ID.oil_filter.nowZl} zł robocizna z kodem ${OIL_BRAKE_PROMO_CODE} do ${OIL_BRAKE_PROMO_DATE}. Materiały osobno po VIN. Oblicz koszt w kalkulatorze TO.`;
 }
 
 
