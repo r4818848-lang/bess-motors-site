@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { OIL_BRAKE_PROMO_OFFERS, OIL_BRAKE_PROMO_VALID_UNTIL, oilBrakePromoActive, oilBrakePromoCatalogSchema, oilBrakePromoBookingNote } from "../src/lib/oil-brake-promo";
 import { readFileSync } from "node:fs";
 import { getSeoLandingPage } from "../src/lib/seo-landing-pages";
 import { pendingNoIndexSlugs, publicSitemapPaths, sitemapExcludedSlugs, sitemapLastModifiedFor } from "../src/lib/seo";
@@ -161,3 +162,16 @@ for (const [serviceId, slug] of [
 assert.match(localContent, /href="\/wymiana-tarcz-hamulcowych-warszawa"/);
 const extraServices = readFileSync("src/lib/seo-extra-service-pages.ts", "utf8");
 assert.doesNotMatch(extraServices, /Workshop in Italy|Warsaw Italy|Подвеска бесплатно|Когда міняти/);
+
+assert.equal(OIL_BRAKE_PROMO_VALID_UNTIL, "2027-01-31");
+assert.equal(oilBrakePromoActive(new Date("2026-12-31T23:00:00Z")), true);
+assert.equal(oilBrakePromoActive(new Date("2027-01-31T22:59:59Z")), true);
+assert.equal(oilBrakePromoActive(new Date("2027-01-31T23:00:00Z")), false);
+assert.deepEqual(OIL_BRAKE_PROMO_OFFERS.map(o => o.nowZl), [80, 100, 180, 140, 230]);
+for (const { item } of oilBrakePromoCatalogSchema("https://www.bess-motors.com").itemListElement) {
+  assert.equal(item.priceValidUntil, OIL_BRAKE_PROMO_VALID_UNTIL);
+}
+if (oilBrakePromoActive()) {
+  assert.match(oilBrakePromoBookingNote(["oil_filter"]) ?? "", /zawieszenia BEZPŁATNIE/);
+  assert.equal(oilBrakePromoBookingNote(["suspension_diag"]), null);
+}

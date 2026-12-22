@@ -1,7 +1,7 @@
 /** BESS MOTORS — официальный прайс (плакат + онлайн-запись) */
 
 import { SITE_PROMO_PERCENT } from "@/lib/promo-codes";
-import { getOilBrakePromoOffer } from "@/lib/oil-brake-promo";
+import { getOilBrakePromoOffer, oilBrakePromoActive } from "@/lib/oil-brake-promo";
 
 export type PriceCategoryId =
   | "diagnostic"
@@ -1833,6 +1833,7 @@ const priceListItemsCatalog: PriceListItem[] = [
 function withSitePromoCatalogItem(item: PriceListItem): PriceListItem {
   const special = getOilBrakePromoOffer(item.id);
   if (special) {
+    if (!oilBrakePromoActive()) return { ...item, basePrice: special.wasZl, priceFrom: false };
     return {
       ...item,
       basePrice: special.nowZl,

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { OIL_BRAKE_PROMO_DATE, oilBrakePromoActive } from "@/lib/oil-brake-promo";
 import { OilBrakePromoBanner } from "@/components/home/OilBrakePromoBanner";
 import { FreeSuspensionPromoBanner } from "@/components/home/FreeSuspensionPromoBanner";
 import { TirePromoBanner } from "@/components/home/TirePromoBanner";
@@ -18,14 +19,12 @@ export default function PromocjePage() {
         : locale === "uk"
           ? "Акції BESS MOTORS"
           : "Promocje BESS MOTORS";
-  const intro =
-    locale === "ru"
-      ? "Замена масла 80 zł + диагностика подвески бесплатно при замене масла. Тормоза по коду BessMotors."
-      : locale === "en"
-        ? "Oil change 80 PLN + free suspension check with the oil change. Brakes with code BessMotors."
-        : locale === "uk"
-          ? "Заміна оливи 80 zł + діагностика підвіски безкоштовно при заміні оливи. Гальма за кодом BessMotors."
-          : "Wymiana oleju 80 zł + diagnostyka zawieszenia gratis przy wymianie oleju. Hamulce z kodem BessMotors.";
+  const intro = {
+    pl: `Z kodem BessMotors do ${OIL_BRAKE_PROMO_DATE} wymiana oleju i filtra kosztuje 80 zł za robociznę. Kontrola zawieszenia jest w cenie tej usługi. Olej i filtr płatne osobno. Kod obejmuje też wymianę klocków i tarcz.`,
+    ru: `До ${OIL_BRAKE_PROMO_DATE} по коду BessMotors работа по замене масла и фильтра стоит 80 zł. Проверка подвески включена. Масло и фильтр оплачиваются отдельно. Код также действует на замену колодок и дисков.`,
+    en: `Use code BessMotors through ${OIL_BRAKE_PROMO_DATE} for oil and filter change labour at 80 zł, including a suspension check. Oil and filter cost extra. The code also covers brake pads and discs.`,
+    uk: `До ${OIL_BRAKE_PROMO_DATE} за кодом BessMotors робота із заміни оливи та фільтра коштує 80 zł. Перевірка підвіски входить у вартість. Олива та фільтр оплачуються окремо. Код також діє на заміну колодок і дисків.`,
+  }[locale];
 
   return (
     <div className="pt-28 pb-20">
@@ -33,7 +32,7 @@ export default function PromocjePage() {
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bm-red">BESS MOTORS</p>
         <h1 className="mt-3 font-display text-4xl font-bold uppercase text-white">{title}</h1>
         <div className="mt-4 h-1 w-16 bg-bm-red" />
-        <p className="mt-4 max-w-2xl text-bm-muted">{intro}</p>
+        {oilBrakePromoActive() && <p className="mt-4 max-w-2xl text-bm-muted">{intro}</p>}
         <BookingLink trackSource="promocje_page" className="btn-primary mt-6 inline-flex">
           {t.nav.booking}
         </BookingLink>

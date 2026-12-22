@@ -7,6 +7,8 @@ import { getPriceItem } from "@/lib/price-list";
 import {
   FREE_SUSPENSION_DIAG,
   getOilBrakePromoOffer,
+  warsawBusinessDate,
+  oilBrakePromoActive,
   OIL_BRAKE_PROMO_CODE,
   OIL_BRAKE_PROMO_VALID_UNTIL,
   OIL_CHANGE_PROMO_BOOKING_ITEMS,
@@ -40,7 +42,7 @@ export type ServicePriceRecord = {
 };
 
 function todayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10);
+  return warsawBusinessDate();
 }
 
 export function isPromoActive(start?: string, end?: string, today = todayIsoDate()): boolean {
@@ -169,7 +171,7 @@ export function oilLabourWasZl(): number {
 }
 
 export function oilChangeBookingItems(): string[] {
-  return [...OIL_CHANGE_PROMO_BOOKING_ITEMS];
+  return oilBrakePromoActive() ? [...OIL_CHANGE_PROMO_BOOKING_ITEMS] : ["oil_filter"];
 }
 
 export function acFromPriceDisplayZl(): number {

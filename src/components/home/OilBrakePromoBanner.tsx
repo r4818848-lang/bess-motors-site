@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { BookingLink } from "@/components/analytics/BookingLink";
 import { PromoPriceDisplay } from "@/components/pricing/PromoPriceDisplay";
 import {
+  oilBrakePromoActive,
   OIL_BRAKE_PROMO_CODE,
   OIL_BRAKE_PROMO_OFFERS,
   OIL_CHANGE_PROMO_BOOKING_ITEMS,
@@ -17,6 +18,7 @@ import { buildBookingUrl } from "@/lib/booking-url";
 
 export function OilBrakePromoBanner() {
   const { t } = useI18n();
+  if (!oilBrakePromoActive()) return null;
   const p = t.oilBrakePromo;
   const oilPackageHref = buildBookingUrl([...OIL_CHANGE_PROMO_BOOKING_ITEMS]);
 

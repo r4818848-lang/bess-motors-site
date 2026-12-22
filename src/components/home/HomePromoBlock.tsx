@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { BookingLink } from "@/components/analytics/BookingLink";
 import {
   OIL_BRAKE_PROMO_CODE,
+  OIL_BRAKE_PROMO_DATE,
   OIL_BRAKE_PROMO_OFFERS,
   OIL_CHANGE_PROMO_BOOKING_ITEMS,
 } from "@/lib/oil-brake-promo";
@@ -13,7 +14,7 @@ import { isPromoActive, OIL_BRAKE_PROMO_VALID_UNTIL } from "@/lib/service-prices
 
 /** Single oil promo block — 80 zł labour + free suspension (Final Polish v3 §2/§10) */
 export function HomePromoBlock() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const h = t.homeLead;
   const oil = OIL_BRAKE_PROMO_OFFERS.find((o) => o.id === "oil_filter")!;
 
@@ -27,7 +28,7 @@ export function HomePromoBlock() {
     >
       <div className="mx-auto max-w-7xl px-4 lg:px-8 py-8 sm:py-10">
         <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] text-bm-red mb-2 sm:mb-3">
-          {h.offerBadge} · {OIL_BRAKE_PROMO_CODE}
+          {h.offerBadge} · {OIL_BRAKE_PROMO_CODE} · {locale === "pl" ? "do" : locale === "en" ? "through" : "до"} <time dateTime={OIL_BRAKE_PROMO_VALID_UNTIL}>{OIL_BRAKE_PROMO_DATE}</time>
         </p>
 
         <div className="grid lg:grid-cols-[1fr_auto] gap-6 lg:gap-10 items-center">

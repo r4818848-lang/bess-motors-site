@@ -2,6 +2,21 @@ import { SITE_PROMO_DISPLAY } from "@/lib/promo-codes";
 
 /** Fixed labour promo — code BessMotors. Oil & brakes. */
 export const OIL_BRAKE_PROMO_CODE = SITE_PROMO_DISPLAY;
+export const OIL_BRAKE_PROMO_VALID_UNTIL = "2027-01-31";
+export const OIL_BRAKE_PROMO_DATE = OIL_BRAKE_PROMO_VALID_UNTIL.split("-").reverse().join(".");
+
+const warsawDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit",
+});
+
+export function warsawBusinessDate(now = new Date()): string {
+  return warsawDate.format(now);
+}
+
+export function oilBrakePromoActive(now = new Date()): boolean {
+  return warsawBusinessDate(now) <= OIL_BRAKE_PROMO_VALID_UNTIL;
+}
+
 
 export type OilBrakePromoId =
   | "oil_filter"
@@ -57,7 +72,7 @@ const BY_ID = Object.fromEntries(
 ) as Record<OilBrakePromoId, OilBrakePromoOffer>;
 
 export function isOilBrakePromoItem(id: string): id is OilBrakePromoId {
-  return id in BY_ID;
+  return Object.prototype.hasOwnProperty.call(BY_ID, id);
 }
 
 export function getOilBrakePromoOffer(id: string): OilBrakePromoOffer | undefined {
@@ -80,6 +95,7 @@ export const OIL_CHANGE_PROMO_BOOKING_ITEMS = [
 
 /** Comment line for CRM / Telegram when client books promo services */
 export function oilBrakePromoBookingNote(itemIds: string[]): string | null {
+  if (!oilBrakePromoActive()) return null;
   const hasOil = itemIds.includes("oil_filter");
   const hit = itemIds.some((id) => isOilBrakePromoItem(id));
   if (!hit && !hasOil) return null;
@@ -90,30 +106,35 @@ export function oilBrakePromoBookingNote(itemIds: string[]): string | null {
 }
 
 export function oilBrakePromoMetaTitlePl(): string {
+  if (!oilBrakePromoActive()) return "Wymiana oleju i serwis hamulców w Warszawie";
   return `Wymiana oleju 80 zł · zawieszenie gratis przy oleju — kod ${OIL_BRAKE_PROMO_CODE} Warszawa`;
 }
 
 export function oilBrakePromoMetaDescriptionPl(): string {
+  if (!oilBrakePromoActive()) return "Sprawdź koszt wymiany oleju i serwisu hamulców w BESS MOTORS Warszawa Włochy.";
   return `Promocja kod ${OIL_BRAKE_PROMO_CODE}: wymiana oleju i filtra 80 zł (było 150) + bezpłatna diagnostyka zawieszenia przy wymianie oleju. Klocki od 100 zł. BESS MOTORS Warszawa Włochy.`;
 }
 
 export function brakesPromoMetaTitlePl(): string {
-  return `Hamulce Warszawa — klocki od 100 zł`;
+  return oilBrakePromoActive() ? "Hamulce Warszawa — klocki od 100 zł" : "Wymiana klocków i tarcz hamulcowych Warszawa";
 }
 
 export function brakesPromoMetaDescriptionPl(): string {
-  return `Hamulce Warszawa Włochy: wymiana klocków i tarcz. Robocizna klocków od 100 zł z kodem ${OIL_BRAKE_PROMO_CODE}. BESS MOTORS, Aleja Krakowska 48/52. Umów wizytę.`;
+  if (!oilBrakePromoActive()) return "Wymiana klocków i tarcz w Warszawie, al. Krakowska 48/52. Sprawdź ceny robocizny i umów wizytę.";
+  return `Hamulce Warszawa Włochy: wymiana klocków i tarcz. Robocizna klocków od 100 zł z kodem ${OIL_BRAKE_PROMO_CODE} do ${OIL_BRAKE_PROMO_DATE}. Al. Krakowska 48/52.`;
 }
 
 export function oilPromoMetaTitlePl(): string {
+  if (!oilBrakePromoActive()) return "Wymiana oleju i filtra Warszawa Włochy";
   return `Wymiana oleju i filtra Warszawa — ${BY_ID.oil_filter.nowZl} zł robocizna`;
 }
 
 export function oilPromoMetaDescriptionPl(): string {
-  return `Wymiana oleju – Warszawa Włochy: ${BY_ID.oil_filter.nowZl} zł robocizna z kodem ${OIL_BRAKE_PROMO_CODE}. Materiały osobno po VIN. Oblicz koszt w kalkulatorze TO i umów wizytę.`;
+  if (!oilBrakePromoActive()) return "Wymiana oleju i filtra w BESS MOTORS Warszawa Włochy. Materiały dobieramy po VIN i wyceniamy osobno.";
+  return `Wymiana oleju – Warszawa Włochy: ${BY_ID.oil_filter.nowZl} zł robocizna z kodem ${OIL_BRAKE_PROMO_CODE} do ${OIL_BRAKE_PROMO_DATE}. Olej i filtr osobno. Sprawdź koszt i umów wizytę.`;
 }
 
-export const OIL_BRAKE_PROMO_VALID_UNTIL = "2026-12-31";
+
 
 const OFFER_NAMES_PL: Record<OilBrakePromoId, string> = {
   oil_filter: "Wymiana oleju i filtra oleju",

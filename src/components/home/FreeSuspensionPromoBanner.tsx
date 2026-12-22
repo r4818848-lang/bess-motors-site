@@ -5,6 +5,7 @@ import { ChevronRight, Gauge } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { BookingLink } from "@/components/analytics/BookingLink";
 import {
+  oilBrakePromoActive,
   FREE_SUSPENSION_DIAG,
   OIL_CHANGE_PROMO_BOOKING_ITEMS,
 } from "@/lib/oil-brake-promo";
@@ -13,6 +14,7 @@ import { buildBookingUrl } from "@/lib/booking-url";
 /** Free suspension only with oil change — points clients to the oil package */
 export function FreeSuspensionPromoBanner() {
   const { t } = useI18n();
+  if (!oilBrakePromoActive()) return null;
   const h = t.homeLead;
 
   return (
