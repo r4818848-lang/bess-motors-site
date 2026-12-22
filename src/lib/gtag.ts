@@ -1,4 +1,4 @@
-import { analyticsConsentGranted } from "@/lib/analytics-consent";
+import { googleMeasurementAllowed } from "@/lib/analytics-consent";
 
 type GtagFn = (...args: unknown[]) => void;
 
@@ -43,7 +43,7 @@ export function safeGtagEventParams(event: string, params?: Record<string, unkno
 }
 
 export function fireGtag(event: string, params?: Record<string, unknown>): void {
-  if (!analyticsConsentGranted()) return;
+  if (!googleMeasurementAllowed()) return;
   const gtag = getGtag();
   if (!gtag) return;
   const safe = safeGtagEventParams(event, params);

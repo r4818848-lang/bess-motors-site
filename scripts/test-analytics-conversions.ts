@@ -3,6 +3,43 @@ import { readFileSync } from "node:fs";
 import { publicAnalyticsParams, safeGtagEventParams } from "../src/lib/gtag";
 import { planThankYouConversions, conversionDedupeKey, claimConversionSlot } from "../src/lib/conversion-count";
 
+import { googleMeasurementAllowed, isWorkshopHost, readAnalyticsConsent } from "../src/lib/analytics-consent";
+import { configureGoogleMeasurement } from "../src/lib/google-measurement";
+
+for (const host of ["127.0.0.1", "localhost", "bess-motors-site.vercel.app", "www.bess-motors.com.invalid", "crm.bess-motors.com"]) {
+  assert.equal(isWorkshopHost(host), false, host);
+}
+for (const host of ["www.bess-motors.com", "bess-motors.com"]) assert.ok(isWorkshopHost(host));
+assert.equal(readAnalyticsConsent({ getItem: () => "denied" }), "denied");
+assert.equal(readAnalyticsConsent({ getItem: () => "granted" }), "granted");
+assert.equal(readAnalyticsConsent({ getItem: () => { throw new Error("storage blocked"); } }), "unknown");
+const mockStorage = { getItem: () => "denied" };
+const mockLocation = { hostname: "www.bess-motors.com" };
+assert.equal(googleMeasurementAllowed(), false);
+try {
+  Object.defineProperty(globalThis, "window", { value: { location: mockLocation }, configurable: true });
+  Object.defineProperty(globalThis, "localStorage", { value: mockStorage, configurable: true });
+  assert.equal(googleMeasurementAllowed(), false);
+  mockStorage.getItem = () => "granted";
+  assert.equal(googleMeasurementAllowed(), true);
+  mockLocation.hostname = "127.0.0.1";
+  assert.equal(googleMeasurementAllowed(), false);
+} finally {
+  Reflect.deleteProperty(globalThis, "window");
+  Reflect.deleteProperty(globalThis, "localStorage");
+}
+const measured: unknown[][] = [];
+const configured = new Set<string>();
+for (let mount = 0; mount < 2; mount++) {
+  configureGoogleMeasurement((...args) => { measured.push(args); }, "G-EXAMPLE123", "AW-1234567", configured);
+}
+assert.equal(measured.length, 3);
+assert.equal(measured[0]?.[0], "js");
+assert.deepEqual(measured.slice(1), [
+  ["config", "G-EXAMPLE123", { send_page_view: true }],
+  ["config", "AW-1234567"],
+]);
+
 const sample = { phone: "+48791257229", vin: "WAUZZZ12345678901", email: "name@example.com", content_name: "booking_header", source: "site", misc: "1234567890" };
 assert.deepEqual(publicAnalyticsParams(sample), { content_name: "booking_header", source: "site" });
 assert.deepEqual(safeGtagEventParams("click_phone", sample), { content_name: "booking_header", source: "site" });
