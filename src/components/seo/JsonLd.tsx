@@ -6,7 +6,7 @@ import {
   schemaGeoCoordinates,
 } from "@/lib/seo-local";
 import { businessAggregateRatingSchema } from "@/lib/seo-business-rating";
-import { oilBrakePromoCatalogSchema } from "@/lib/oil-brake-promo";
+import { oilBrakePromoActive, oilBrakePromoCatalogSchema } from "@/lib/oil-brake-promo";
 import { gbpPhotoUrls } from "@/lib/google-business-facts";
 import { businessOpeningHoursSpecification } from "@/lib/businessConfig";
 
@@ -61,7 +61,7 @@ export function JsonLd() {
     business.aggregateRating = aggregateRating;
   }
 
-  business.hasOfferCatalog = oilBrakePromoCatalogSchema(siteUrl);
+  if (oilBrakePromoActive()) business.hasOfferCatalog = oilBrakePromoCatalogSchema(siteUrl);
 
   const data = {
     "@context": "https://schema.org",

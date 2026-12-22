@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { GoogleMeasurementTags } from "@/components/analytics/GoogleMeasurementTags";
 import { GoogleTagManagerBody, GoogleTagManagerHead } from "@/components/analytics/GoogleTagManager";
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
-import { ANALYTICS_CONSENT_EVENT, analyticsConsentGranted } from "@/lib/analytics-consent";
+import { ANALYTICS_CONSENT_EVENT, analyticsConsentGranted, googleMeasurementAllowed } from "@/lib/analytics-consent";
 import { META_PIXEL_ID, metaPixelInitScript } from "@/lib/meta-pixel";
 
 /**
@@ -26,9 +26,13 @@ export function OptionalAnalytics() {
   return (
     <>
       <YandexMetrika />
-      <GoogleTagManagerHead />
-      <GoogleTagManagerBody />
-      <GoogleMeasurementTags />
+      {googleMeasurementAllowed() && (
+        <>
+          <GoogleMeasurementTags />
+          <GoogleTagManagerHead />
+          <GoogleTagManagerBody />
+        </>
+      )}
       {META_PIXEL_ID ? (
         <script dangerouslySetInnerHTML={{ __html: metaPixelInitScript(META_PIXEL_ID) }} />
       ) : null}

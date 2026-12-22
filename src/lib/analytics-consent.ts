@@ -8,9 +8,9 @@ export type AnalyticsConsent = "granted" | "denied" | "unknown";
 type ConsentStorage = { getItem(key: string): string | null };
 
 export function readAnalyticsConsent(storage?: ConsentStorage | null): AnalyticsConsent {
-  const store = storage ?? (typeof localStorage === "undefined" ? null : localStorage);
-  if (!store) return "unknown";
   try {
+    const store = storage ?? (typeof localStorage === "undefined" ? null : localStorage);
+    if (!store) return "unknown";
     const value = store.getItem(ANALYTICS_CONSENT_KEY);
     if (value === "granted" || value === "denied") return value;
     return "unknown";
@@ -21,4 +21,13 @@ export function readAnalyticsConsent(storage?: ConsentStorage | null): Analytics
 
 export function analyticsConsentGranted(storage?: ConsentStorage | null): boolean {
   return readAnalyticsConsent(storage) === "granted";
+}
+
+/** Never send local development, tests or preview visits to the workshop's Google property. */
+export function isWorkshopHost(hostname: string): boolean {
+  return hostname === "www.bess-motors.com" || hostname === "bess-motors.com";
+}
+
+export function googleMeasurementAllowed(): boolean {
+  return typeof window !== "undefined" && isWorkshopHost(window.location.hostname) && analyticsConsentGranted();
 }

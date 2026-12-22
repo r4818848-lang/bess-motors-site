@@ -9,6 +9,7 @@ import {
   acRepairMetaTitlePl,
 } from "@/lib/ac-recharge-promo-seo";
 import {
+  oilBrakePromoActive,
   oilPromoMetaTitlePl,
   oilPromoMetaDescriptionPl,
   brakesPromoMetaTitlePl,
@@ -56,8 +57,8 @@ export const seoLandingPages: SeoLandingPage[] = [
   {
     slug: "wymiana-oleju",
     title: "Wymiana Oleju",
-    line1: "Wymiana oleju i filtra — 80 zł za robociznę z kodem BessMotors",
-    line2: "Olej i filtr dobieramy po VIN · kontrola zawieszenia w cenie usługi",
+    line1: oilBrakePromoActive() ? "Wymiana oleju i filtra — 80 zł za robociznę z kodem BessMotors" : "Wymiana oleju i filtra w Warszawie",
+    line2: oilBrakePromoActive() ? "Olej i filtr dobieramy po VIN · kontrola zawieszenia w cenie usługi" : "Dobór oleju i filtra po VIN",
     metaTitle: oilPromoMetaTitlePl(),
     metaDescription: oilPromoMetaDescriptionPl(),
     serviceId: "oil",
@@ -66,8 +67,8 @@ export const seoLandingPages: SeoLandingPage[] = [
   {
     slug: "hamulce",
     title: "Serwis Hamulców",
-    line1: "Klocki od 100 zł — kod BessMotors",
-    line2: "Tarcze + klocki od 180 zł",
+    line1: oilBrakePromoActive() ? "Klocki od 100 zł — kod BessMotors" : "Wymiana klocków hamulcowych",
+    line2: oilBrakePromoActive() ? "Tarcze + klocki od 180 zł" : "Wycena tarcz i klocków po VIN",
     metaTitle: brakesPromoMetaTitlePl(),
     metaDescription: brakesPromoMetaDescriptionPl(),
     serviceId: "brakePads",

@@ -4,12 +4,13 @@ import Link from "next/link";
 import { ChevronRight, Droplets, Tag } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { BookingLink } from "@/components/analytics/BookingLink";
-import { OIL_BRAKE_PROMO_CODE } from "@/lib/oil-brake-promo";
+import { oilBrakePromoActive, OIL_BRAKE_PROMO_CODE } from "@/lib/oil-brake-promo";
 import { buildBookingUrl } from "@/lib/booking-url";
 
 /** Sticky oil/brake promo — homepage, below header (always visible) */
 export function OilBrakePromoBar() {
   const { t } = useI18n();
+  if (!oilBrakePromoActive()) return null;
   const p = t.oilBrakePromo;
 
   return (
