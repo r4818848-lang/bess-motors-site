@@ -120,6 +120,17 @@ export const SEO_LANDING_SLUG_PROFILES: Record<string, SlugLandingProfile> = {
     galleryTags: ["zawies", "wahacz", "audi", "подвеск", "рычаг"],
   },
   "wymiana-oleju": {
+    faqExtra: [
+      {
+        q: L("Ile kosztuje wymiana oleju i filtrów w Warszawie?", "Сколько стоит замена масла и фильтров в Варшаве?", "How much does an oil and filter change cost in Warsaw?", "Скільки коштує заміна оливи та фільтрів у Варшаві?"),
+        a: L(
+          "Robociznę wymiany oleju i filtra oleju podajemy w cenniku. Olej, filtr i ewentualne dodatkowe filtry (powietrza, kabinowy, paliwa) wyceniamy osobno. Kalkulator TO pozwala oszacować wybrane prace; pełną kwotę z częściami potwierdzamy po VIN przed wizytą.",
+          "Стоимость работы указана в прайсе. Масло, масляный фильтр и дополнительные фильтры (воздушный, салонный, топливный) считаются отдельно. Калькулятор ТО помогает оценить работы; итог с материалами подтверждаем по VIN до визита.",
+          "Oil and oil-filter labour is listed in our price list. Oil, the oil filter and optional air, cabin or fuel filters are quoted separately. The maintenance calculator estimates selected work; we confirm the total including materials by VIN before your visit.",
+          "Вартість роботи вказана в прайсі. Оливу, масляний фільтр та додаткові фільтри (повітряний, салонний, паливний) оцінюємо окремо. Калькулятор ТО допомагає оцінити роботи; повну суму з матеріалами підтверджуємо за VIN до візиту."
+        ),
+      },
+    ],
     faqDuration: L("Wymiana oleju i filtra: ok. 1 godziny.", "Замена масла: около 1 часа.", "Oil and filter change: approx. 1 hour.", "Заміна масла: близько 1 години."),
     galleryTags: ["olej", "oil", "масл"],
     education: [
@@ -133,7 +144,7 @@ export const SEO_LANDING_SLUG_PROFILES: Record<string, SlugLandingProfile> = {
         body: L(
           "Szukasz gdzie wymienić olej w Warszawie? W BESS MOTORS (Włochy, Aleja Krakowska) robocizna wymiany oleju i filtra to 80 zł zamiast 150 zł — kod BessMotors przy zapisie. Przy wymianie oleju diagnostyka zawieszenia gratis. Olej i filtr dobieramy pod VIN (materiały osobno).",
           "Где поменять масло в Варшаве? В BESS MOTORS (Włochy) работа по замене масла и фильтра — 80 zł вместо 150 zł по коду BessMotors. При замене масла диагностика подвески бесплатно. Масло и фильтр под VIN (материалы отдельно).",
-          "Looking for a place to change oil in Warsaw? At BESS MOTORS (Italy, Aleja Krakowska), the labor of changing the oil and filter is PLN 80 instead of PLN 150 — BessMotors code when saving. When changing the oil, the suspension diagnosis is free of charge. The oil and filter are selected under the Vin (materials separately).",
+          "Looking for a place to change oil in Warsaw? At BESS MOTORS (Włochy, Aleja Krakowska), oil and oil-filter replacement labour is PLN 80 instead of PLN 150 with the BessMotors booking code. A suspension check is included with the oil change. We select the oil and filter by VIN (materials charged separately).",
           "Де поміняти масло у Варшаві? У BESS MOTORS (Влохи) робота з заміни масла та фільтра становить 80 злотих замість 150 злотих відповідно до кодексу BessMotors. При заміні масла діагностика підвіски проводиться безкоштовно. Масло та фільтр під VIN (матеріали окремо)."
         ),
       },
@@ -156,7 +167,7 @@ export const SEO_LANDING_SLUG_PROFILES: Record<string, SlugLandingProfile> = {
         ),
       },
       {
-        title: L("Wymiana oleju Warszawa Włochy / Okęcie", "Замена масла Варшава Włochy", "Oil change Warsaw Italy / Okęcie", "Заміна масла Варшава Влохи"),
+        title: L("Wymiana oleju Warszawa Włochy / Okęcie", "Замена масла Варшава Włochy", "Oil change Warsaw Włochy / Okęcie", "Заміна масла Варшава Влохи"),
         body: L(
           "Dogodny dojazd: Aleja Krakowska 48/52, ok. 5 min od Okęcia i lotniska. Parking przy serwisie. Pn–Pt 9:00–18:00, Sb 9:00–14:00. Zapis online 24/7 na /wymiana-oleju lub telefon +48 791 257 229.",
           "Удобный подъезд: Aleja Krakowska 48/52, ~5 мин от Okęcie. Парковка у сервиса. Пн–Пт 9:00–18:00, Сб 9:00–14:00. Онлайн-запись 24/7.",
@@ -579,14 +590,31 @@ export const SEO_LANDING_SLUG_PROFILES: Record<string, SlugLandingProfile> = {
   },
   bmw: {
     bookServiceId: "diagnostic",
+    price: {
+      fromZl: 0,
+      priceFrom: false,
+      materialsExtra: false,
+      note: L("Koszt serwisu BMW zależy od zakresu, silnika i części. Wyceniamy diagnostykę, robociznę i materiały oddzielnie; potwierdzamy kwotę przed pracą.", "Стоимость обслуживания BMW зависит от работ, двигателя и деталей. Диагностику, работы и материалы считаем отдельно; сумму согласовываем до ремонта.", "BMW service cost depends on scope, engine and parts. We quote diagnostics, labour and materials separately and agree the cost before work.", "Вартість сервісу BMW залежить від робіт, двигуна та деталей. Діагностику, роботи й матеріали оцінюємо окремо; суму погоджуємо до ремонту."),
+      includes: [
+        L("Wstępna ocena zakresu po VIN", "Предварительная оценка по VIN", "Initial scope assessment by VIN", "Попередня оцінка за VIN"),
+        L("Dobór części do wersji pojazdu", "Подбор деталей по версии авто", "Parts matched to vehicle version", "Підбір деталей за версією авто"),
+        L("Wycena przed rozpoczęciem naprawy", "Смета до начала ремонта", "Estimate before repair starts", "Кошторис до початку ремонту"),
+      ],
+    },
+    steps: [
+      { title: L("Zgłoszenie i dane BMW", "Заявка и данные BMW", "BMW inquiry and vehicle details", "Заявка та дані BMW"), description: L("Podaj model, rocznik, VIN, przebieg i objawy lub zakres planowanego przeglądu.", "Укажите модель, год, VIN, пробег и симптомы или желаемый объём ТО.", "Provide the model, year, VIN, mileage and symptoms or planned maintenance.", "Вкажіть модель, рік, VIN, пробіг і симптоми або заплановане ТО.") },
+      { title: L("Sprawdzenie auta", "Проверка автомобиля", "Vehicle inspection", "Перевірка автомобіля"), description: L("Ustalamy przyczynę zgłoszonego problemu i wymagany zakres prac; diagnostykę dobieramy do objawów.", "Определяем причину проблемы и объём работ; диагностику выбираем по симптомам.", "We assess the reported issue and scope, selecting diagnostics appropriate to the symptoms.", "З'ясовуємо причину проблеми й обсяг робіт; діагностика залежить від симптомів.") },
+      { title: L("Wycena części i robocizny", "Смета запчастей и работ", "Parts and labour estimate", "Кошторис запчастин і робіт"), description: L("Dobieramy części do wersji pojazdu i uzgadniamy koszt oraz termin przed naprawą.", "Подбираем детали по комплектации и согласовываем стоимость и срок до ремонта.", "We match parts to the vehicle specification and agree the cost and timing before repair.", "Підбираємо деталі за версією авто та погоджуємо ціну і термін до ремонту.") },
+      { title: L("Serwis i odbiór", "Обслуживание и выдача", "Service and collection", "Обслуговування та видача"), description: L("Wykonujemy uzgodnione prace, sprawdzamy efekt i omawiamy przy odbiorze wykonany zakres.", "Выполняем согласованные работы, проверяем результат и обсуждаем их при выдаче.", "We carry out the agreed work, check the result and explain what was done at collection.", "Виконуємо погоджені роботи, перевіряємо результат і пояснюємо обсяг під час видачі.") },
+    ],
     education: [
       {
         title: L("Niezależny serwis BMW w BESS MOTORS", "Независимый сервис BMW", "Independent BMW Service at BESS MOTORS", "Незалежна служба BMW"),
         body: L(
-          "Zaawansowana diagnostyka, oleje Longlife, hamulce, zawieszenie i elektryka. Znamy typowe usterki N47, B48, xDrive. Nie jesteśmy dealerem BMW.",
-          "Диагностика, масла Longlife, тормоза, подвеска. Знаем N47, B48, xDrive. Мы не дилер BMW.",
-          "Advanced diagnostics, Longlife oils, brakes, suspension and electrics. We know the typical N47, B48, xDrive faults. We are not a BMW dealer.",
-          "Діагностика, олії Longlife, гальма, підвіска. Ми знаємо N47, B48, xDrive. Ми не є дилером BMW."
+          "Zaawansowana diagnostyka, oleje Longlife, hamulce, zawieszenie i elektryka. Zakres napraw silnika i układu napędowego ustalamy po sprawdzeniu wersji auta. Nie jesteśmy ASO BMW.",
+          "Диагностика, масла Longlife, тормоза, подвеска. Объём ремонта двигателя и трансмиссии определяем по версии автомобиля. Мы не официальный сервис BMW.",
+          "Advanced diagnostics, Longlife oils, brakes, suspension and electrics. Engine and drivetrain repair scope depends on the vehicle version. We are not an authorised BMW service centre.",
+          "Діагностика, оливи Longlife, гальма, підвіска. Обсяг ремонту двигуна та трансмісії визначаємо за версією авто. Ми не авторизований сервіс BMW."
         ),
       },
       {
@@ -602,8 +630,16 @@ export const SEO_LANDING_SLUG_PROFILES: Record<string, SlugLandingProfile> = {
     faqExtra: [
       BRAND_INDEPENDENT_FAQ,
       {
-        q: L("Czy serwisujecie wszystkie modele BMW?", "Все ли модели BMW?", "Do you service all BMW models?", "Чи всі моделі BMW?"),
-        a: L("Tak — od serii 1 do X5/X6, diesel i benzyna.", "Да — от 1-й серии до X5/X6, дизель и бензин.", "Yes — from series 1 to X5/X6, diesel and petrol.", "Так — від 1 серії до X5/X6, дизельні та бензинові."),
+        q: L("Ile kosztuje naprawa BMW w Warszawie?", "Сколько стоит ремонт BMW в Варшаве?", "How much does BMW repair cost in Warsaw?", "Скільки коштує ремонт BMW у Варшаві?"),
+        a: L("Cena zależy od modelu, silnika i zakresu naprawy. Wstępną wycenę robocizny i części przygotowujemy po VIN; przy usterce najpierw ustalamy potrzebną diagnostykę. Nie ma jednej ceny za serwis wszystkich BMW.", "Цена зависит от модели, двигателя и работ. Предварительную смету работ и деталей составляем по VIN, при неисправности сначала определяем нужную диагностику. Единой цены для всех BMW нет.", "The price depends on model, engine and work required. We quote labour and parts by VIN; for a fault we first establish the necessary diagnostics. There is no single price for every BMW.", "Ціна залежить від моделі, двигуна та робіт. Попередній кошторис роботи й деталей готуємо за VIN, а при несправності спочатку визначаємо потрібну діагностику. Єдиної ціни для всіх BMW немає."),
+      },
+      {
+        q: L("Czy wykonujecie diagnostykę BMW oraz wymianę rozrządu?", "Делаете диагностику BMW и замену ГРМ?", "Do you offer BMW diagnostics and timing system replacement?", "Чи виконуєте діагностику BMW і заміну ГРМ?"),
+        a: L("Tak, zakres diagnostyki dobieramy do objawów. Wymianę paska lub łańcucha rozrządu wyceniamy po ustaleniu silnika i numeru VIN. Sam kod błędu nie przesądza o przyczynie usterki.", "Да, объём диагностики зависит от симптомов. Замену ремня или цепи ГРМ оцениваем после определения двигателя и VIN. Сам код ошибки не определяет причину неисправности.", "Yes; diagnostics depend on the symptoms. Timing belt or chain replacement is quoted once we confirm the engine and VIN. A fault code alone does not establish the cause.", "Так; обсяг діагностики залежить від симптомів. Заміну ременя або ланцюга ГРМ оцінюємо після уточнення двигуна та VIN. Сам код помилки не встановлює причину несправності."),
+      },
+      {
+        q: L("Jakie modele BMW obsługujecie?", "Какие модели BMW обслуживаете?", "Which BMW models do you service?", "Які моделі BMW обслуговуєте?"),
+        a: L("Obsługujemy m.in. auta serii 1, 3, 5 i modele X z silnikami benzynowymi i Diesla. Możliwość konkretnej naprawy sprawdzamy po VIN i zakresie zgłoszenia.", "Обслуживаем, в частности, BMW 1, 3, 5 серий и модели X с бензиновыми и дизельными моторами. Возможность конкретного ремонта проверяем по VIN и запросу.", "We work on, among others, 1, 3 and 5 Series and X models with petrol and diesel engines. We confirm the suitability of each particular repair using the VIN and request.", "Обслуговуємо, зокрема, BMW 1, 3, 5 серій та моделі X з бензиновими й дизельними двигунами. Можливість конкретного ремонту перевіряємо за VIN і запитом."),
       },
       {
         q: L("Czy używacie olejów zgodnych z BMW LL?", "Масла BMW LL?", "Do you use BMW LL-compliant oils?", "Масла BMW LL?"),

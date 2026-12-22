@@ -44,7 +44,7 @@ export const enhancementServices: EnhancementService[] = [
     title: "Montaż gwiezdnego nieba w podsufitce samochodu",
     titleRu: "Установка звёздного неба в потолок автомобиля",
     metaTitle: "Montaż gwiezdnego nieba w samochodzie Warszawa | BESS MOTORS",
-    metaDescription: "Gwiezdne niebo w samochodzie – montaż światłowodów w podsufitce w Warszawie Włochy. Zdjęcia efektu i etapów pracy, wycena indywidualna. BESS MOTORS.",
+    metaDescription: "Gwiezdna podsufitka w samochodzie – montaż światłowodów w Warszawie Włochy. Zobacz efekty, wybierz projekt i sprawdź, od czego zależy cena montażu.",
     category: "lighting",
     intro: "Marzysz o efekcie rozgwieżdżonego nieba nad fotelami? BESS MOTORS w Warszawie Włochy oferuje dobór i montaż światłowodowego oświetlenia podsufitki. Zobacz zdjęcia gotowego efektu, przygotowania podsufitki i testów włókien. Zakres i wycenę uzgadniamy dla konkretnego samochodu.",
     explanation: "Gwiezdne niebo to dekoracyjne punkty świetlne tworzone za pomocą włókien światłowodowych w podsufitce auta. Instalacja może wymagać demontażu podsufitki i części osłon, przygotowania punktów oraz poprowadzenia wiązek do źródła światła. Przed montażem sprawdzamy konstrukcję dachu, dostęp do instalacji, elementy bezpieczeństwa (w tym kurtyny powietrzne) oraz możliwości bezpiecznego zasilania. Liczbę punktów, kolory i tryby świecenia potwierdzamy dopiero po doborze zestawu. Zdjęcia pokazują przykładowy efekt i etapy wykonania, bez deklaracji identycznego rezultatu w każdym aucie.",

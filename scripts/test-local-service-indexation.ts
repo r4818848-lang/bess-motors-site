@@ -3,6 +3,12 @@ import { readFileSync } from "node:fs";
 import { getSeoLandingPage } from "../src/lib/seo-landing-pages";
 import { pendingNoIndexSlugs, publicSitemapPaths, sitemapExcludedSlugs, sitemapLastModifiedFor } from "../src/lib/seo";
 import { pageCanonical } from "../src/lib/seo-metadata";
+import { getServiceLandingFaq, getServiceLandingPrice, getServiceLandingSteps } from "../src/lib/service-landing-content";
+import { getServiceFaqForSchema } from "../src/lib/seo-service-faq";
+import { getRelatedLandingLinks } from "../src/lib/seo-landing-related";
+import { getBlogPost } from "../src/lib/blog-posts";
+import { getOilBrakePromoOffer, oilPromoMetaTitlePl, oilPromoMetaDescriptionPl } from "../src/lib/oil-brake-promo";
+import { metadata as smsMetadata } from "../src/app/sms/layout";
 import { translations } from "../src/lib/i18n/translations";
 import { EXTRA_SEO_SERVICE_PROFILES_BATCH2 } from "../src/lib/seo-extra-service-pages-batch2";
 import { TIRE_PROMO_EXTRAS } from "../src/lib/tire-promo-prices";
@@ -59,3 +65,42 @@ for (const slug of ["naprawa-opon-warszawa", "wymiana-filtrow-warszawa", "wymian
 const puncture = EXTRA_SEO_SERVICE_PROFILES_BATCH2["naprawa-opon-warszawa"];
 assert.ok(puncture.faqExtra?.some(faq => faq.q.pl.includes("Ile kosztuje naprawa przebitej opony") && faq.a.pl.includes(String(TIRE_PROMO_EXTRAS.punctureRepairZl) + " zł")));
 console.log("local service indexation regression checks OK");
+
+// December 22: GSC-informed CTR improvements and campaign-indexation safeguards.
+const oilOffer = getOilBrakePromoOffer("oil_filter")!;
+assert.ok(oilPromoMetaTitlePl().includes(String(oilOffer.nowZl) + " zł robocizna"));
+assert.match(oilPromoMetaDescriptionPl(), /Materiały osobno po VIN/);
+assert.match(oilPromoMetaDescriptionPl(), /kalkulatorze TO/);
+const bmwPage = getSeoLandingPage("bmw")!;
+assert.match(bmwPage.metaTitle, /Niezależny serwis BMW Warszawa/);
+assert.match(bmwPage.metaDescription, /Aleja Krakowska 48\/52/);
+const bmwPrice = getServiceLandingPrice("diagnostic", "bmw")!;
+assert.equal(bmwPrice.fromZl, 0, "Display individual quote, not diagnostic price as the whole BMW repair price");
+assert.equal(bmwPrice.priceFrom, false);
+assert.ok(bmwPrice.note?.pl.includes("przed pracą"));
+const bmwSteps = getServiceLandingSteps("diagnostic", "bmw");
+assert.equal(bmwSteps.length, 4);
+assert.ok(bmwSteps[0]?.description.pl.includes("VIN"));
+const bmwRelated = getRelatedLandingLinks("bmw").map(link => link.slug);
+assert.ok(bmwRelated.includes("wymiana-rozrzadu-warszawa"));
+assert.ok(bmwRelated.includes("diagnostyka-komputerowa-warszawa"));
+for (const [id, slug, expected] of [["diagnostic", "bmw", "Ile kosztuje naprawa BMW w Warszawie?"], ["oil", "wymiana-oleju", "Ile kosztuje wymiana oleju i filtrów w Warszawie?"]] as const) {
+  const faqs = getServiceLandingFaq(id, slug);
+  const target = faqs.find(item => item.q.pl === expected);
+  assert.ok(target, slug + " question");
+  for (const locale of ["pl", "ru", "en", "uk"] as const) {
+    assert.ok(target.q[locale] && target.a[locale], slug + " " + locale);
+  }
+  assert.ok(getServiceFaqForSchema(id, slug).some(item => item.q === expected && item.a === target.a.pl));
+  assert.equal(sitemapLastModifiedFor("/" + slug).toISOString().slice(0, 10), "2026-12-22");
+}
+const timingArticle = getBlogPost("wymiana-rozrzadu-ile-trwa")!;
+assert.equal(timingArticle.updatedAt, "2026-12-22");
+assert.match(timingArticle.title, /Ile trwa wymiana rozrządu/);
+assert.ok(timingArticle.faq?.some(item => /paska rozrządu/.test(item.q)));
+assert.equal(timingArticle.primaryCta?.href, "/wymiana-rozrzadu-warszawa");
+assert.match(readFileSync("src/components/seo/landing/SeoLandingRelatedLinks.tsx", "utf8"), /href="\/blog\/wymiana-rozrzadu-ile-trwa"/);
+assert.deepEqual(smsMetadata.robots, { index: false, follow: false });
+assert.equal(smsMetadata.alternates?.canonical, pageCanonical("/sms"));
+assert.ok(!publicSitemapPaths.some(item => item.path === "/sms"));
+console.log("December 22 SEO regression checks OK");
