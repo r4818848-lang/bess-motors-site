@@ -16,7 +16,7 @@ import type { Locale } from "@/lib/i18n/types";
 import { enhancementUi, localizedEnhancementService } from "@/lib/enhancement-localization";
 import { SocialContactLink } from "@/components/analytics/SocialContactLink";
 import { PhoneLink } from "@/components/analytics/PhoneLink";
-import { ENHANCEMENT_HUB_SLUG, enhancementServices, type EnhancementCategory, type EnhancementService } from "@/lib/enhancement-services";
+import { ENHANCEMENT_HUB_SLUG, enhancementServices, getRelatedEnhancementServices, type EnhancementCategory, type EnhancementService } from "@/lib/enhancement-services";
 
 const categoryIcons: Record<EnhancementCategory, typeof Sparkles> = {
   lighting: Sparkles,
@@ -209,8 +209,7 @@ export function EnhancementServicePage({ service }: { service: EnhancementServic
     uk: `Пн–Пт ${businessConfig.openingHours.opens}–${businessConfig.openingHours.closes}, Сб ${businessConfig.openingHours.saturdayOpens}–${businessConfig.openingHours.saturdayCloses}, Нд зачинено`,
     en: `Mon–Fri ${businessConfig.openingHours.opens}–${businessConfig.openingHours.closes}, Sat ${businessConfig.openingHours.saturdayOpens}–${businessConfig.openingHours.saturdayCloses}, Sun closed`,
   }[locale];
-  const related = enhancementServices.filter((s) => s.slug !== service.slug && s.category === service.category);
-  const alternatives = related.length ? related : enhancementServices.filter((s) => s.slug !== service.slug).slice(0, 3);
+  const alternatives = getRelatedEnhancementServices(service);
   const Icon = categoryIcons[service.category];
 
   return (

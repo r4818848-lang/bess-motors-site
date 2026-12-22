@@ -171,8 +171,11 @@ assert.equal(second.created, false);
 assert.equal(db.leads.length, 1);
 assert.equal(first.lead.siteLocale, "uk");
 assert.equal(first.lead.vin, "");
-assert.match(formatLeadMessage(first.lead), /Язык сайта: UK/);
-assert.match(formatLeadMessage(first.lead), /Не указано/);
+// The compact Telegram notice intentionally omits technical metadata and blank fields.
+// Locale must still survive in CRM (asserted above).
+assert.match(formatLeadMessage(first.lead), /Jan Kowalski/);
+assert.match(formatLeadMessage(first.lead), /Diagnostyka/);
+assert.doesNotMatch(formatLeadMessage(first.lead), /Язык сайта:|Не указано|VIN ·/);
 assert.equal(normalizeSiteLocale("ua"), "uk");
 assert.equal(normalizeSiteLocale("en"), "en");
 assert.equal(normalizeSiteLocale(""), "pl");
@@ -229,7 +232,8 @@ for (const [index, locale] of (["pl", "uk", "ru", "en"] as const).entries()) {
   });
   assert.equal(saved.created, true);
   assert.equal(saved.lead.siteLocale, locale);
-  assert.match(formatLeadMessage(saved.lead), new RegExp(`Язык сайта: ${locale.toUpperCase()}`));
+  assert.match(formatLeadMessage(saved.lead), /Diagnostyka/);
+  assert.doesNotMatch(formatLeadMessage(saved.lead), /Язык сайта:|Не указано/);
 }
 
 const parallelBase = mergeStoredDb({ leads: [] });

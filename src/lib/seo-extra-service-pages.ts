@@ -74,9 +74,9 @@ const EXTRA_SEO_SERVICE_PAGES_BATCH1: SeoLandingPage[] = [
     title: "Mechanik samochodowy Warszawa Włochy",
     line1: "Serwis przy Alei Krakowskiej 48/52",
     line2: "Olej, hamulce, diagnostyka, klima, zawieszenie",
-    metaTitle: "Mechanik Warszawa Włochy – warsztat samochodowy",
+    metaTitle: "Mechanik przy Alei Krakowskiej 48/52 – Warszawa Włochy",
     metaDescription:
-      "Warsztat samochodowy Warszawa Włochy, al. Krakowska 48/52. Olej, hamulce, rozrząd i diagnostyka. Wycena przed naprawą. Zadzwoń i zapytaj o termin.",
+      "BESS MOTORS: warsztat przy Alei Krakowskiej 48/52, Warszawa Włochy. Sprawdź dojazd, usługi i sposób umówienia wizyty. Wycena przed naprawą.",
     serviceId: "diagnostic",
     icon: "Gauge",
   },
@@ -254,11 +254,18 @@ const EXTRA_SEO_SERVICE_PROFILES_BATCH1: Record<string, SlugLandingProfile> = {
   "mechanik-warszawa-wlochy": {
     bookServiceId: "diagnostic",
     contentServiceId: "diagnostic",
-    faqDuration: L("Krótkie usługi (olej, diagnostyka) często tego samego dnia — gdy jest wolne stanowisko.", "Короткие услуги часто в тот же день.", "Short services (oil, diagnostics) often on the same day — when there is a vacancy.", "Короткие услуги часто в тот же день."),
+    price: {
+      fromZl: 0,
+      priceFrom: false,
+      materialsExtra: false,
+      note: L("Koszt wizyty zależy od zgłoszonej usługi i samochodu. Wyceniamy diagnostykę, robociznę i części odpowiednio do zakresu; cenę uzgadniamy przed rozpoczęciem naprawy.", "Стоимость визита зависит от услуги и автомобиля. Диагностику, работы и детали рассчитываем по объёму; цену согласуем до ремонта.", "Visit costs depend on the requested service and vehicle. We quote diagnostics, labour and parts according to the scope and agree costs before repair.", "Вартість візиту залежить від послуги й автомобіля. Діагностику, роботи та деталі оцінюємо за обсягом і погоджуємо ціну до ремонту."),
+      includes: [L("Ustalenie zakresu zgłoszenia", "Уточнение услуги", "Clarify the requested work", "Уточнення послуги"), L("Dobór części po VIN", "Подбор деталей по VIN", "Parts selected by VIN", "Підбір деталей за VIN"), L("Wycena przed naprawą", "Смета до ремонта", "Estimate before repair", "Кошторис до ремонту")],
+    },
+    faqDuration: L("Krótkie usługi (olej, diagnostyka) często tego samego dnia — gdy jest wolne stanowisko.", "Короткие услуги часто в тот же день.", "Short services (oil, diagnostics) often on the same day — when there is a vacancy.", "Короткі послуги можливі того ж дня за наявності вільного місця."),
     education: [
       {
         title: L("Mechanik przy Alei Krakowskiej", "Механик на Aleja Krakowska", "Mechanic at Aleja Krakowska", "Механик на Aleja Krakowska"),
-        body: L("BESS MOTORS to warsztat na Alei Krakowskiej 48/52 w dzielnicy Włochy — dogodnie z Okęcia, Ochoty i południowej Warszawy. Parking przy serwisie.", "Сервис на Aleja Krakowska 48/52, Włochy — удобно от Okęcie и юга Варшавы.", "BESS MOTORS is a workshop on Aleja Krakowska 48/52 in the Włochy district — conveniently from Okęcie, Ochota and southern Warsaw. Service car park.", "Сервіс на Aleja Krakowska 48/52, Włochy — зручний з Окенце та півдня Варшави."),
+        body: L("BESS MOTORS to warsztat na Alei Krakowskiej 48/52 w dzielnicy Włochy — dogodnie z Okęcia, Ochoty i południowej Warszawy. To ten sam warsztat, niezależnie od dzielnicy, z której przyjeżdżasz. Przed wizytą potwierdź termin.", "Сервис на Aleja Krakowska 48/52, Włochy — удобно от Okęcie и юга Варшавы.", "BESS MOTORS is a single workshop at Aleja Krakowska 48/52 in Włochy, near Okęcie and Ochota. Confirm your appointment before visiting.", "Сервіс на Aleja Krakowska 48/52, Włochy — зручний з Окенце та півдня Варшави."),
       },
       {
         title: L("Jakie naprawy wykonujemy", "Какие работы делаем", "What repairs we do", "Яку роботу ми виконуємо"),
@@ -270,14 +277,22 @@ const EXTRA_SEO_SERVICE_PROFILES_BATCH1: Record<string, SlugLandingProfile> = {
       },
       {
         title: L("Jak umówić wizytę", "Как записаться", "How to make an appointment", "Как записаться"),
-        body: L("Zadzwoń +48 791 257 229, umów online albo wyślij VIN z opisem usterki. Godziny: Pn–Pt 9:00–18:00, Sb 9:00–14:00.", "Телефон +48 791 257 229, онлайн-запись или VIN с описанием.", "Call +48 791 257 229, make online agreements or send the VIN with a description of the defect. Hours: Mon–Fri 9:00–18:00, Sat 9:00–14:00.", "Телефон +48 791 257 229, онлайн-запис або VIN с описанием."),
+        body: L("Zadzwoń +48 791 257 229, umów online albo wyślij VIN z opisem usterki. Godziny: Pn–Pt 9:00–18:00, Sb 9:00–14:00.", "Телефон +48 791 257 229, онлайн-запись или VIN с описанием.", "Call +48 791 257 229, book online or send your VIN with a description of the issue. Hours: Mon–Fri 9:00–18:00, Sat 9:00–14:00.", "Телефон +48 791 257 229, онлайн-запис або VIN с описанием."),
       },
       WHY_BESS_EDU,
     ],
     faqExtra: [
       {
+        q: L("Gdzie dokładnie znajduje się warsztat BESS MOTORS?", "Где находится автосервис BESS MOTORS?", "Where exactly is BESS MOTORS?", "Де знаходиться автосервіс BESS MOTORS?"),
+        a: L("Nasz warsztat mieści się przy Alei Krakowskiej 48/52, 02-284 Warszawa, w dzielnicy Włochy. Prowadzimy jeden serwis pod tym adresem.", "Наш единственный автосервис: Aleja Krakowska 48/52, 02-284 Warszawa, район Włochy.", "Our single workshop is at Aleja Krakowska 48/52, 02-284 Warsaw, Włochy district.", "Наша єдина майстерня: Aleja Krakowska 48/52, 02-284 Warszawa, район Włochy."),
+      },
+      {
+        q: L("Co przygotować przed wizytą u mechanika?", "Что подготовить до визита к механику?", "What should I prepare before visiting the mechanic?", "Що підготувати перед візитом до механіка?"),
+        a: L("Podaj markę, model i rocznik lub VIN, opisz objawy i kiedy występują. Jeśli potrzebujesz wyceny konkretnej usługi, podaj jej zakres. Termin i zakres naprawy uzgodnimy przed pracą.", "Укажите марку, модель, год или VIN, опишите симптомы и когда они возникают. Если нужна смета конкретной услуги, уточните объём. Согласуем дату и объём до начала работ.", "Send the make, model, year or VIN and describe the symptoms and when they occur. Specify the requested work if you need a quote. We agree the visit and scope before work.", "Вкажіть марку, модель, рік або VIN, опишіть симптоми й коли вони виникають. Для кошторису уточніть потрібні роботи. Узгодимо дату й обсяг до початку."),
+      },
+      {
         q: L("Czy przyjmujecie auta z innych dzielnic?", "Принимаете авто из других районов?", "Do you accept cars from other neighborhoods?", "Принимаете авто из других районов?"),
-        a: L("Tak — lokalizacja we Włochach jest wygodna także z Ursynowa, Mokotowa, Ochoty i z kierunku lotniska.", "Да — удобно с юга Варшавы и от аэропорта.", "Yes — the location in Italy is also convenient from Ursynów, Mokotów, Ochota and from the direction of the airport.", "Так — зручно з півдня Варшави та від аеропорту."),
+        a: L("Tak — lokalizacja we Włochach jest wygodna także z Ursynowa, Mokotowa, Ochoty i z kierunku lotniska.", "Да — удобно с юга Варшавы и от аэропорта.", "Yes — our Włochy workshop also welcomes drivers from Ursynów, Mokotów, Ochota and the airport area.", "Так — зручно з півдня Варшави та від аеропорту."),
       },
     ],
   },

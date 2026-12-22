@@ -104,3 +104,12 @@ assert.deepEqual(smsMetadata.robots, { index: false, follow: false });
 assert.equal(smsMetadata.alternates?.canonical, pageCanonical("/sms"));
 assert.ok(!publicSitemapPaths.some(item => item.path === "/sms"));
 console.log("December 22 SEO regression checks OK");
+
+const localWorkshop = getSeoLandingPage("mechanik-warszawa-wlochy")!;
+assert.match(localWorkshop.metaTitle, /Krakowskiej 48\/52/);
+assert.ok(!localWorkshop.noIndex);
+assert.equal(sitemapLastModifiedFor("/mechanik-warszawa-wlochy").toISOString().slice(0, 10), "2026-12-22");
+const workshopFaq = getServiceLandingFaq("diagnostic", "mechanik-warszawa-wlochy");
+assert.ok(workshopFaq.some(item => item.q.pl === "Gdzie dokładnie znajduje się warsztat BESS MOTORS?" && item.a.pl.includes("48/52")));
+
+assert.equal(getServiceLandingPrice("diagnostic", "mechanik-warszawa-wlochy")?.fromZl, 0, "One diagnostic price must not stand for all workshop repairs");

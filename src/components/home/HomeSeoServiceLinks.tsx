@@ -29,6 +29,7 @@ const mechanical: ServiceLink[] = [
 const enhancements: ServiceLink[] = [
   { href: "/pranie-tapicerki-samochodowej-warszawa", pl: "Detailing wnętrza i pranie tapicerki", ru: "Химчистка и детейлинг салона", uk: "Хімчистка та детейлінг салону", en: "Interior detailing and upholstery cleaning" },
   { href: "/oswietlenie-ambientowe-samochodu-warszawa", pl: "Montaż ambient light i LED", ru: "Установка Ambient LED", uk: "Встановлення Ambient LED", en: "Ambient LED lighting" },
+  { href: "/obszywanie-podsufitki-samochodowej-warszawa", pl: "Naprawa i obszywanie podsufitki", ru: "Ремонт и перетяжка потолка", uk: "Ремонт та перетяжка стелі", en: "Headliner repair and reupholstery" },
   { href: "/gwiezdne-niebo-w-samochodzie-warszawa", pl: "Gwiezdne niebo w podsufitce", ru: "Звёздное небо в потолке", uk: "Зоряне небо в стелі", en: "Starlight headliner" },
   { href: "/wygluszenie-samochodu-warszawa", pl: "Wygłuszenie samochodu", ru: "Шумоизоляция автомобиля", uk: "Шумоізоляція автомобіля", en: "Car soundproofing" },
   { href: "/montaz-apple-carplay-warszawa", pl: "Montaż Apple CarPlay i Android Auto", ru: "Установка CarPlay и Android Auto", uk: "Встановлення CarPlay та Android Auto", en: "CarPlay and Android Auto retrofit" },
