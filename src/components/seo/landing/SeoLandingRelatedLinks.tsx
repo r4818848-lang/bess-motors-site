@@ -27,6 +27,13 @@ export function SeoLandingRelatedLinks({ slug }: Props) {
             </Link>
           </li>
         ))}
+        {["wymiana-oleju", "silnik", "przeglad", "bmw", "mechanik-warszawa-wlochy"].includes(slug) && (
+          <li>
+            <Link href="/serwis-okresowy-warszawa" className="inline-block px-3 py-2 rounded-lg border border-bm-border text-sm hover:border-bm-red hover:text-bm-red">
+              {({ pl: "Serwis okresowy i kalkulator robocizny", ru: "Плановое ТО и расчёт работ", en: "Scheduled maintenance and labour estimate", uk: "Планове ТО та розрахунок робіт" })[locale]}
+            </Link>
+          </li>
+        )}
         <li>
           <Link
             href="/services"

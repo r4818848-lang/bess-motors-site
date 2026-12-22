@@ -46,7 +46,7 @@ export const TIRE_COPY_LAST_MODIFIED = new Date("2026-11-11T11:30:00.000Z");
 
 export function sitemapLastModifiedFor(path: string): Date {
   const key = path || "/";
-  if (["/", "/bmw", "/wymiana-oleju", "/wymiana-rozrzadu-warszawa", "/mechanik-warszawa-wlochy"].includes(key)) return new Date("2026-12-22T00:00:00.000Z");
+  if (["/serwis-okresowy-warszawa", "/silnik", "/przeglad", "/naprawa-zawieszenia-warszawa", "/wymiana-sprzegla-warszawa", "/diagnostyka-komputerowa-warszawa", "/zawieszenie", "/diagnostyka", "/klimatyzacja", "/", "/bmw", "/wymiana-oleju", "/wymiana-rozrzadu-warszawa", "/mechanik-warszawa-wlochy"].includes(key)) return new Date("2026-12-22T00:00:00.000Z");
   if (["/", "/booking", "/cennik", "/gallery", "/about", "/naprawa-opon-warszawa", "/wymiana-filtrow-warszawa", "/wymiana-klockow-hamulcowych-warszawa", "/blog", "/opony", "/wulkanizacja-warszawa", "/wymiana-opon-warszawa", "/sezonowa-wymiana-opon-warszawa", "/wymiana-oleju"].includes(key)) return new Date("2026-12-13T00:00:00.000Z");
   if (key.startsWith("/blog/")) return SITEMAP_LAST_MODIFIED;
   if (["/", "/mechanik-warszawa-wlochy", "/wymiana-rozrzadu-warszawa", "/wymiana-oleju-skrzynia-automatyczna-warszawa", "/wymiana-opon-warszawa"].includes(key)) return new Date("2026-12-09T21:40:00.000Z");
@@ -108,6 +108,7 @@ export const publicSitemapPaths: {
   priority: number;
 }[] = [
   { path: "", changeFrequency: "weekly", priority: 1 },
+  { path: "/serwis-okresowy-warszawa", changeFrequency: "monthly", priority: 0.9 },
   { path: "/services", changeFrequency: "weekly", priority: 0.9 },
   { path: "/wymiana-plynu-chlodniczego-warszawa", changeFrequency: "monthly", priority: 0.85 },
   { path: "/cennik", changeFrequency: "weekly", priority: 0.9 },
