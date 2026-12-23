@@ -1,5 +1,7 @@
 "use client";
 
+import { GearboxLinks } from "@/components/seo/GearboxLinks";
+
 import { motion } from "framer-motion";
 import { FullPriceListView } from "@/components/pricing/FullPriceListView";
 import { OfflinePriceBanner } from "@/components/pwa/OfflinePriceBanner";
@@ -13,6 +15,7 @@ export default function CennikPage() {
       <div className="mx-auto max-w-5xl px-4 lg:px-8">
         <OfflinePriceBanner />
         <FullPriceListView />
+        <GearboxLinks />
       </div>
     </motion.div>
   );

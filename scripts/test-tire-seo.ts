@@ -92,11 +92,11 @@ assert.equal(
   sitemapLastModifiedFor("/wulkanizacja-warszawa").toISOString(),
   "2026-12-13T00:00:00.000Z"
 );
-// The homepage gained a headliner service link on 22 December; pricing and booking were unchanged.
-assert.equal(sitemapLastModifiedFor("/").toISOString(), "2026-12-22T00:00:00.000Z");
-for (const path of ["/cennik", "/booking"]) {
-  assert.equal(sitemapLastModifiedFor(path).toISOString(), "2026-12-13T00:00:00.000Z");
+// The gearbox links went live on 23 December (Europe/Warsaw). Booking itself is unchanged.
+for (const path of ["/", "/cennik", "/services", "/serwis-skrzyni-automatycznej-warszawa", "/wymiana-oleju-dsg-warszawa", "/vag", "/serwis-audi"]) {
+  assert.equal(sitemapLastModifiedFor(path).toISOString(), "2026-12-22T23:00:00.000Z");
 }
+assert.equal(sitemapLastModifiedFor("/booking").toISOString(), "2026-12-13T00:00:00.000Z");
 
 for (const slug of ["wulkanizacja-warszawa", "wymiana-opon-warszawa", "sezonowa-wymiana-opon-warszawa"] as const) {
   const table = EXTRA_SEO_SERVICE_PROFILES_BATCH2[slug]?.price?.priceTable ?? [];

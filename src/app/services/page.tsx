@@ -1,5 +1,7 @@
 "use client";
 
+import { GearboxLinks } from "@/components/seo/GearboxLinks";
+
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -206,6 +208,7 @@ export default function ServicesPage() {
               );
             })}
           </div>
+          {(!needle || /dsg|atf|automat|skrzyn|короб|акпп|кпп|gearbox|transmission/.test(needle)) && <GearboxLinks />}
           {enhancementMatches.length > 0 ? (
             <section id="personalizacja" className="mt-10 scroll-mt-28" aria-labelledby="customization-catalog-heading" data-testid="services-customization">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">

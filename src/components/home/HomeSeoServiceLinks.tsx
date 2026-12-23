@@ -23,6 +23,8 @@ const mechanical: ServiceLink[] = [
   { href: "/wymiana-oleju-skrzynia-automatyczna-warszawa", pl: "Statyczna wymiana oleju w skrzyni automatycznej (ATF)", ru: "Статическая замена ATF", uk: "Статична заміна ATF", en: "Static ATF oil change" },
   { href: "/czyszczenie-egr-warszawa", pl: "Czyszczenie EGR", ru: "Чистка EGR", uk: "Чищення EGR", en: "EGR cleaning" },
   { href: "/diagnostyka-dymem-warszawa", pl: "Diagnostyka dymem", ru: "Диагностика дымом", uk: "Діагностика димом", en: "Smoke leak diagnostics" },
+  { href: "/serwis-skrzyni-automatycznej-warszawa", pl: "Serwis automatycznej skrzyni biegów", ru: "Обслуживание АКПП", uk: "Обслуговування АКПП", en: "Automatic gearbox service" },
+  { href: "/wymiana-oleju-dsg-warszawa", pl: "Wymiana oleju w DSG", ru: "Замена масла в DSG", uk: "Заміна оливи в DSG", en: "DSG oil change" },
   { href: "/serwis-haldex-warszawa", pl: "Serwis Haldex", ru: "Обслуживание Haldex", uk: "Обслуговування Haldex", en: "Haldex service" },
   { href: "/serwis-flot-warszawa", pl: "Serwis samochodów flotowych", ru: "Обслуживание автопарков", uk: "Сервіс автопарків", en: "Fleet vehicle maintenance" },
   { href: "/mechanik-warszawa-wlochy", pl: "Mechanik Warszawa Włochy", ru: "Автомеханик Варшава Włochy", uk: "Автомеханік Варшава Włochy", en: "Warsaw Włochy car mechanic" },
@@ -75,6 +77,7 @@ export function HomeSeoServiceLinks() {
             <h2 id="seo-services-heading" className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">{c.title}</h2>
             <p className="mt-2 text-sm text-bm-muted">{c.sub}</p>
           </div>
+          <Link href="/cennik" className="btn-outline inline-flex min-h-11 items-center gap-2 text-sm">{{ pl: "Cennik robocizny", ru: "Цены на работы", uk: "Ціни на роботи", en: "Labour prices" }[locale]}<ChevronRight size={16} aria-hidden /></Link>
           <Link href="/services" className="btn-outline inline-flex items-center gap-2 text-sm">{c.all}<ChevronRight size={16} aria-hidden /></Link>
         </div>
         <ServicesList links={mechanical} locale={locale} />

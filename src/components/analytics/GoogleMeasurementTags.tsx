@@ -5,9 +5,8 @@ import { googleMeasurementAllowed } from "@/lib/analytics-consent";
 import { GOOGLE_ADS_ID } from "@/lib/google-ads";
 import { configureGoogleMeasurement } from "@/lib/google-measurement";
 
-const candidate = process.env.NEXT_PUBLIC_GA4_ID?.trim();
-const GA4_ID = candidate && /^G-[A-Za-z0-9]+$/.test(candidate) ? candidate : null;
-const SCRIPT_ID = GA4_ID ?? GOOGLE_ADS_ID;
+// Public GA4 stream verified against the workshop property. Never send live traffic to a test stream.
+const GA4_ID = "G-R9KGSMJJSG";
 const configured = new Set<string>();
 
 /**
@@ -23,8 +22,19 @@ export function GoogleMeasurementTags() {
     const script = document.createElement("script");
     script.async = true;
     script.id = "bess-google-gtag-loader";
-    script.src = "https://www.googletagmanager.com/gtag/js?id=" + SCRIPT_ID;
-    script.onerror = () => script.remove();
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + GA4_ID;
+    // A transient loader error must not create another config or duplicate page view.
+    script.onerror = () => {
+      script.remove();
+      window.setTimeout(() => {
+        if (!googleMeasurementAllowed() || document.getElementById(script.id)) return;
+        const retry = document.createElement("script");
+        retry.id = script.id;
+        retry.async = true;
+        retry.src = script.src;
+        document.head.appendChild(retry);
+      }, 3000);
+    };
     document.head.appendChild(script);
   }, []);
 
