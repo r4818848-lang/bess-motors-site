@@ -28,6 +28,10 @@ export function isWorkshopHost(hostname: string): boolean {
   return hostname === "www.bess-motors.com" || hostname === "bess-motors.com";
 }
 
+export function isPublicMeasurementPath(path: string): boolean {
+  return !/^\/(?:api|admin|crm|cabinet|mechanic|sign|sms|status|login|telegram|referral)(?:\/|$)/i.test(path);
+}
+
 export function googleMeasurementAllowed(): boolean {
-  return typeof window !== "undefined" && isWorkshopHost(window.location.hostname) && analyticsConsentGranted();
+  return typeof window !== "undefined" && isWorkshopHost(window.location.hostname) && isPublicMeasurementPath(window.location.pathname ?? "/") && analyticsConsentGranted();
 }

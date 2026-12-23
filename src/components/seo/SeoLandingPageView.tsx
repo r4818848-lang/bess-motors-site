@@ -65,10 +65,15 @@ export function SeoLandingPageView({ page }: Props) {
   const tireQuick = isTireQuickBookSlug(page.slug);
 
   const openBooking = useCallback(() => {
+    if (page.slug === "wymiana-oleju-dsg-warszawa" || page.slug === "serwis-skrzyni-automatycznej-warszawa") {
+      const item = page.slug === "wymiana-oleju-dsg-warszawa" ? "gearbox_oil_dsg" : "gearbox_oil_auto";
+      window.location.assign("/booking?items=" + item);
+      return;
+    }
     if (bookServiceId) {
       setBookingService(bookServiceId);
     }
-  }, [bookServiceId]);
+  }, [bookServiceId, page.slug]);
   const bookFromPage = () => {
     trackBookingOpen(`landing_${page.slug}`);
     if (tireQuick) {
