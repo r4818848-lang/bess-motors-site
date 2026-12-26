@@ -50,3 +50,15 @@ for (const [slug, item, label] of [
     await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
   });
 }
+
+test("services exposes independent make pages and filters by make", async ({page}) => {
+  await preparePage(page);
+  await page.goto("/services");
+  const block = page.getByTestId("service-makes");
+  await expect(block.getByRole("link")).toHaveCount(12);
+  await page.locator("#service-catalogue-query").fill("Toyota");
+  await expect(block.getByRole("link")).toHaveCount(1);
+  await expect(block.getByRole("link", {name: "Toyota"})).toHaveAttribute("href", "/serwis-toyota");
+  await page.locator("#service-catalogue-query").fill("кіа");
+  await expect(block.getByRole("link", {name: "Kia"})).toHaveAttribute("href", "/serwis-kia");
+});
