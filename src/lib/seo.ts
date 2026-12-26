@@ -46,6 +46,7 @@ export const TIRE_COPY_LAST_MODIFIED = new Date("2026-11-11T11:30:00.000Z");
 
 export function sitemapLastModifiedFor(path: string): Date {
   const key = path || "/";
+  if (["/", "/services", "/cennik", "/serwis-skrzyni-automatycznej-warszawa", "/wymiana-oleju-dsg-warszawa", "/vag", "/serwis-audi"].includes(key)) return new Date("2026-12-23T00:00:00+01:00");
   if (["/hamulce", "/serwis-okresowy-warszawa", "/silnik", "/przeglad", "/naprawa-zawieszenia-warszawa", "/wymiana-sprzegla-warszawa", "/diagnostyka-komputerowa-warszawa", "/zawieszenie", "/diagnostyka", "/klimatyzacja", "/", "/bmw", "/wymiana-oleju", "/wymiana-rozrzadu-warszawa", "/mechanik-warszawa-wlochy"].includes(key)) return new Date("2026-12-22T00:00:00.000Z");
   if (["/", "/booking", "/cennik", "/gallery", "/about", "/naprawa-opon-warszawa", "/wymiana-filtrow-warszawa", "/wymiana-klockow-hamulcowych-warszawa", "/blog", "/opony", "/wulkanizacja-warszawa", "/wymiana-opon-warszawa", "/sezonowa-wymiana-opon-warszawa", "/wymiana-oleju"].includes(key)) return new Date("2026-12-13T00:00:00.000Z");
   if (key.startsWith("/blog/")) return SITEMAP_LAST_MODIFIED;
