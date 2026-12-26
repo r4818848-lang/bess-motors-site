@@ -42,6 +42,18 @@ test("every advertised sitemap URL returns a public canonical page",async({reque
     expect(result.links).not.toContain("/wymiana-oleju-warszawa");
     expect(result.links).not.toContain("/hamulce-warszawa");
   }
+  const advertised = new Set(results.map(row => row.path));
+  const graph = new Map(results.map(row => [row.path, row.links]));
+  const reachable = new Set(["/"]);
+  const queue = ["/"];
+  for (let i=0; i<queue.length; i++) {
+    for (const target of graph.get(queue[i]) ?? []) {
+      if (!advertised.has(target) || reachable.has(target)) continue;
+      reachable.add(target);
+      queue.push(target);
+    }
+  }
+  expect([...advertised].filter(path => !reachable.has(path)), "Pages without a crawlable path from the home page").toEqual([]);
   const problems=results.filter(r=>r.status!==200||!r.canonical||new URL(r.canonical,publicOrigin).origin!==publicOrigin||normalize(r.canonical)!==normalize(r.path)||r.noindex);
   expect(problems,"Sitemap must not advertise redirected, noindex or noncanonical pages").toEqual([]);
 });

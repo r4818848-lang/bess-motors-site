@@ -4,9 +4,9 @@ import { buildPageMetadata } from "@/lib/seo-metadata";
 import { servicesItemListSchema } from "@/lib/seo-structured-data";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Usługi — olej, hamulce, klima, diagnostyka",
+  title: "Mechanik Warszawa Włochy – usługi i marki aut",
   description:
-    "Usługi BESS MOTORS Warszawa Włochy: wymiana oleju 80 zł + zawieszenie gratis przy oleju, klocki od 100 zł (kod BessMotors), opony, diagnostyka. Zapis online.",
+    "Sprawdź zakres napraw, ceny i obsługiwane marki aut w BESS MOTORS przy al. Krakowskiej 48/52. Wybierz serwis olejowy, hamulce, zawieszenie lub diagnostykę.",
   path: "/services",
   keywords: [
     "usługi serwis samochodowy Warszawa",

@@ -93,7 +93,8 @@ assert.equal(
   "2026-12-26T22:30:00.000Z"
 );
 // Public service links and booking preference copy changed on 26 December (Warsaw).
-for (const path of ["/", "/cennik", "/services", "/serwis-skrzyni-automatycznej-warszawa", "/wymiana-oleju-dsg-warszawa", "/vag", "/serwis-audi"]) {
+assert.equal(sitemapLastModifiedFor("/services").toISOString(), "2026-12-26T23:11:00.000Z");
+for (const path of ["/", "/cennik", "/serwis-skrzyni-automatycznej-warszawa", "/wymiana-oleju-dsg-warszawa", "/vag", "/serwis-audi"]) {
   assert.equal(sitemapLastModifiedFor(path).toISOString(), "2026-12-26T22:30:00.000Z");
 }
 assert.equal(sitemapLastModifiedFor("/booking").toISOString(), "2026-12-26T22:30:00.000Z");

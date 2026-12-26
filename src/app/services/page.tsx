@@ -1,5 +1,6 @@
 "use client";
 
+import { BRAND_SEO_LANDING_SLUGS } from "@/lib/seo-brand-slugs";
 import { GearboxLinks } from "@/components/seo/GearboxLinks";
 
 import { useMemo, useState, type FormEvent } from "react";
@@ -86,6 +87,28 @@ function normalize(value: string) {
   return value.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
 }
 
+const vehicleMakes: Record<string, [string, string]> = {
+  bmw: ["BMW", "бмв"],
+  mercedes: ["Mercedes-Benz", "mercedes benz мерседес"],
+  vag: ["VAG", "volkswagen vw seat skoda škoda ваг фольксваген шкода"],
+  "serwis-audi": ["Audi", "ауди ауді"],
+  "serwis-toyota": ["Toyota", "тойота тоёта"],
+  "serwis-opel": ["Opel", "опель"],
+  "serwis-ford": ["Ford", "форд"],
+  "serwis-renault": ["Renault", "рено"],
+  "serwis-peugeot": ["Peugeot", "пежо"],
+  "serwis-volvo": ["Volvo", "вольво"],
+  "serwis-hyundai": ["Hyundai", "хендай хундай хюндай"],
+  "serwis-kia": ["Kia", "киа кіа"],
+};
+
+const makeCopy = {
+  pl: ["Serwis według marki", "Wybierz markę, żeby sprawdzić zakres prac. Do wyceny podaj model, rocznik, wersję silnika i przebieg. Jeśli auto stuka, napisz, czy słychać to przy hamowaniu, skręcaniu czy na nierównościach."],
+  ru: ["Сервис по маркам", "Выберите марку, чтобы посмотреть услуги. Для расчёта укажите модель, год выпуска, двигатель и пробег. Если слышен стук, уточните, когда он возникает — при торможении, в поворотах или на неровностях."],
+  uk: ["Сервіс за маркою авто", "Виберіть марку, щоб переглянути послуги. Для розрахунку вкажіть модель, рік випуску, двигун і пробіг. Якщо чути стукіт, уточніть, коли саме — під час гальмування, у поворотах чи на нерівностях."],
+  en: ["Service by make", "Choose your car make to see available services. For an estimate, include the model, year, engine and mileage. If you hear a knock, tell us whether it happens when braking, turning or driving over bumps."],
+} as const;
+
 export default function ServicesPage() {
   const router = useRouter();
   const { t, locale } = useI18n();
@@ -102,6 +125,11 @@ export default function ServicesPage() {
   const [sending, setSending] = useState(false);
 
   const needle = normalize(query.trim());
+  const makes = [...BRAND_SEO_LANDING_SLUGS].filter(slug => {
+    const make = vehicleMakes[slug];
+    if (!make || (category !== "all" && category !== "repairs")) return false;
+    return !needle || normalize(make.join(" ")).includes(needle);
+  });
   const matched = useMemo(() => catalogue.filter((item) => {
     const label = t.serviceItems[item.titleKey as keyof typeof t.serviceItems] ?? "";
     const q = normalize(label + " " + item.keywords);
@@ -210,6 +238,21 @@ export default function ServicesPage() {
             })}
           </div>
           {(!needle || /dsg|atf|automat|skrzyn|короб|акпп|кпп|gearbox|transmission/.test(needle)) && <GearboxLinks />}
+          {makes.length > 0 && (
+            <section aria-labelledby="by-make-heading" data-testid="service-makes" className="mt-10">
+              <h2 id="by-make-heading" className="text-2xl font-extrabold tracking-tight text-white">{makeCopy[locale][0]}</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-bm-copy">{makeCopy[locale][1]}</p>
+              <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                {makes.map(slug => (
+                  <li key={slug}>
+                    <Link href={"/" + slug} className="flex min-h-11 items-center justify-between gap-1 rounded-xl border border-white/15 bg-[#1a1e26] px-3 py-2 text-sm font-semibold text-white hover:border-bm-red">
+                      {vehicleMakes[slug][0]}<ArrowRight size={14} className="shrink-0 text-bm-red" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {enhancementMatches.length > 0 ? (
             <section id="personalizacja" className="mt-10 scroll-mt-28" aria-labelledby="customization-catalog-heading" data-testid="services-customization">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
