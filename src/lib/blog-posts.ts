@@ -246,7 +246,7 @@ export const blogPosts: BlogPost[] = [
     category: "tires",
     sections: [
       { heading: "Rozmiar i stan opon", paragraphs: [`Odczytaj oznaczenie rozmiaru z boku opony. Jeśli auto ma inne rozmiary na obu osiach, podaj oba. Sprawdź bieżnik i widoczne uszkodzenia.`] },
-      { heading: "Cena wymiany czterech opon", paragraphs: [`${tyrePrices}. Wymiana kompletu z wyważaniem. RunFlat +${TIRE_PROMO_EXTRAS.runFlatPerWheelZl} zł/koło, obsługa TPMS +${TIRE_PROMO_EXTRAS.tpmsPerWheelZl} zł/koło, utylizacja ${TIRE_PROMO_EXTRAS.disposalPerWheelZl} zł/koło, jeśli zamawiasz te dodatki.`] },
+      { heading: "Cena wymiany czterech opon", paragraphs: [`${tyrePrices}. Wymiana kompletu z wyważaniem. RunFlat +${TIRE_PROMO_EXTRAS.runFlatPerWheelZl} zł/koło, tylko za obsługę lub demontaż czujnika TPMS +${TIRE_PROMO_EXTRAS.tpmsPerWheelZl} zł/koło, utylizacja ${TIRE_PROMO_EXTRAS.disposalPerWheelZl} zł/koło, jeśli zamawiasz te dodatki.`] },
       { heading: "Oblicz koszt i umów wizytę", paragraphs: [`W kalkulatorze wybierz rozmiar oraz dodatki. Dla pojedynczych kół lub niestandardowej konfiguracji potwierdzimy indywidualną cenę.`] },
     ],
     relatedHrefs: [

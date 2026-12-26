@@ -53,7 +53,7 @@ export function HomeTireSeasonBlock() {
             </ul>
             <p className="mt-3 text-xs text-bm-muted">{h.priceNote}</p>
             <p className="mt-1 text-xs text-bm-muted">
-              RunFlat +{TIRE_PROMO_EXTRAS.runFlatPerWheelZl} zł/koło · TPMS +
+              RunFlat +{TIRE_PROMO_EXTRAS.runFlatPerWheelZl} zł/koło · {{ pl: "tylko za obsługę lub demontaż czujnika TPMS", ru: "только за обслуживание или демонтаж датчика TPMS", en: "only for TPMS sensor service or removal", uk: "лише за обслуговування або демонтаж датчика TPMS" }[locale]} +
               {TIRE_PROMO_EXTRAS.tpmsPerWheelZl} zł/koło · utylizacja{" "}
               {TIRE_PROMO_EXTRAS.disposalPerWheelZl} zł/koło
             </p>

@@ -154,6 +154,18 @@ export function compareAtUnitPriceHint(item: PriceListItem, locale: Locale): str
   return `${from}${compareAt} zł`;
 }
 
+/** A disc set already includes the pads on that axle. */
+export function coveredBrakePads(id: string) {
+  if (id === "brake_disc_front") return "brake_pads_front";
+  if (id === "brake_disc_rear") return "brake_pads_rear";
+  return undefined;
+}
+
+export function withoutIncludedPads<T extends { itemId: string }>(lines: T[]): T[] {
+  const included = new Set<string | undefined>(lines.map(line => coveredBrakePads(line.itemId)));
+  return lines.filter(line => !included.has(line.itemId));
+}
+
 export function mergeCartLine(
   lines: CartLine[],
   itemId: string,

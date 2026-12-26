@@ -29,7 +29,7 @@ export const wizardSymptoms: WizardSymptom[] = [
   },
   {
     id: "brakes_weak",
-    priceItemIds: ["brake_diag", "brake_pads_front"],
+    priceItemIds: ["brake_diag"],
     categoryId: "brakes",
   },
   {
