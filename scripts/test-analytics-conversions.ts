@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { publicAnalyticsParams, safeGtagEventParams } from "../src/lib/gtag";
-import { planThankYouConversions, conversionDedupeKey, claimConversionSlot } from "../src/lib/conversion-count";
+import { claimAcceptedLead, planThankYouConversions, conversionDedupeKey, claimConversionSlot } from "../src/lib/conversion-count";
 
-import { googleMeasurementAllowed, isWorkshopHost, readAnalyticsConsent } from "../src/lib/analytics-consent";
+import { isPublicMeasurementPath, googleMeasurementAllowed, isWorkshopHost, readAnalyticsConsent } from "../src/lib/analytics-consent";
 import { configureGoogleMeasurement } from "../src/lib/google-measurement";
 
 for (const host of ["127.0.0.1", "localhost", "bess-motors-site.vercel.app", "www.bess-motors.com.invalid", "crm.bess-motors.com"]) {
@@ -40,6 +40,13 @@ assert.deepEqual(measured.slice(1), [
   ["config", "AW-1234567"],
 ]);
 
+for (const path of ["/crm/orders", "/sign/example", "/cabinet", "/telegram/calendar", "/api/booking"]) {
+  assert.equal(isPublicMeasurementPath(path), false);
+}
+for (const path of ["/", "/booking/thank-you", "/cennik", "/mechanik-warszawa-wlochy"]) {
+  assert.equal(isPublicMeasurementPath(path), true);
+}
+assert.deepEqual(publicAnalyticsParams({ message: "private", notes: "private", full_name: "private", content_name: "+48 111 222 333", source: "WAUZZZAABBCCDDEEF" }), {});
 const sample = { phone: "+48791257229", vin: "WAUZZZ12345678901", email: "name@example.com", content_name: "booking_header", source: "site", misc: "1234567890" };
 assert.deepEqual(publicAnalyticsParams(sample), { content_name: "booking_header", source: "site" });
 assert.deepEqual(safeGtagEventParams("click_phone", sample), { content_name: "booking_header", source: "site" });
@@ -69,3 +76,14 @@ const bootstrap = readFileSync("src/components/analytics/OptionalAnalytics.tsx",
 assert.match(bootstrap, /<GoogleMeasurementTags\s*\/>/, "one direct Google measurement bootstrap after consent");
 assert.doesNotMatch(bootstrap, /<GoogleAdsTag\s*\/>|<GoogleAnalytics\s*\/>/, "do not mount duplicate direct gtag loaders");
 console.log("analytics lead events, PII guard and Ads destination checks passed");
+
+Object.defineProperty(globalThis, "sessionStorage", { value: storage, configurable: true });
+try {
+  const receipt = "c802bc69-3a6e-4027-a891-a47be6d6c3e1";
+  const plans = [receipt, receipt, null, undefined].map((id, i) =>
+    planThankYouConversions({ kind: "booking", submittedAt: new Date(i).toISOString() }, claimAcceptedLead(id, "booking")));
+  assert.deepEqual(plans, [booking, [], [], []]);
+  assert.equal(claimAcceptedLead("not-a-receipt", "call"), false);
+} finally {
+  Reflect.deleteProperty(globalThis, "sessionStorage");
+}

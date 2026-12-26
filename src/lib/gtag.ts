@@ -7,14 +7,14 @@ function getGtag(): GtagFn | null {
   return typeof window.gtag === "function" ? (window.gtag as GtagFn) : null;
 }
 
-const BLOCKED_PARAM = /^(phone|email|e-mail|name|clientname|firstname|lastname|vin|plate|comment|token|address)$/i;
+const BLOCKED_PARAM = /^(phone|telephone|email|e-mail|name|clientname|firstname|lastname|vin|plate|comment|token|address|message|notes?|description|text|customer_name|first_name|last_name|full_name|phone_number|vehicle_vin)$/i;
 
 /** Drop anything that could identify a client. Analytics receives the event name and a page source only. */
 export function publicAnalyticsParams(params?: Record<string, unknown>): Record<string, unknown> {
   const safe: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(params ?? {})) {
     if (BLOCKED_PARAM.test(key)) continue;
-    if (typeof value === "string" && (/@/.test(value) || /\d{7,}/.test(value))) continue;
+    if (typeof value === "string" && (/@/.test(value) || /(?:\d[ ()+.-]*){7,}/.test(value) || /\b[A-HJ-NPR-Z0-9]{17}\b/i.test(value))) continue;
     if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
       safe[key] = value;
     }

@@ -13,7 +13,7 @@ test("every advertised sitemap URL returns a public canonical page",async({reque
   const urls=[...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1].replace(/&amp;/g,"&")));
   expect(urls.length).toBeGreaterThan(20);
   expect(new Set(urls.map(x=>x.href)).size).toBe(urls.length);
-  const results:{path:string;status:number;canonical:string|null;noindex:boolean;ms:number}[]=[];
+  const results:{path:string;status:number;canonical:string|null;noindex:boolean;ms:number;links:string[]}[]=[];
   // Bounded read-only GETs against the isolated CI application, not production.
   for(let i=0;i<urls.length;i+=6){
     await Promise.all(urls.slice(i,i+6).map(async url=>{
@@ -25,7 +25,11 @@ test("every advertised sitemap URL returns a public canonical page",async({reque
       const html=await response.text();
       const canonical=html.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/i)?.[1]??null;
       const noindex=/<meta[^>]*name="(?:robots|googlebot)"[^>]*content="[^"]*\bnoindex\b/i.test(html)||/\bnoindex\b/i.test(response.headers()["x-robots-tag"]??"");
-      results.push({path:url.pathname,status:response.status(),canonical,noindex,ms:Date.now()-started});
+      // Record internal public destinations from server-rendered links. No
+      // additional requests, query parameters, customer fields or tracking IDs.
+      const links = [...new Set([...html.matchAll(/<a\b[^>]*?\shref="(\/(?!\/)[^"?#]*)/gi)]
+        .map(match => match[1]).filter(path => !/^\/(?:api|admin|crm|mechanic|sign|cabinet|telegram)(?:\/|$)/.test(path)))];
+      results.push({path:url.pathname,status:response.status(),canonical,noindex,ms:Date.now()-started,links});
       await response.dispose();
     }));
   }
@@ -33,6 +37,11 @@ test("every advertised sitemap URL returns a public canonical page",async({reque
   await mkdir(dirname(artifact),{recursive:true});
   await writeFile(artifact,JSON.stringify(results,null,2));
   await testInfo.attach("public-sitemap-audit.json",{path:artifact,contentType:"application/json"});
+  for (const result of results.filter(row => row.path === "/" || row.path === "/services")) {
+    expect(result.links).toEqual(expect.arrayContaining(["/wymiana-oleju", "/hamulce"]));
+    expect(result.links).not.toContain("/wymiana-oleju-warszawa");
+    expect(result.links).not.toContain("/hamulce-warszawa");
+  }
   const problems=results.filter(r=>r.status!==200||!r.canonical||new URL(r.canonical,publicOrigin).origin!==publicOrigin||normalize(r.canonical)!==normalize(r.path)||r.noindex);
   expect(problems,"Sitemap must not advertise redirected, noindex or noncanonical pages").toEqual([]);
 });

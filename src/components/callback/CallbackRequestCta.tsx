@@ -78,7 +78,7 @@ export function CallbackRequestCta({
 
     saveSubmissionSnapshot({
       kind: "call",
-      submittedAt: new Date().toISOString(),
+      submittedAt: new Date().toISOString(), conversionReceipt: result.conversionReceipt,
       clientPhone: p,
       clientFirstName: snapshotExtras?.clientFirstName,
       clientLastName: snapshotExtras?.clientLastName,

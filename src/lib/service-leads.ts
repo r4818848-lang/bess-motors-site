@@ -72,6 +72,7 @@ export function splitName(fullName: string): { firstName: string; lastName: stri
 }
 
 export type IncomingLead = {
+  inquiryServiceKey?: string;
   id?: string;
   clientRequestId?: string;
   phone: string;
@@ -122,8 +123,37 @@ function inquiryCurrent(lead: ServiceLead, now: Date): boolean {
   return Number.isFinite(age) && age >= 0 && age <= OPEN_LEAD_WINDOW_MS;
 }
 
-/** Same person, source and request still open. A new VIN, another service, or a later day stays a separate lead. */
+// A browser may reuse its request ID after the customer edits the form.
+// Compare the submitted service details as well as the editable fields. Keep
+// attribution, page URL and locale out of retry detection.
+function serviceKey(input: IncomingLead): string {
+  return JSON.stringify([
+    input.serviceId ?? "", input.serviceLabel?.trim() ?? "",
+    (input.services ?? []).map(s => [s.id ?? "", s.label?.trim() ?? "", s.quantity ?? 1]),
+  ]);
+}
+
+function sameVehicleAndSource(lead: ServiceLead, input: IncomingLead): boolean {
+  return lead.phone === input.phone && lead.source === (input.source || "website")
+    && lead.vin === normalizedVin(input.vin)
+    && (lead.make || "") === (input.make || "") && (lead.model || "") === (input.model || "")
+    && (lead.plate || "") === (input.plate || "");
+}
+
 function sameLead(lead: ServiceLead, input: IncomingLead, now: Date): boolean {
+  if (input.inquiryServiceKey !== undefined) {
+    if (!inquiryCurrent(lead, now) || !sameVehicleAndSource(lead, input) || lead.appointmentId) return false;
+    const names = splitName(input.name ?? "");
+    const sameServices = lead.inquiryServiceKey !== undefined
+      ? lead.inquiryServiceKey === input.inquiryServiceKey
+      : !input.services?.length && lead.services.length === 1 &&
+        lead.services[0]?.id === input.serviceId &&
+        serviceLabelOf(lead) === quoteService(input.serviceId, input.serviceLabel ?? "").label;
+    return sameServices && lead.firstName === names.firstName && lead.lastName === names.lastName
+      && (lead.comment ?? "") === (input.comment?.trim() ?? "")
+      && (lead.desiredDate ?? "") === (input.desiredDate ?? "")
+      && (lead.desiredTime ?? "") === (input.desiredTime ?? "");
+  }
   const requestHit =
     Boolean(input.clientRequestId && lead.clientRequestId === input.clientRequestId) ||
     Boolean(input.id && (lead.id === input.id || lead.clientRequestId === input.id));
@@ -143,7 +173,7 @@ function sameLead(lead: ServiceLead, input: IncomingLead, now: Date): boolean {
 function openInquiryId(db: Database, input: IncomingLead, now: Date): string {
   const base = websiteInquiryId(input, now);
   const taken = (db.leads ?? []).filter((lead) => lead.id === base || lead.id.startsWith(`${base}-`));
-  const open = taken.find((lead) => inquiryCurrent(lead, now));
+  const open = taken.find((lead) => sameLead(lead, input, now));
   if (open) return open.id;
   let candidate = base;
   let n = 2;
@@ -162,7 +192,8 @@ export function websiteInquiryId(input: IncomingLead, now: Date): string {
     input.phone,
     input.source || "website",
     normalizedVin(input.vin),
-    (input.serviceLabel ?? input.services?.[0]?.label ?? "").trim(),
+    JSON.stringify([serviceKey(input), splitName(input.name ?? ""), input.make ?? "", input.model ?? "",
+      input.plate ?? "", input.comment?.trim() ?? "", input.desiredDate ?? "", input.desiredTime ?? ""]),
     day,
   ].join("|");
   let hash = 2166136261;
@@ -223,6 +254,7 @@ export function upsertWebsiteLead(db: Database, input: IncomingLead): { lead: Se
     managerId: "",
     contacts: [],
     clientRequestId: input.clientRequestId || input.id,
+    inquiryServiceKey: input.inquiryServiceKey,
     notifyEventId: leadNoticeEventId(id),
     notifyStatus: "pending",
     notifyAttempts: 0,
@@ -346,7 +378,12 @@ export function acceptWebsiteInquiry(
   now = input.now ?? new Date(),
   chatIds: string[] = []
 ): { lead: ServiceLead; created: boolean; callCreated: boolean; decision: "send" | "skip"; claims: LeadNoticeClaim[] } {
-  const saved = upsertWebsiteLead(db, { ...input, id: openInquiryId(db, input, now), now });
+  const request = { ...input, inquiryServiceKey: serviceKey(input) };
+  const prior = input.clientRequestId && (db.leads ?? []).find(row =>
+    row.clientRequestId === input.clientRequestId && !row.appointmentId && inquiryCurrent(row, now)
+    && sameVehicleAndSource(row, request) && row.inquiryServiceKey === request.inquiryServiceKey);
+  const saved = upsertWebsiteLead(db, { ...request, id: openInquiryId(db, request, now), now });
+  if (saved.created && prior) saved.lead.revisionOf = prior.revisionOf ?? prior.id;
   db.callRequests = db.callRequests ?? [];
   const callId = `call-${saved.lead.id}`;
   const callExists = db.callRequests.some((call) => call.id === callId);
@@ -451,6 +488,7 @@ export function formatLeadMessage(lead: ServiceLead, title = "Новая зая�
   const generated = /^(?:klient|клиент|client)?[ +()\d-]*$/i.test(name)
     && (!digits || phone.replace(/\D/g, "").endsWith(digits));
   const lines = ["<b>" + telegramText(title, 60) + "</b>"];
+  if (lead.revisionOf) lines.push("Уточнение к открытой заявке. Сверьте изменения перед подтверждением.");
   const field = (label: string, value?: string, limit = 120) => {
     const clean = leadField(value);
     if (clean) lines.push(label + " · " + telegramText(clean, limit));

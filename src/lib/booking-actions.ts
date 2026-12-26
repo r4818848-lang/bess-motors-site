@@ -49,7 +49,7 @@ export async function createCallRequest(params: {
   desiredTime?: string;
   services?: { id?: string; label?: string; quantity?: number }[];
   source?: string;
-}): Promise<{ ok: boolean; cloudOk: boolean; error?: string }> {
+}): Promise<{ ok: boolean; cloudOk: boolean; error?: string; conversionReceipt?: string | null }> {
   const phone = normalizePhone(params.phone);
   if (phone.length < 9) {
     return { ok: false, cloudOk: false, error: "phone" };
@@ -81,7 +81,7 @@ export async function createCallRequest(params: {
         sourceUrl: typeof window !== "undefined" ? window.location.pathname : "",
       }),
     });
-    const data = (await res.json()) as { ok?: boolean; cloud?: boolean; error?: string };
+    const data = (await res.json()) as { ok?: boolean; cloud?: boolean; error?: string; duplicate?: boolean; revision?: boolean; conversionReceipt?: string | null };
     const cloudOk = res.ok && data.ok === true && data.cloud === true;
     if (!cloudOk) {
       return {
@@ -91,6 +91,10 @@ export async function createCallRequest(params: {
       };
     }
 
+    const conversionReceipt = !data.duplicate && !data.revision && typeof data.conversionReceipt === "string"
+      ? data.conversionReceipt : null;
+    if (data.duplicate) return { ok: true, cloudOk: true, conversionReceipt: null };
+
     // A client-side storage failure after a confirmed cloud save must not report a failed inquiry.
     try {
     const db = loadDb();
@@ -98,7 +102,7 @@ export async function createCallRequest(params: {
       ? db.users.find((u) => u.id === db.currentUserId)
       : null;
     const marketing = getStoredAttribution() ?? undefined;
-    const localId = `call-${clientRequestId}`;
+    const localId = `call-${conversionReceipt ?? newAppointmentId()}`;
     if (!db.callRequests.some((call) => call.id === localId)) db.callRequests.push({
       id: localId,
       phone,
@@ -114,7 +118,7 @@ export async function createCallRequest(params: {
     });
     saveDb(db, { skipCloudPush: true });
     } catch { /* The authoritative CRM write is already confirmed. */ }
-    return { ok: true, cloudOk: true };
+    return { ok: true, cloudOk: true, conversionReceipt };
   } catch {
     return { ok: false, cloudOk: false, error: "network" };
   }

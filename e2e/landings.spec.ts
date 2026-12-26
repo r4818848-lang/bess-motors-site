@@ -36,3 +36,17 @@ test.describe("SEO landing pages", () => {
     });
   }
 });
+
+for (const [slug, item, label] of [
+  ["wymiana-oleju-dsg-warszawa", "gearbox_oil_dsg", "Wymiana oleju DSG"],
+  ["wymiana-oleju-skrzynia-automatyczna-warszawa", "gearbox_oil_auto", "Wymiana oleju skrzyni automatycznej"],
+  ["serwis-skrzyni-automatycznej-warszawa", "gearbox_oil_auto", "Wymiana oleju skrzyni automatycznej"],
+] as const) {
+  test("Gearbox booking keeps the selected item on " + slug, async ({ page }) => {
+    await preparePage(page);
+    await page.goto("/" + slug);
+    await page.getByTestId("service-hero-book").first().click();
+    await expect(page).toHaveURL(new RegExp("/booking\\?items=" + item));
+    await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
+  });
+}

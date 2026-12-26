@@ -1,5 +1,7 @@
 "use client";
 
+import { GearboxLinks } from "@/components/seo/GearboxLinks";
+
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -118,6 +120,7 @@ export default function ServicesPage() {
     return EXTRA_SEO_SERVICE_PAGES.filter((page) =>
       page.noIndex !== true &&
       page.slug !== "wymiana-oleju-warszawa" &&
+      page.slug !== "hamulce-warszawa" &&
       !primary.has(page.slug) &&
       (!needle || normalize(page.title + " " + page.metaTitle).includes(needle))
     );
@@ -141,7 +144,7 @@ export default function ServicesPage() {
       return;
     }
     saveSubmissionSnapshot({
-      kind: "call", submittedAt: new Date().toISOString(),
+      kind: "call", submittedAt: new Date().toISOString(), conversionReceipt: result.conversionReceipt,
       clientPhone: normalized, serviceLabel: s.customRequest,
       comment: problem.trim() || s.callback.commentDefault,
     });
@@ -206,6 +209,7 @@ export default function ServicesPage() {
               );
             })}
           </div>
+          {(!needle || /dsg|atf|automat|skrzyn|короб|акпп|кпп|gearbox|transmission/.test(needle)) && <GearboxLinks />}
           {enhancementMatches.length > 0 ? (
             <section id="personalizacja" className="mt-10 scroll-mt-28" aria-labelledby="customization-catalog-heading" data-testid="services-customization">
               <div className="mb-5 flex flex-wrap items-end justify-between gap-3">

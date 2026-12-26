@@ -37,6 +37,7 @@ type Props = {
   onDone?: () => void;
   className?: string;
   offerPreferredArrival?: boolean;
+  autoFocus?: boolean;
 };
 
 /** Service already chosen — client enters phone only; workshop calls to confirm time. */
@@ -54,6 +55,7 @@ export function PhoneOnlyBookingForm({
   onDone,
   className = "",
   offerPreferredArrival = false,
+  autoFocus = true,
 }: Props) {
   const router = useRouter();
   const { t } = useI18n();
@@ -85,6 +87,7 @@ export function PhoneOnlyBookingForm({
     const vehicle = vehicleLabel.trim();
     const comment = [
       q.phoneOnlyNote,
+      preferredArrival?.date && !preferredArrival.time ? `Preferowany dzień: ${preferredArrival.date}, godzina do uzgodnienia` : null,
       vin.length === 17 ? `VIN: ${vin}` : null,
       vehicle ? `Auto: ${vehicle}` : null,
       promoNote,
@@ -107,8 +110,8 @@ export function PhoneOnlyBookingForm({
         comment,
         vin: vin.length === 17 ? vin : undefined,
         vehicleLabel: vehicle || undefined,
-        desiredDate: preferredArrival?.date,
-        desiredTime: preferredArrival?.time,
+        desiredDate: preferredArrival?.time ? preferredArrival.date : undefined,
+        desiredTime: preferredArrival?.time || undefined,
         services: cartLines.map((line) => ({
           id: line.itemId,
           label: line.label,
@@ -123,7 +126,7 @@ export function PhoneOnlyBookingForm({
       }
       saveSubmissionSnapshot({
         kind: "booking",
-        submittedAt: new Date().toISOString(),
+        submittedAt: new Date().toISOString(), conversionReceipt: result.conversionReceipt,
         clientPhone: clientPhone.trim(),
         serviceLabels:
           cartLines.length > 0
@@ -189,12 +192,13 @@ export function PhoneOnlyBookingForm({
           autoComplete="tel"
           inputMode="tel"
           placeholder="+48 …"
-          autoFocus
+          autoFocus={autoFocus}
+          aria-label={bq.yourPhone}
         />
         <p className="text-[10px] text-bm-muted mt-1">{q.phoneHint}</p>
       </div>
 
-      {offerPreferredArrival ? <BookingAvailability selected={preferredArrival} onPick={(date, time) => setPreferredArrival(date && time ? { date, time } : null)} /> : null}
+      {offerPreferredArrival ? <BookingAvailability selected={preferredArrival} onPick={(date, time) => setPreferredArrival(date ? { date, time } : null)} /> : null}
 
       {submitError ? <p role="alert" data-testid="booking-submit-error" className="text-sm text-red-400 text-center">{submitError}</p> : null}
 

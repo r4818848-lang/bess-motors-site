@@ -36,7 +36,7 @@ export function MiniQuoteWidget() {
     }
     saveSubmissionSnapshot({
       kind: "call",
-      submittedAt: new Date().toISOString(),
+      submittedAt: new Date().toISOString(), conversionReceipt: result.conversionReceipt,
       clientPhone: p,
       serviceLabel: mq.title,
       comment,

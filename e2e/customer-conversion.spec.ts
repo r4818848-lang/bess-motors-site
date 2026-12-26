@@ -60,6 +60,34 @@ test.describe("Customer conversion (synthetic, no live lead delivery)",()=>{
     expect(payloads[1]).toMatchObject({desiredDate:date,desiredTime:time,services:[{id:"spark_plugs",quantity:6}]});
   });
 
+  test("tyre preference saves the selected work and never books an appointment", async ({page}) => {
+    let appointmentPosts = 0;
+    await page.route(url => url.pathname === "/api/appointments", route => {
+      if (route.request().method() === "POST") appointmentPosts++;
+      return route.abort();
+    });
+    let payload: Record<string, unknown> | undefined;
+    const date = "2030-01-03", time = "11:00";
+    await page.route(url => url.pathname === "/api/appointments/availability", route =>
+      route.fulfill({ json: { verified:false, available:[], slots:[], kind:"arrival_preference", preferences:[{date,time}] } }));
+    await page.route(url => url.pathname === "/api/call-request", route => {
+      payload = route.request().postDataJSON();
+      return route.fulfill({ json:{ ok:true, cloud:true, duplicate:true, conversionReceipt:null } });
+    });
+    await page.goto("/wymiana-opon-warszawa");
+    const form = page.locator("#zapis-opony");
+    await form.getByRole("combobox", { name:"Usługa", exact:true }).selectOption("balance");
+    await form.getByRole("combobox", { name:"Rozmiar R", exact:true }).selectOption("R18");
+    await form.getByLabel("Preferowany dzień").selectOption(date);
+    await form.getByLabel("Preferowana godzina").selectOption(time);
+    await form.getByTestId("booking-phone").fill("500600700");
+    await form.getByTestId("booking-submit").click();
+    await expect(page).toHaveURL(/\/booking\/thank-you/);
+    expect(payload).toMatchObject({serviceLabel:"Wyważanie kół, R18",desiredDate:date,desiredTime:time});
+    expect(appointmentPosts).toBe(0);
+    expect(await page.evaluate(() => sessionStorage.getItem("bess-conversion-counted"))).toBeNull();
+  });
+
   test("an unverified calendar never offers fake times",async({page})=>{
     await page.route(url=>url.pathname==="/api/appointments/availability",route=>route.fulfill({json:{verified:false,available:[{date:"2027-01-05",time:"10:00",available:true}]}}));
     await page.goto("/booking?items=spark_plugs");

@@ -9,7 +9,7 @@ import { PhoneLink } from "@/components/analytics/PhoneLink";
 import { trackBookingRequestSubmitSuccess, trackCallbackSubmitSuccess } from "@/lib/gtag";
 import { trackGoogleAdsBookingConversion } from "@/lib/google-ads";
 import { trackMetaLead, trackMetaSchedule } from "@/lib/meta-pixel";
-import { claimConversionSlot, conversionDedupeKey, planThankYouConversions } from "@/lib/conversion-count";
+import { claimAcceptedLead, planThankYouConversions } from "@/lib/conversion-count";
 import { ThankYouExtras } from "@/components/booking/ThankYouExtras";
 import { ThankYouSummary } from "@/components/booking/ThankYouSummary";
 import { PwaInstallHint } from "@/components/pwa/PwaInstallHint";
@@ -29,7 +29,7 @@ function ThankYouContent() {
     const saved = loadSubmissionSnapshot();
     setSnapshot(saved);
     const firstTime = saved
-      ? claimConversionSlot(conversionDedupeKey(saved.kind, saved.submittedAt), sessionStorage)
+      ? claimAcceptedLead(saved.conversionReceipt, saved.kind)
       : false;
     for (const event of planThankYouConversions(saved, firstTime)) {
       if (event === "booking_request_submit_success") trackBookingRequestSubmitSuccess("thank_you_page");

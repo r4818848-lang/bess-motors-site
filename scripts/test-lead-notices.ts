@@ -157,6 +157,47 @@ async function main(): Promise<void> {
     passed.push("N");
   }
 
+  // Same browser, revised text/date, two racing retries and a separate car.
+  {
+    const store = createCasStore(emptyDb());
+    installCrmCloudForTests(store);
+    const sent: string[] = [];
+    installTelegramSenderForTests(async (chatId) => { sent.push(chatId); return sent.length; });
+    const post = async (change: Record<string, unknown> = {}) => {
+      const response = await POST(new Request("http://local/api/call-request", {
+        method: "POST",
+        body: JSON.stringify({ ...inquiry, clientName: "Synthetic", comment: "first", ...change }),
+      }));
+      assert.equal(response.status, 200);
+      const data = await response.json();
+      assert.equal(JSON.stringify(data).includes(inquiry.phone), false);
+      assert.equal(JSON.stringify(data).includes(inquiry.vin), false);
+      return data;
+    };
+    const pair = await Promise.all([post(), post()]);
+    assert.equal(pair.filter(x => x.conversionReceipt).length, 1);
+    assert.equal(pair.filter(x => x.duplicate).length, 1);
+    const change = { comment: "second", desiredDate: "2030-01-02", desiredTime: "11:00" };
+    const revised = await post(change);
+    assert.equal(revised.revision, true);
+    assert.equal(revised.conversionReceipt, null);
+    assert.equal((await post(change)).duplicate, true);
+    assert.equal((await post({ ...change, desiredTime: "12:00" })).revision, true);
+    assert.equal((await post({ clientRequestId: "new-tab" })).duplicate, true);
+    assert.ok((await post({ make: "Synthetic second car" })).conversionReceipt);
+    const rows = store.current().leads;
+    assert.equal(rows.length, 4);
+    assert.equal(rows.filter(row => row.revisionOf).length, 2);
+    assert.equal(rows.filter(row => row.comment?.endsWith("\nsecond")).length, 2);
+    assert.ok(rows.some(row => row.desiredTime === "12:00" && row.desiredDate === change.desiredDate));
+    assert.equal(store.current().callRequests.length, 4);
+    assert.equal(sent.length, 8);
+    assert.equal((await post({ services: [{id:"spark_plugs",quantity:2}] })).duplicate, false);
+    assert.equal((await post({ services: [{id:"spark_plugs",quantity:4}] })).duplicate, false);
+    assert.equal((await post({ services: [{id:"spark_plugs",quantity:4}] })).duplicate, true);
+    passed.push("revisions-and-receipts");
+  }
+
   // B, C, D, E, F. Two handlers and two parallel HTTP posts collapse to one lead.
   {
     const left = emptyDb();
@@ -423,7 +464,7 @@ async function main(): Promise<void> {
     passed.push("historical");
   }
 
-  assert.deepEqual(passed.sort(), ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "cron", "cron-lease-persist", "historical", "morning-digest-dedup"].sort());
+  assert.deepEqual(passed.sort(), ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "cron", "cron-lease-persist", "historical", "morning-digest-dedup", "revisions-and-receipts"].sort());
   console.log("lead notices ok", passed.join(" "));
 }
 
