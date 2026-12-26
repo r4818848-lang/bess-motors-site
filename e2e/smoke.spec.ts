@@ -829,7 +829,7 @@ test("SEO 2026-11-18: sitemap lastmod is truthful and IndexNow host key is serve
   expect(response.ok()).toBeTruthy();
   const xml = await response.text();
   expect(xml).toMatch(/blog\/wymiana-rozrzadu-ile-trwa<\/loc>\s*<lastmod>2026-12-22/);
-  expect(xml).toMatch(/wymiana-oleju-skrzynia-automatyczna-warszawa<\/loc>\s*<lastmod>2026-12-09/);
+  expect(xml).toMatch(/wymiana-oleju-skrzynia-automatyczna-warszawa<\/loc>\s*<lastmod>2026-12-26/);
   expect(xml).toMatch(/\/hamulce<\/loc>/);
   expect(xml).not.toMatch(/\/hamulce-warszawa<\/loc>/);
   expect(xml).toContain("/oswietlenie-ambientowe-samochodu-warszawa");
