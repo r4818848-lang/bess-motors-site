@@ -20,7 +20,7 @@ export function useBookingAvailability(days = BOOKING_HORIZON_DAYS) {
         return r.json();
       })
       .then((data: { slots?: SlotRow[]; verified?: boolean }) => {
-        if (!Array.isArray(data.slots) || data.verified === false) throw new Error("availability_unverified");
+        if (!Array.isArray(data.slots) || data.verified !== true) throw new Error("availability_unverified");
         if (cancelled) return;
         const map = new Map<string, boolean>();
         for (const s of data.slots ?? []) {

@@ -10,6 +10,8 @@ export type SubmissionCartLine = {
 export type SubmissionSnapshot = {
   kind: SubmissionKind;
   submittedAt: string;
+  /** Local deduplication only. Never pass to an analytics provider. */
+  conversionReceipt?: string | null;
   clientFirstName?: string;
   clientLastName?: string;
   clientPhone: string;

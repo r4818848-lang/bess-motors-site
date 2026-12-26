@@ -54,7 +54,7 @@ for (const slug of ["naprawa-opon-warszawa", "wymiana-filtrow-warszawa", "wymian
   const page = getSeoLandingPage(slug);
   assert.ok(page && !page.noIndex);
   assert.ok(!pendingNoIndexSlugs.has(slug) && !sitemapExcludedSlugs.has(slug));
-  assert.equal(sitemapLastModifiedFor("/" + slug).toISOString().slice(0, 10), "2026-12-13");
+  assert.equal(sitemapLastModifiedFor("/" + slug).toISOString().slice(0, 10), slug === "naprawa-opon-warszawa" ? "2026-12-26" : "2026-12-13");
   const profile = EXTRA_SEO_SERVICE_PROFILES_BATCH2[slug];
   assert.ok(profile?.faqExtra?.length);
   for (const faq of profile.faqExtra ?? []) {

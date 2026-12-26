@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n/context";
 import { createCallRequest } from "@/lib/booking-actions";
 import { normalizePhone } from "@/lib/auth";
 import { fireFbq } from "@/lib/meta-pixel";
+import { claimAcceptedLead } from "@/lib/conversion-count";
 import { trackLead } from "@/lib/gtag";
 import { siteConfig } from "@/lib/site";
 import { SocialContactLink } from "@/components/analytics/SocialContactLink";
@@ -94,8 +95,10 @@ export function VinQuoteForm() {
       return;
     }
 
-    trackLead("call_request", { lead_source: "vin_quote" });
-    fireFbq("Lead", { content_name: "vin_quote" });
+    if (claimAcceptedLead(result.conversionReceipt, "call")) {
+      trackLead("call_request", { lead_source: "vin_quote" });
+      fireFbq("Lead", { content_name: "vin_quote" });
+    }
     setDone(true);
   };
 

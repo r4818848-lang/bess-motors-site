@@ -320,7 +320,7 @@ export function SmartBookingModal({ serviceId, onClose, onSuccess }: Props) {
       }
       saveSubmissionSnapshot({
         kind: "call",
-        submittedAt: new Date().toISOString(),
+        submittedAt: new Date().toISOString(), conversionReceipt: result.conversionReceipt,
         clientPhone: clientPhone.trim(),
         serviceLabel,
       });

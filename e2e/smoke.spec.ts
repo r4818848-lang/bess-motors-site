@@ -80,6 +80,7 @@ test(googleConsentTest, async ({ page, baseURL }) => {
     return queue.filter(args => args[0] === "config").map(args => String(args[1]));
   });
   expect(commands.filter(id => id.startsWith("AW-"))).toHaveLength(1);
+  expect(commands.filter(id => id.startsWith("G-"))).toEqual(["G-R9KGSMJJSG"]);
   expect(new Set(commands).size).toBe(commands.length);
   const tagUrl = await page.locator("script#bess-google-gtag-loader").getAttribute("src");
   expect(commands).toContain(new URL(tagUrl!).searchParams.get("id"));

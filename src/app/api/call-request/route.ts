@@ -51,6 +51,7 @@ export async function POST(req: Request) {
 
   const saved: { leadId: string | null } = { leadId: null };
   let claims: LeadNoticeClaim[] = [];
+  let revision = false;
   const put = await cloudMutateCrmStore((db) => {
     const accepted = acceptWebsiteInquiry(db, {
       clientRequestId: (body.clientRequestId ?? "").trim() || undefined,
@@ -73,6 +74,7 @@ export async function POST(req: Request) {
     }, new Date(), productionLeadChatIds());
     saved.leadId = accepted.lead.id;
     claims = accepted.claims;
+    revision = Boolean(accepted.lead.revisionOf);
     if (!accepted.created) return "skip";
     return accepted.claims.length > 0 ? "send" : "saved";
   });
@@ -106,5 +108,11 @@ export async function POST(req: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, cloud: true, telegramOk, duplicate: put.result === "skip" });
+  // Only the winning CRM write issues a browser-local conversion receipt.
+  // Never expose a CRM key, phone, submission text or a deterministic hash of them.
+  const duplicate = put.result === "skip";
+  return NextResponse.json({
+    ok: true, cloud: true, telegramOk, duplicate, revision,
+    conversionReceipt: !duplicate && !revision ? crypto.randomUUID() : null,
+  }, { headers: { "Cache-Control": "no-store" } });
 }

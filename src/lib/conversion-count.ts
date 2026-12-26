@@ -15,8 +15,8 @@ export type ConversionEventName =
   | "vin_quote_submit_success"
   | "meta_lead";
 
-export function conversionDedupeKey(kind: SubmissionKind, submittedAt: string): string {
-  return `${kind}:${submittedAt}`;
+export function conversionDedupeKey(kind: SubmissionKind, receipt: string): string {
+  return `${kind}:${receipt}`;
 }
 
 export function claimConversionSlot(key: string, storage: { getItem(k: string): string | null; setItem(k: string, v: string): void }): boolean {
@@ -38,4 +38,14 @@ export function planThankYouConversions(
     return ["booking_request_submit_success", "google_ads_booking", "meta_schedule"];
   }
   return ["callback_submit_success", "meta_lead"];
+}
+
+/** A timestamp is display information, never evidence of another accepted lead. */
+export function claimAcceptedLead(receipt: unknown, kind: SubmissionKind): boolean {
+  if (typeof receipt !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(receipt)) return false;
+  try {
+    return claimConversionSlot(conversionDedupeKey(kind, receipt), sessionStorage);
+  } catch {
+    return false;
+  }
 }

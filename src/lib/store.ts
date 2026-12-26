@@ -540,6 +540,9 @@ export interface ServiceLead extends MarketingAttributionFields {
   contacts: LeadContact[];
   appointmentId?: string;
   clientRequestId?: string;
+  /** Private website fields. Never include these in tracking events. */
+  inquiryServiceKey?: string;
+  revisionOf?: string;
   /** One delivery event for this lead. Retries reuse it; a second chat message does not get a new one. */
   notifyEventId?: string;
   /** Per admin chat. The lead is sent only when every recipient here is sent. */

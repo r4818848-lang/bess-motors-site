@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
+import { claimAcceptedLead } from "@/lib/conversion-count";
 import { trackLead } from "@/lib/gtag";
 import { getStoredAttribution } from "@/lib/utm";
 import Image from "next/image";
@@ -76,7 +77,7 @@ export default function ContactsPage() {
       if (!response.ok || !result?.ok) throw new Error("lead_not_saved");
 
       // Count a conversion only after CRM persistence succeeds, without sending any PII.
-      trackLead("call_request", { source: "contacts_form" });
+      if (!result.duplicate && !result.revision && claimAcceptedLead(result.conversionReceipt, "call")) trackLead("call_request", { source: "contacts_form" });
       clientRequestIdRef.current = null;
       form.reset();
       setSubmission("success");
