@@ -84,10 +84,11 @@ export function buildPaidMarketingFunnel(
     leadsByAppointment.set(appointment.id, rows);
   }
 
-  // Created CRM inquiries are unique by lead id; duplicated callRequest rows
-  // are deliberately not included.
+  // Keep the full index above for bookings linked to a correction. Count
+  // only original inquiries here, in their own creation period. A mirrored
+  // call request or a correction must not create another acquisition.
   for (const lead of uniqueLeads.values()) {
-    if (!eligibleWebsiteLead(lead) || !createdInPeriod(lead.createdAt)) continue;
+    if (lead.revisionOf || !eligibleWebsiteLead(lead) || !createdInPeriod(lead.createdAt)) continue;
     let source = channel(lead);
     if (source === UNKNOWN_MARKETING_SOURCE && lead.appointmentId) {
       source = channel(appointmentIndex.get(lead.appointmentId));

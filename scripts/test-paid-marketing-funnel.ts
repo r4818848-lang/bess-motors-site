@@ -88,6 +88,21 @@ assert.equal(ai?.paidOrders, 0, "linked but unpaid order is not revenue");
 assert.equal(rows.reduce((v, row) => v + row.paidOrders, 0), 1, "unlinked order cannot inflate results");
 assert.equal(rows.reduce((v, row) => v + row.inquiries, 0), 1, "callRequest duplicate is ignored");
 
+const corrected = mergeStoredDb({
+  leads: [
+    makeLead("request", "website", undefined, "google-gmb"),
+    { ...makeLead("update", "website", "apt-1", "google-gmb"), revisionOf: "request" },
+  ],
+  appointments: [a1],
+  workOrders: [makeOrder("order-1")],
+});
+assert.deepEqual(buildPaidMarketingFunnel(corrected, inPeriod), [google],
+  "a correction still links the confirmed appointment but is not a second acquisition");
+corrected.leads.find(row => row.id === "request")!.createdAt = "2026-11-17T22:00:00Z";
+const correctedNextDay = buildPaidMarketingFunnel(corrected, inPeriod);
+assert.equal(correctedNextDay[0].inquiries, 0, "editing yesterday's request does not move it to today");
+assert.equal(correctedNextDay[0].confirmedBookings, 1);
+
 const ambiguous = mergeStoredDb({
   leads: [makeLead("lead-a", "website", "apt-a", "chatgpt"), makeLead("lead-b", "website", "apt-b", "perplexity")],
   appointments: [makeAppointment("apt-a", "same-order"), makeAppointment("apt-b", "same-order")],
