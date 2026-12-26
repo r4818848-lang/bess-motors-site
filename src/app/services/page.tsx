@@ -120,6 +120,7 @@ export default function ServicesPage() {
     return EXTRA_SEO_SERVICE_PAGES.filter((page) =>
       page.noIndex !== true &&
       page.slug !== "wymiana-oleju-warszawa" &&
+      page.slug !== "hamulce-warszawa" &&
       !primary.has(page.slug) &&
       (!needle || normalize(page.title + " " + page.metaTitle).includes(needle))
     );

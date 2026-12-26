@@ -1,5 +1,5 @@
 export const seoFooterServiceLinks: { href: string; label: string }[] = [
-  { href: "/wymiana-oleju-warszawa", label: "Wymiana oleju Warszawa" },
+  { href: "/wymiana-oleju", label: "Wymiana oleju Warszawa" },
   { href: "/hamulce", label: "Hamulce Warszawa" },
   { href: "/wymiana-klockow-hamulcowych-warszawa", label: "Wymiana klocków hamulcowych" },
   { href: "/diagnostyka-komputerowa-warszawa", label: "Diagnostyka komputerowa" },
