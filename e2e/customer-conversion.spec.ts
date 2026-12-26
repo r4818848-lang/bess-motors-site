@@ -76,8 +76,8 @@ test.describe("Customer conversion (synthetic, no live lead delivery)",()=>{
     });
     await page.goto("/wymiana-opon-warszawa");
     const form = page.locator("#zapis-opony");
-    await form.getByLabel("Usługa", { exact:true }).selectOption("balance");
-    await form.getByLabel("Rozmiar R", { exact:true }).selectOption("R18");
+    await form.getByRole("combobox", { name:"Usługa", exact:true }).selectOption("balance");
+    await form.getByRole("combobox", { name:"Rozmiar R", exact:true }).selectOption("R18");
     await form.getByLabel("Preferowany dzień").selectOption(date);
     await form.getByLabel("Preferowana godzina").selectOption(time);
     await form.getByTestId("booking-phone").fill("500600700");

@@ -464,7 +464,7 @@ async function main(): Promise<void> {
     passed.push("historical");
   }
 
-  assert.deepEqual(passed.sort(), ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "cron", "cron-lease-persist", "historical", "morning-digest-dedup"].sort());
+  assert.deepEqual(passed.sort(), ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "cron", "cron-lease-persist", "historical", "morning-digest-dedup", "revisions-and-receipts"].sort());
   console.log("lead notices ok", passed.join(" "));
 }
 

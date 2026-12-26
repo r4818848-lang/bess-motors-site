@@ -42,7 +42,7 @@ for (const [slug, item, label] of [
   ["wymiana-oleju-skrzynia-automatyczna-warszawa", "gearbox_oil_auto", "Wymiana oleju skrzyni automatycznej"],
   ["serwis-skrzyni-automatycznej-warszawa", "gearbox_oil_auto", "Wymiana oleju skrzyni automatycznej"],
 ] as const) {
-  test("Gearbox booking keeps the selected item " + item, async ({ page }) => {
+  test("Gearbox booking keeps the selected item on " + slug, async ({ page }) => {
     await preparePage(page);
     await page.goto("/" + slug);
     await page.getByTestId("service-hero-book").first().click();
