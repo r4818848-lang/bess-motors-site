@@ -1,3 +1,4 @@
+import { UnavailableService } from "@/components/seo/UnavailableService";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EnhancementHubPage, EnhancementServicePage } from "@/components/seo/EnhancementServicePage";
@@ -60,6 +61,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = getSeoLandingPage(slug);
   if (!page) return {};
 
+  if (pendingNoIndexSlugs.has(slug)) {
+    const title = slug === "geometria" ? "Geometria kół" : "Chip tuning";
+    return {
+      ...buildPageMetadata({
+        title: title + " – usługa niedostępna",
+        description: title + " nie znajduje się w ofercie BESS MOTORS w Warszawie. Sprawdź dostępne usługi warsztatu.",
+        path: "/" + slug,
+        noIndex: true,
+      }),
+      robots: { index: false, follow: true },
+    };
+  }
+
   const cityKw = "Warszawa";
   const acKeywords =
     slug === "klimatyzacja"
@@ -90,7 +104,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     canonicalPath: slug === "wymiana-oleju-warszawa" ? "/wymiana-oleju" : undefined,
     noIndex:
       page.noIndex === true ||
-      pendingNoIndexSlugs.has(slug) ||
       sitemapExcludedSlugs.has(slug),
     ogImageAlt: `${page.title} — serwis samochodowy Warszawa`,
     ogImage: (() => {
@@ -173,6 +186,9 @@ export default async function SeoLandingRoute({ params }: Props) {
   }
   const page = getSeoLandingPage(slug);
   if (!page) notFound();
+  if (pendingNoIndexSlugs.has(slug)) {
+    return <UnavailableService alignment={slug === "geometria"} />;
+  }
 
   return (
     <>

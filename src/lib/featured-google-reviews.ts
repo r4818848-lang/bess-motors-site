@@ -30,7 +30,7 @@ export function reviewPhotoDisplayUrl(url: string, width = 600): string {
  * Curated Google reviews — share links from Google Maps.
  * Text and photos synced from public Google listings.
  */
-export const FEATURED_GOOGLE_REVIEWS: FeaturedGoogleReview[] = [
+const curatedReviews: FeaturedGoogleReview[] = [
   {
     id: "gr-moore-rm",
     author: "Moore RM",
@@ -126,3 +126,6 @@ export const FEATURED_GOOGLE_REVIEWS: FeaturedGoogleReview[] = [
       "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25CQ1MwbGtOVWR2U25CaFVGOHdaREZPYWtSemRGRRAB!2m1!1s0x0:0x684ee899c310ad45!3m1!1s2@1:CAIQACodChtycF9oOnBCS0lkNUdvSnBhUF8wZDFOakRzdFE%7C%7C?hl=pl",
   },
 ];
+
+// Preserve the original review, but omit its historical payment information from current highlights.
+export const FEATURED_GOOGLE_REVIEWS = curatedReviews.filter((review) => review.id !== "gr-moore-rm");

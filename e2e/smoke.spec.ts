@@ -43,7 +43,7 @@ test(googleLocalTest, async ({ page, baseURL }) => {
   await expect.poll(async () => page.content()).toMatch(/mc\.yandex\.ru\/metrika\/tag\.js/);
   await expect(page.locator('script#bess-google-gtag-loader')).toHaveCount(0);
   expect(await page.evaluate(() => {
-    const queue = (window as Window & { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
+    const queue = (window as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
     return queue.some(args => args[0] === "config");
   })).toBe(false);
 });
@@ -76,7 +76,7 @@ test(googleConsentTest, async ({ page, baseURL }) => {
   expect(html).toMatch(/109683484/);
   await expect(page.locator('script#bess-google-gtag-loader')).toHaveCount(1);
   const commands = await page.evaluate(() => {
-    const queue = (window as Window & { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
+    const queue = (window as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
     return queue.filter(args => args[0] === "config").map(args => String(args[1]));
   });
   expect(commands.filter(id => id.startsWith("AW-"))).toHaveLength(1);
@@ -515,11 +515,14 @@ test("booking includes quick service paths and retains existing booking flow", a
   const quickStart = page.getByTestId("booking-quick-start");
   await expect(quickStart).toBeVisible();
   await expect(quickStart.locator('a[href*="items=oil_filter"]').first()).toBeVisible();
-  await expect(quickStart.locator('a[href*="items=brake_pads_front"]').first()).toBeVisible();
+  const brakes = quickStart.locator('a[href*="category=brakes"]');
+  await expect(brakes).toHaveAttribute("href", "/booking?category=brakes#wybor-uslug");
   await expect(quickStart.locator('a[href*="/sezonowa-wymiana-opon-warszawa"]').first()).toBeVisible();
   await expect(page.getByTestId("booking-quote-flow")).toBeVisible();
   const steps = page.getByTestId("booking-quote-flow").locator('ol[aria-label]');
   await expect(steps.locator("li")).toHaveCount(3);
+  await brakes.click();
+  await expect(page.getByTestId("booking-mobile-category")).toHaveValue("brakes");
 });
 
 test("service process uses readable cards rather than horizontal scrolling table", async ({ page }) => {

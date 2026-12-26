@@ -19,7 +19,7 @@ export function BookingQuickStart() {
   const ui = copy[locale];
   const choices = [
     { label: ui.oil, icon: Droplets, href: buildBookingUrl([...OIL_CHANGE_PROMO_BOOKING_ITEMS]) + "#wybor-uslug", tag: "oil" },
-    { label: ui.brakes, icon: Disc, href: buildBookingUrl(["brake_pads_front"]) + "#wybor-uslug", tag: "brakes" },
+    { label: ui.brakes, icon: Disc, href: "/booking?category=brakes#wybor-uslug", tag: "brakes" },
     { label: ui.tires, icon: Gauge, href: TIRE_AD_LANDING_PATH + "#zapis-opony", tag: "tires" },
     { label: ui.diagnostic, icon: CircleHelp, href: buildBookingUrl(["computer_diag"]) + "#wybor-uslug", tag: "diagnostics" },
   ];

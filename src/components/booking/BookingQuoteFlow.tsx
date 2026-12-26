@@ -28,6 +28,8 @@ import {
 import {
   buildCartLine,
   priceOilBundle,
+  withoutIncludedPads,
+  coveredBrakePads,
   cartSubtotal,
   cartHasFromPrices,
   calcLineTotal,
@@ -110,6 +112,7 @@ function ServiceCard({
         </div>
         <button
           type="button"
+          disabled={inCart && !needsQty}
           data-fbq-track="AddToCart"
           onClick={() => onAdd(qty)}
           className="shrink-0 w-9 h-9 rounded-full border border-bm-red/60 flex items-center justify-center text-bm-red hover:bg-bm-red/20 transition-colors"
@@ -328,6 +331,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
     const { items: ids, plate, packageId, quantities } = parseBookingParamsFromSearch(
       searchParams.toString()
     );
+    if (searchParams.get("category") === "brakes") setCategory("brakes");
     setActivePackageId(packageId);
     if (plate) {
       setVehicleNote(plate);
@@ -340,7 +344,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
       if (!item) continue;
       lines.push(buildCartLine(item, pickName(item, locale), normalizedEstimateQuantity(item, quantities[item.id] ?? defaultQuantity(item))));
     }
-    if (lines.length) setCart(lines);
+    if (lines.length) setCart(withoutIncludedPads(lines));
   }, [searchParams, locale]);
 
   useEffect(() => {
@@ -384,7 +388,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
     const line = buildCartLine(item, pickName(item, locale), qty);
     setCart((prev) => {
       const without = prev.filter((l) => l.itemId !== item.id);
-      return [...without, line];
+      return withoutIncludedPads([...without, line]);
     });
   };
 
@@ -504,7 +508,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
                       item={item}
                       locale={locale}
                       labels={labels}
-                      inCart={cartIds.has(item.id)}
+                      inCart={cartIds.has(item.id) || cart.some(line => coveredBrakePads(line.itemId) === item.id)}
                       onAdd={(qty) => addItem(item, qty)}
                     />
                   ))}
@@ -540,7 +544,7 @@ export function BookingQuoteFlow({ onDone }: Props) {
                     setCart((prev) => {
                       const map = new Map(prev.map((l) => [l.itemId, l]));
                       for (const line of lines) map.set(line.itemId, line);
-                      return [...map.values()];
+                      return withoutIncludedPads([...map.values()]);
                     });
                     if (isPublicPriceCategory(cat)) setCategory(cat);
                   }}

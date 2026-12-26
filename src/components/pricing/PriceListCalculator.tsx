@@ -5,7 +5,7 @@ import { Calculator } from "lucide-react";
 import { useI18n } from "@/lib/i18n/context";
 import { pickName } from "@/lib/i18n/locale-utils";
 import { getPriceItem, isPublicPriceItem, priceListItems, publicPriceCategories, type PriceListItem } from "@/lib/price-list";
-import { priceOilBundle, buildCartLine, cartSubtotal, cartHasFromPrices, defaultQuantity, formatPln, quantityLabel } from "@/lib/booking-cart";
+import { coveredBrakePads, priceOilBundle, buildCartLine, cartSubtotal, cartHasFromPrices, defaultQuantity, formatPln, quantityLabel } from "@/lib/booking-cart";
 import { PromoPriceDisplay } from "@/components/pricing/PromoPriceDisplay";
 import { BookingLink } from "@/components/analytics/BookingLink";
 import { buildBookingEstimateUrl, normalizedEstimateQuantity } from "@/lib/booking-url";
@@ -43,7 +43,11 @@ export function PriceListCalculator() {
   const toggle = (item: PriceListItem) => setSelected(previous => {
     const next = { ...previous };
     if (item.id in next) delete next[item.id];
-    else if (Object.keys(next).length < 30) next[item.id] = normalizedEstimateQuantity(item, defaultQuantity(item));
+    else {
+      const included = coveredBrakePads(item.id);
+      if (included) delete next[included];
+      if (Object.keys(next).length < 30) next[item.id] = normalizedEstimateQuantity(item, defaultQuantity(item));
+    }
     return next;
   });
 
@@ -71,8 +75,9 @@ export function PriceListCalculator() {
       <div className="grid sm:grid-cols-2 gap-2 mb-4 max-h-80 overflow-y-auto overscroll-contain pr-1">
         {visible.map(item => {
           const on = item.id in selected;
+          const included = Object.keys(selected).some(id => coveredBrakePads(id) === item.id);
           return <div key={item.id} className={"rounded-lg border p-3 " + (on ? "border-bm-red bg-bm-red/15" : "border-bm-border/60")}>
-            <button type="button" className="w-full min-h-11 text-left" aria-pressed={on} data-testid={"calculator-item-" + item.id} onClick={() => toggle(item)}>
+            <button type="button" className="w-full min-h-11 text-left" disabled={included} aria-pressed={on || included} data-testid={"calculator-item-" + item.id} onClick={() => toggle(item)}>
               <p className="text-sm font-medium text-white">{pickName(item, locale)}</p>
               <PromoPriceDisplay item={item} size="xs" />
             </button>
