@@ -25,8 +25,9 @@ test("analytics loads only after opt-in and keeps the original referring channel
       return route.fulfill({ response });
     });
     const page = await ctx.newPage();
+    page.on("pageerror", error => console.error("Synthetic page error:", error.message.slice(0, 200)));
     await page.goto(site + "/services", { referer: "https://www.cylex-polska.pl/" });
-    const accept = page.locator("[data-cookie-dialog] .btn-primary");
+    const accept = page.locator("[data-cookie-dialog] button").first();
     await expect(accept).toBeVisible();
     // A hydrated filter is a reliable marker that React handlers are installed.
     await expect(async () => {

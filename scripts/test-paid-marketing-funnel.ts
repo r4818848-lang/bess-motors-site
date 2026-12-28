@@ -55,6 +55,7 @@ const makeOrder = (id: string, paymentStatus: "paid" | "unpaid" = "paid"): WorkO
   services: [{ id: "s", name: "Brakes", price: 300, qty: 1, discount: 0 }],
   parts: [{ id: "p", name: "Part", qty: 1, purchasePrice: 20, sellPrice: 50, discount: 0 }],
   orderDiscount: 0,
+  vatEnabled: false,
   paymentStatus,
   createdAt: "2026-11-20T14:00:00Z",
   updatedAt: "2026-11-20T15:00:00Z",
