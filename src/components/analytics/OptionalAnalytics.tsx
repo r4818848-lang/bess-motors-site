@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { GoogleMeasurementTags } from "@/components/analytics/GoogleMeasurementTags";
 import { GoogleTagManagerBody, GoogleTagManagerHead } from "@/components/analytics/GoogleTagManager";
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
-import { ANALYTICS_CONSENT_EVENT, analyticsConsentGranted, googleMeasurementAllowed } from "@/lib/analytics-consent";
+import { explicitCampaign } from "@/lib/google-measurement";
+import { ANALYTICS_CONSENT_EVENT, analyticsConsentGranted, googleMeasurementAllowed, isPublicMeasurementPath } from "@/lib/analytics-consent";
 import { META_PIXEL_ID, metaPixelInitScript } from "@/lib/meta-pixel";
 
 /**
@@ -16,6 +17,10 @@ export function OptionalAnalytics() {
   // Re-evaluate the public-route guard on client navigation (e.g. login → services).
   usePathname();
   const [enabled, setEnabled] = useState(false);
+  const [campaign] = useState(() =>
+    typeof window !== "undefined" && isPublicMeasurementPath(window.location.pathname)
+      ? explicitCampaign(window.location.search) : {}
+  );
 
   useEffect(() => {
     const sync = () => setEnabled(analyticsConsentGranted());
@@ -31,7 +36,7 @@ export function OptionalAnalytics() {
       <YandexMetrika />
       {googleMeasurementAllowed() && (
         <>
-          <GoogleMeasurementTags />
+          <GoogleMeasurementTags campaign={campaign} />
           <GoogleTagManagerHead />
           <GoogleTagManagerBody />
         </>

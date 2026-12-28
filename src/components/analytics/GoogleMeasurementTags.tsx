@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { googleMeasurementAllowed } from "@/lib/analytics-consent";
 import { GOOGLE_ADS_ID } from "@/lib/google-ads";
-import { configureGoogleMeasurement } from "@/lib/google-measurement";
+import { configureGoogleMeasurement, explicitCampaign } from "@/lib/google-measurement";
 
 // Public GA4 stream verified against the workshop property. Never send live traffic to a test stream.
 const GA4_ID = "G-R9KGSMJJSG";
@@ -14,7 +14,7 @@ const configured = new Set<string>();
  * directly after opt-in, without a second injected inline script or a second
  * page_view on the initial render. Route changes use GoogleAnalyticsPageView.
  */
-export function GoogleMeasurementTags() {
+export function GoogleMeasurementTags({ campaign }: { campaign?: ReturnType<typeof explicitCampaign> }) {
   useEffect(() => {
     if (!googleMeasurementAllowed()) return;
     // Some mobile browsers discard the inline bootstrap. Restore only the
@@ -31,7 +31,10 @@ export function GoogleMeasurementTags() {
         ad_user_data: "denied", ad_personalization: "denied",
       });
     }
-    configureGoogleMeasurement(window.gtag, GA4_ID, GOOGLE_ADS_ID, configured);
+    // Never override a current campaign or the automatic Google Ads attribution.
+    const current = new URLSearchParams(window.location.search);
+    const tagged = [...current.keys()].some(k => /^(utm_.*|partner|ref|gclid|gbraid|wbraid|dclid|fbclid|ttclid|msclkid|gad_source)$/i.test(k));
+    configureGoogleMeasurement(window.gtag, GA4_ID, GOOGLE_ADS_ID, configured, tagged ? undefined : campaign);
     const id = "bess-google-gtag-loader";
     let retry: number | undefined;
     let active = true;
@@ -55,7 +58,7 @@ export function GoogleMeasurementTags() {
       window.clearTimeout(retry);
       window.removeEventListener("online", online);
     };
-  }, []);
+  }, [campaign]);
 
   return null;
 }

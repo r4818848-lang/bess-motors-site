@@ -85,6 +85,8 @@ const referringSites = new Map([
   ["maps.google.pl", "google_maps"], ["bing.com", "bing"], ["duckduckgo.com", "duckduckgo"],
   ["maps.apple.com", "apple_maps"], ["cylex-polska.pl", "cylex"],
   ["teraz-otwarte.pl", "terazotwarte"], ["dobrymechanik.pl", "dobrymechanik"],
+  ["biznes-top.pl", "biznes_top"], ["katalog-firm.org", "katalog_firm"],
+  ["polecamyfirmy.pl", "polecamyfirmy"], ["mechanikbezsciemy.pl", "mechanikbezsciemy"],
   ["booksy.com", "booksy"], ["panoramafirm.pl", "panoramafirm"], ["pkt.pl", "pkt"],
 ]);
 
@@ -101,13 +103,15 @@ export function referringSite(referrer: string, search: string): string | null {
 }
 
 /** First-party fallback only after opt-in. Save a fixed label, never the URL. */
-export function captureReferringSite(): void {
+export function captureReferringSite(landingPage?: string, initialSource?: string | null): void {
   if (!googleMeasurementAllowed() || getStoredAttribution()) return;
-  const source = referringSite(document.referrer, window.location.search);
+  const source = initialSource === undefined
+    ? referringSite(document.referrer, window.location.search) : initialSource;
+  if (source && ![...referringSites.values()].includes(source)) return;
   if (!source) return;
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-      utmSource: source, utmMedium: "referral", capturedAt: new Date().toISOString(),
+      utmSource: source, utmMedium: "referral", landingPage: safeLandingPath(landingPage ?? window.location.pathname), capturedAt: new Date().toISOString(),
     }));
   } catch { /* Optional, never block a booking. */ }
 }
