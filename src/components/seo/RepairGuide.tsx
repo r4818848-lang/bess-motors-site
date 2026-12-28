@@ -39,6 +39,40 @@ const guides = {
       { href: "/wymiana-plynu-hamulcowego-warszawa", label: {"pl":"Nieznana data wymiany płynu hamulcowego","ru":"Неизвестна дата замены тормозной жидкости","en":"Unknown brake fluid replacement date","uk":"Невідома дата заміни гальмівної рідини"} },
     ],
   },
+  "serwis-okresowy-warszawa": {
+    heading: {"pl":"Serwis okresowy według marki","ru":"ТО по марке автомобиля","en":"Maintenance by make","uk":"ТО за маркою автомобіля"},
+    intro: {"pl":"Przygotuj model, rocznik, wersję silnika i przebieg. Nawet w tym samym modelu dobór oleju i filtrów zależy od silnika. Jeśli znasz datę i przebieg przy ostatniej wymianie, podaj je w zgłoszeniu.","ru":"Укажите модель, год выпуска, двигатель и пробег. Даже у одной модели масло и фильтры зависят от двигателя. Добавьте дату и пробег при последней замене, если они известны.","en":"Tell us the model, year, engine and mileage. Even for the same model, the oil and filters depend on the engine. Include the date and mileage of the last change if you know them.","uk":"Укажіть модель, рік випуску, двигун і пробіг. Навіть в одній моделі олива й фільтри залежать від двигуна. Якщо відомо, зазначте дату та пробіг під час останньої заміни."},
+    links: [
+      { href: "/serwis-ford", label: {"pl":"Ford","ru":"Ford","en":"Ford","uk":"Ford"} },
+      { href: "/serwis-opel", label: {"pl":"Opel","ru":"Opel","en":"Opel","uk":"Opel"} },
+      { href: "/serwis-peugeot", label: {"pl":"Peugeot / Citroën","ru":"Peugeot / Citroën","en":"Peugeot / Citroën","uk":"Peugeot / Citroën"} },
+      { href: "/serwis-renault", label: {"pl":"Renault / Dacia","ru":"Renault / Dacia","en":"Renault / Dacia","uk":"Renault / Dacia"} },
+      { href: "/serwis-toyota", label: {"pl":"Toyota / Lexus","ru":"Toyota / Lexus","en":"Toyota / Lexus","uk":"Toyota / Lexus"} },
+      { href: "/services", label: {"pl":"Inne marki i usługi","ru":"Другие марки и услуги","en":"Other makes and services","uk":"Інші марки та послуги"} },
+    ],
+  },
+  "diagnostyka-silnika-warszawa": {
+    heading: {"pl":"Co zgłosić przy diagnostyce silnika?","ru":"Что сообщить перед диагностикой двигателя?","en":"What should I tell the mechanic?","uk":"Що повідомити перед діагностикою двигуна?"},
+    intro: {"pl":"Przy wycieku oleju opisz, gdzie pojawia się ślad. Przy drganiach zaznacz, czy występują na postoju, przy ruszaniu czy w czasie jazdy. Najpierw ustalamy przyczynę, potem zakres naprawy.","ru":"При утечке масла укажите, где виден след. Если есть вибрация, уточните, когда она возникает — на месте, при трогании или во время движения. Перед ремонтом проверим причину.","en":"For an oil leak, tell us where you see the oil. For vibration, note whether it happens at idle, when pulling away or while driving. We check the cause before suggesting repairs.","uk":"Якщо витікає олива, укажіть, де видно слід. Уточніть, коли виникає вібрація — на місці, на початку руху чи під час їзди. Спершу перевіримо причину."},
+    links: [
+      { href: "/wymiana-uszczelki-pokrywy-zaworow-warszawa", label: {"pl":"Wymiana uszczelki pokrywy zaworów","ru":"Замена прокладки клапанной крышки","en":"Valve cover gasket replacement","uk":"Заміна прокладки клапанної кришки"} },
+      { href: "/wymiana-poduszki-silnika-warszawa", label: {"pl":"Wymiana poduszki silnika","ru":"Замена опоры двигателя","en":"Engine mount replacement","uk":"Заміна опори двигуна"} },
+    ],
+  },
+  "diagnostyka-elektryki-samochodowej-warszawa": {
+    heading: {"pl":"Co słychać przy próbie rozruchu?","ru":"Что слышно при запуске?","en":"What happens when you try to start the car?","uk":"Що чути при спробі запуску?"},
+    intro: {"pl":"Opisz, czy rozrusznik kręci wolno, słychać tylko kliknięcie, czy silnik obraca się normalnie, ale nie zapala. Samo kliknięcie nie wystarcza do rozpoznania awarii rozrusznika.","ru":"Уточните, медленно ли крутит стартер, слышен только щелчок или двигатель прокручивается нормально, но не запускается. Один щелчок ещё не говорит о поломке стартера.","en":"Tell us if the engine turns slowly, you hear just a click, or it turns normally but will not start. A click alone does not establish that the starter has failed.","uk":"Уточніть, чи стартер крутить повільно, чути лише клацання або двигун прокручується як завжди, але не запускається. Саме клацання ще не свідчить про несправність стартера."},
+    links: [
+      { href: "/wymiana-rozrusznika-warszawa", label: {"pl":"Kiedy wymienić rozrusznik?","ru":"Когда менять стартер?","en":"When to replace the starter","uk":"Коли міняти стартер?"} },
+    ],
+  },
+  "diagnostyka-zawieszenia-warszawa": {
+    heading: {"pl":"Stuk przy skręcaniu czy na nierównościach?","ru":"Стук при повороте или на неровностях?","en":"Knocking when turning or over bumps?","uk":"Стукіт під час повороту чи на нерівностях?"},
+    intro: {"pl":"Powiedz, kiedy pojawia się hałas i czy czujesz luz na kierownicy. Stuk może pochodzić z zawieszenia albo z układu kierowniczego. Wymianę przekładni rozważa się po potwierdzeniu usterki.","ru":"Расскажите, когда возникает стук и есть ли люфт руля. Причина может быть в подвеске или рулевом управлении. Замену рейки обсуждают после проверки.","en":"Tell us when you hear the noise and whether there is play in the steering. The source could be the suspension or the steering system. A rack replacement requires a confirmed fault.","uk":"Опишіть, коли виникає стукіт і чи є люфт керма. Причина може бути в підвісці або кермовому механізмі. Заміну рейки обговорюють після перевірки."},
+    links: [
+      { href: "/wymiana-przekladni-kierowniczej-warszawa", label: {"pl":"Wymiana przekładni kierowniczej","ru":"Замена рулевой рейки","en":"Steering rack replacement","uk":"Заміна кермової рейки"} },
+    ],
+  },
   "local": {
     heading: {"pl":"Zaplanuj wizytę przy Alei Krakowskiej 48/52","ru":"Визит на Aleja Krakowska 48/52","en":"Plan a visit to Aleja Krakowska 48/52","uk":"Візит на Aleja Krakowska 48/52"},
     links: [
@@ -59,6 +93,7 @@ export function RepairGuide({ slug }: { slug: string }) {
   return (
     <nav aria-labelledby="repair-guide-heading" className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
       <h2 id="repair-guide-heading" className="text-xl font-bold tracking-tight text-white">{guide.heading[locale]}</h2>
+      {"intro" in guide && <p className="mt-2 max-w-3xl leading-7 text-bm-copy">{guide.intro[locale]}</p>}
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {guide.links.map(({ href, label }) => (
           <li key={href}>

@@ -79,3 +79,19 @@ test("workshop links lead to accurate service information without booking", asyn
     expect(await guide.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   }
 });
+
+test("maintenance and diagnosis explain all relevant repair links", async ({page}) => {
+  await preparePage(page);
+  for (const [slug, targets] of [
+    ["serwis-okresowy-warszawa", ["/serwis-ford", "/serwis-opel", "/serwis-peugeot", "/serwis-renault", "/serwis-toyota", "/services"]],
+    ["diagnostyka-silnika-warszawa", ["/wymiana-uszczelki-pokrywy-zaworow-warszawa", "/wymiana-poduszki-silnika-warszawa"]],
+    ["diagnostyka-elektryki-samochodowej-warszawa", ["/wymiana-rozrusznika-warszawa"]],
+    ["diagnostyka-zawieszenia-warszawa", ["/wymiana-przekladni-kierowniczej-warszawa"]],
+  ] as const) {
+    await page.goto("/" + slug);
+    const guide = page.locator('nav[aria-labelledby="repair-guide-heading"]');
+    await expect(guide.locator("p")).toBeVisible();
+    for (const href of targets) await expect(guide.locator('a[href="' + href + '"]')).toBeVisible();
+    expect(await guide.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  }
+});
