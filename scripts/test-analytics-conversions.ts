@@ -4,7 +4,7 @@ import { publicAnalyticsParams, safeGtagEventParams } from "../src/lib/gtag";
 import { claimAcceptedLead, planThankYouConversions, conversionDedupeKey, claimConversionSlot } from "../src/lib/conversion-count";
 
 import { isPublicMeasurementPath, googleMeasurementAllowed, isWorkshopHost, readAnalyticsConsent } from "../src/lib/analytics-consent";
-import { configureGoogleMeasurement } from "../src/lib/google-measurement";
+import { configureGoogleMeasurement, explicitCampaign } from "../src/lib/google-measurement";
 
 for (const host of ["127.0.0.1", "localhost", "bess-motors-site.vercel.app", "www.bess-motors.com.invalid", "crm.bess-motors.com"]) {
   assert.equal(isWorkshopHost(host), false, host);
@@ -29,6 +29,14 @@ try {
   Reflect.deleteProperty(globalThis, "localStorage");
 }
 const measured: unknown[][] = [];
+assert.deepEqual(explicitCampaign("?utm_source=google-gmb&utm_medium=organic&utm_campaign=wlochy_mechanika&phone=hidden"), {
+  campaign_source: "google-gmb", campaign_medium: "organic", campaign_name: "wlochy_mechanika"
+});
+assert.deepEqual(explicitCampaign("?utm_source=google&utm_medium=cpc&gbraid=synthetic"), {});
+assert.deepEqual(explicitCampaign("?utm_source=not%40public.test&utm_medium=referral"), {});
+assert.deepEqual(explicitCampaign("?utm_source=google-gmb&utm_medium=organic&utm_campaign=A123456789"), {
+  campaign_source:"google-gmb", campaign_medium:"organic"
+});
 const configured = new Set<string>();
 for (let mount = 0; mount < 2; mount++) {
   configureGoogleMeasurement((...args) => { measured.push(args); }, "G-EXAMPLE123", "AW-1234567", configured);
@@ -73,7 +81,7 @@ const phoneOnlyForm = readFileSync("src/components/booking/PhoneOnlyBookingForm.
 assert.doesNotMatch(phoneOnlyForm, /data-fbq-track="Lead"/, "button clicks must not be reported as successful leads");
 assert.match(phoneOnlyForm, /router\.push\(THANK_YOU_PATH\)/, "successful form still redirects to conversion-deduplicating thank-you page");
 const bootstrap = readFileSync("src/components/analytics/OptionalAnalytics.tsx", "utf8");
-assert.match(bootstrap, /<GoogleMeasurementTags\s*\/>/, "one direct Google measurement bootstrap after consent");
+assert.match(bootstrap, /<GoogleMeasurementTags campaign=\{campaign\}\s*\/>/, "one direct Google measurement bootstrap after consent");
 assert.doesNotMatch(bootstrap, /<GoogleAdsTag\s*\/>|<GoogleAnalytics\s*\/>/, "do not mount duplicate direct gtag loaders");
 console.log("analytics lead events, PII guard and Ads destination checks passed");
 

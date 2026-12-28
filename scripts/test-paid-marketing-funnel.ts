@@ -55,6 +55,7 @@ const makeOrder = (id: string, paymentStatus: "paid" | "unpaid" = "paid"): WorkO
   services: [{ id: "s", name: "Brakes", price: 300, qty: 1, discount: 0 }],
   parts: [{ id: "p", name: "Part", qty: 1, purchasePrice: 20, sellPrice: 50, discount: 0 }],
   orderDiscount: 0,
+  vatEnabled: false,
   paymentStatus,
   createdAt: "2026-11-20T14:00:00Z",
   updatedAt: "2026-11-20T15:00:00Z",
@@ -155,6 +156,35 @@ assert.equal(stats.paidMarketingFunnel.find((r) => r.source === "google-gmb / or
 const csv = exportReportsCsv(db, stats, "test");
 assert.match(csv, /Marketing – kohorta/);
 assert.match(csv, /google-gmb \/ organic;1;1;1;1;1;350\.00/);
+const originalRow = results.journeys.filter(row => row.lead === "original");
+assert.equal(originalRow.length, 2, "one row per visit even on the same initial request");
+assert.equal(originalRow.filter(row => row.amount !== null).length, 1, "same order credited once");
+assert.equal(originalRow.find(row => row.amount !== null)?.amount, 350);
+assert.equal(originalRow.find(row => row.visit === "arrived")?.observed, "google-gmb / organic");
+assert.equal(results.journeys.find(row => row.lead === "cancelled-request")?.booking, "cancelled");
+assert.equal(results.journeys.find(row => row.lead === "cancelled-request")?.amount, null);
+assert.ok(shared.journeys.filter(row => row.appointment).every(row => row.review && row.amount === null));
+assert.equal(stats.journeys.find(row => row.order === "order-unpaid")?.amount, null);
+assert.equal(stats.journeys.find(row => row.appointment === "apt-2")?.visit, undefined);
+assert.doesNotMatch(JSON.stringify(stats.journeys), /111000000|Test Client|firstName|clientPhone|sourceUrl/);
+
+const settled = mergeStoredDb({
+  appointments: [makeAppointment("visit-1", "split"), makeAppointment("visit-2", "vat"), makeAppointment("visit-3", "partial")],
+  workOrders: [
+    { ...makeOrder("split"), paymentMethod: "card_cash", paidCashAmount: 110, paidCardAmount: 240,
+      verifiedAcquisition: {channel:"google_maps", nature:"organic", evidence:"conversation", confirmedAt:"2026-11-20T13:00:00Z", confirmedBy:"admin"} },
+    { ...makeOrder("vat"), vatEnabled:true },
+    { ...makeOrder("partial"), paymentMethod: "card_cash", paidCashAmount: 90 },
+  ],
+  leads: []
+});
+settled.settings.vatRate = 23;
+const detail = computeCrmAnalytics(settled, "custom", "2026-11-18", "2026-11-18").journeys;
+assert.equal(detail.find(row => row.order === "split")?.verified, "google_maps / organic");
+assert.equal(detail.find(row => row.order === "split")?.amount, 350);
+assert.equal(detail.find(row => row.order === "vat")?.amount, 430.5);
+assert.equal(detail.find(row => row.order === "partial")?.amount, null);
+assert.equal(detail.find(row => row.order === "partial")?.review, true);
 const ui = readFileSync("src/components/crm/CrmExtendedReports.tsx", "utf8");
 assert.match(ui, /stats\.paidMarketingFunnel\.map/);
 console.log("CRM paid marketing funnel: explicit links, paid status, arrival, no double credit, multilingual UI and CSV OK");

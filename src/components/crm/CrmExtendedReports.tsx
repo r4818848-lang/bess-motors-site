@@ -9,6 +9,7 @@ import { exportReportsCsv, exportOrdersDetailCsv } from "@/lib/crm-analytics";
 import type { RepairStatus } from "@/lib/store";
 import { Card } from "@/components/ui/Card";
 import { MetaAdsCostPanel } from "./MetaAdsCostPanel";
+import { CustomerJourneys } from "./CustomerJourneys";
 import { VerifiedAcquisitionPanel } from "./VerifiedAcquisitionPanel";
 
 interface Props {
@@ -253,6 +254,7 @@ export function CrmExtendedReports({ stats, periodLabel }: Props) {
         </div>
       </div>
 
+      <CustomerJourneys rows={stats.journeys} db={db} />
       <VerifiedAcquisitionPanel />
       <MetaAdsCostPanel />
 

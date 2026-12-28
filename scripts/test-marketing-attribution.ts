@@ -7,6 +7,8 @@ import { acceptWebsiteInquiry } from "../src/lib/service-leads";
 assert.equal(referringSite("https://www.google.pl/search?q=private", ""), "google");
 assert.equal(referringSite("https://www.cylex-polska.pl/firmy/123", ""), "cylex");
 assert.equal(referringSite("https://maps.apple.com/", ""), "apple_maps");
+assert.equal(referringSite("https://www.biznes-top.pl/warszawa/", ""), "biznes_top");
+assert.equal(referringSite("https://mechanikbezsciemy.pl/", "?gclid=synthetic"), null);
 for (const path of ["https://google.com.invalid/", "http://www.google.com/", "https://www.bess-motors.com/", "invalid"]) {
   assert.equal(referringSite(path, ""), null);
 }

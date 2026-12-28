@@ -10,6 +10,8 @@ import {
 import { formatAttributionLabel, type MarketingAttribution } from "./utm";
 import { buildPaidMarketingFunnel, inquiryOutcomes, type InquiryOutcomes, type PaidMarketingFunnelRow } from "./paid-marketing-funnel";
 
+import { customerJourneys, type JourneyRow } from "./customer-journey";
+
 export type ReportPeriod = "day" | "week" | "month" | "year" | "2years" | "custom";
 
 export function filterByPeriod(
@@ -80,6 +82,7 @@ export interface CrmAnalytics {
   marketing: MarketingRow[];
   paidMarketingFunnel: PaidMarketingFunnelRow[];
   inquiryOutcomes: InquiryOutcomes[];
+  journeys: JourneyRow[];
   websiteBookings: number;
   websiteCalls: number;
   bookingsWithWorkOrder: number;
@@ -284,6 +287,7 @@ export function computeCrmAnalytics(
     marketing,
     paidMarketingFunnel,
     inquiryOutcomes: inquiryOutcomes(db, marketingPeriod),
+    journeys: customerJourneys(db, marketingPeriod),
     websiteBookings,
     websiteCalls,
     bookingsWithWorkOrder,

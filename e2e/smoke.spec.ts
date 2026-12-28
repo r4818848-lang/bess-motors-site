@@ -53,6 +53,7 @@ test(googleConsentTest, async ({ page, baseURL }) => {
   // Serve the CI build locally with the public hostname. Never contact the real site or collectors.
   const local = new URL(baseURL!);
   test.skip(!["127.0.0.1", "localhost"].includes(local.hostname));
+  page.on("pageerror", error => console.error("Synthetic consent page error:", error.message.slice(0, 200)));
   const origin = "https://www.bess-motors.com";
   await page.route("**/*", async route => {
     const url = new URL(route.request().url());
@@ -82,7 +83,8 @@ test(googleConsentTest, async ({ page, baseURL }) => {
   });
   const source = await page.evaluate(() => JSON.parse(sessionStorage.getItem("bess-motors-utm") || "{}"));
   expect(source).toMatchObject({ utmSource: "google", utmMedium: "referral" });
-  expect(Object.keys(source).sort()).toEqual(["capturedAt", "utmMedium", "utmSource"]);
+  expect(source.landingPage).toBe("/");
+  expect(Object.keys(source).sort()).toEqual(["capturedAt", "landingPage", "utmMedium", "utmSource"]);
   expect(commands.filter(id => id.startsWith("AW-"))).toHaveLength(1);
   expect(commands.filter(id => id.startsWith("G-"))).toEqual(["G-R9KGSMJJSG"]);
   expect(new Set(commands).size).toBe(commands.length);
