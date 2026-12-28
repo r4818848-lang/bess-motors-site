@@ -1,5 +1,7 @@
 "use client";
 
+import { RepairGuide } from "@/components/seo/RepairGuide";
+
 import { GearboxLinks } from "@/components/seo/GearboxLinks";
 
 import { motion } from "framer-motion";
@@ -15,6 +17,7 @@ export default function CennikPage() {
       <div className="mx-auto max-w-5xl px-4 lg:px-8">
         <OfflinePriceBanner />
         <FullPriceListView />
+        <RepairGuide slug="cennik" />
         <GearboxLinks />
       </div>
     </motion.div>

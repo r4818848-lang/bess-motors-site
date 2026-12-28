@@ -8,7 +8,7 @@ import {
   calcPartLine,
 } from "./workorder-calc";
 import { formatAttributionLabel, type MarketingAttribution } from "./utm";
-import { buildPaidMarketingFunnel, type PaidMarketingFunnelRow } from "./paid-marketing-funnel";
+import { buildPaidMarketingFunnel, inquiryOutcomes, type InquiryOutcomes, type PaidMarketingFunnelRow } from "./paid-marketing-funnel";
 
 export type ReportPeriod = "day" | "week" | "month" | "year" | "2years" | "custom";
 
@@ -79,6 +79,7 @@ export interface CrmAnalytics {
   mechanicStats: MechanicStat[];
   marketing: MarketingRow[];
   paidMarketingFunnel: PaidMarketingFunnelRow[];
+  inquiryOutcomes: InquiryOutcomes[];
   websiteBookings: number;
   websiteCalls: number;
   bookingsWithWorkOrder: number;
@@ -244,9 +245,18 @@ export function computeCrmAnalytics(
   const marketing = [...marketingMap.values()].sort(
     (a, b) => b.bookings + b.calls - (a.bookings + a.calls)
   );
-  const paidMarketingFunnel = buildPaidMarketingFunnel(db, (createdAt) =>
-    filterByPeriod(createdAt.slice(0, 10), period, dateFrom, dateTo)
-  );
+  // A 23:30 UTC submission belongs to the next business day in Warsaw.
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" });
+  const today = Date.parse(day.format(new Date()));
+  const marketingPeriod = (createdAt: string) => {
+    const ts = Date.parse(createdAt);
+    if (!Number.isFinite(ts)) return false;
+    const date = day.format(ts);
+    if (period === "custom") return date >= dateFrom && date <= dateTo;
+    const elapsed = (today - Date.parse(date)) / 86400000;
+    return elapsed >= 0 && elapsed < { day: 1, week: 7, month: 30, year: 365, "2years": 730 }[period];
+  };
+  const paidMarketingFunnel = buildPaidMarketingFunnel(db, marketingPeriod);
 
   const websiteBookings = appointments.filter((a) => a.source === "website").length;
   const websiteCalls = calls.filter((c) => c.source === "website").length;
@@ -273,6 +283,7 @@ export function computeCrmAnalytics(
     mechanicStats,
     marketing,
     paidMarketingFunnel,
+    inquiryOutcomes: inquiryOutcomes(db, marketingPeriod),
     websiteBookings,
     websiteCalls,
     bookingsWithWorkOrder,
@@ -310,6 +321,12 @@ export function exportReportsCsv(
     "Źródło;Rezerwacje;Telefony;Zlecenia powiązane",
     ...stats.marketing.map(
       (m) => `${m.source};${m.bookings};${m.calls};${m.ordersLinked}`
+    ),
+    "",
+    "Wyniki zgłoszeń według daty pierwszego zgłoszenia (Warszawa), także po końcu okresu. Każda kolumna liczy zgłoszenia.",
+    "Źródło;Pierwotne;Z rezerwacją;Z potwierdzeniem;Z przyjazdem;Z opłatą;% z potwierdzeniem",
+    ...stats.inquiryOutcomes.map(
+      (m) => `${m.source};${m.inquiries};${m.linked};${m.confirmed};${m.arrived};${m.paid};${(100 * m.confirmed / m.inquiries).toFixed(1)}`
     ),
     "",
     "Marketing – kohorta utworzonych zgłoszeń i wizyt; rozliczone zlecenia tylko z powiązanym ID",

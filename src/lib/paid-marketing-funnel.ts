@@ -2,7 +2,7 @@ import type { Appointment, Database, MarketingAttributionFields, ServiceLead } f
 import { calcClientTotal } from "./workorder-calc";
 
 /**
- * Acquisition-cohort report. It never guesses that two customers are the same
+ * Activity report with separate creation dates for inquiries and bookings. It never guesses that two customers are the same
  * from their phone, name or vehicle. Bookings and paid orders must be connected
  * via an explicit CRM id. Paid work orders are counted once.
  */
@@ -135,4 +135,73 @@ export function buildPaidMarketingFunnel(
       b.inquiries + b.bookings - a.inquiries - a.bookings ||
       a.source.localeCompare(b.source)
   );
+}
+
+export interface InquiryOutcomes {
+  source: string;
+  inquiries: number;
+  linked: number;
+  confirmed: number;
+  arrived: number;
+  paid: number;
+}
+
+/**
+ * Each column counts original inquiries, not bookings or customers. Outcomes
+ * may happen later. Never attribute a shared booking or order to two leads.
+ */
+export function inquiryOutcomes(db: Database, inPeriod: (createdAt: string) => boolean): InquiryOutcomes[] {
+  const leads = new Map((db.leads ?? []).map(lead => [lead.id, lead]));
+  const appointments = new Map(db.appointments.map(apt => [apt.id, apt]));
+  const paidOrders = new Set(db.workOrders.filter(o => o.paymentStatus === "paid").map(o => o.id));
+  const owners = new Map<string, Set<string>>();
+  const orders = new Map<string, Set<string>>();
+  const groups = new Map<string, InquiryOutcomes>();
+  const byLead = new Map<string, InquiryOutcomes>();
+  function link(aptId: string, leadId: string) {
+    if (!appointments.has(aptId)) return;
+    let lead = leads.get(leadId);
+    const seen = new Set<string>();
+    while (lead?.revisionOf && !seen.has(lead.id)) {
+      seen.add(lead.id);
+      lead = leads.get(lead.revisionOf);
+    }
+    const ids = owners.get(aptId) ?? new Set<string>();
+    ids.add(lead && !lead.revisionOf ? lead.id : "");
+    owners.set(aptId, ids);
+  }
+  for (const lead of leads.values()) {
+    if (lead.appointmentId) link(lead.appointmentId, lead.id);
+    if (!lead.id || lead.revisionOf || !eligibleWebsiteLead(lead) || !inPeriod(lead.createdAt)) continue;
+    const source = channel(lead);
+    const row = groups.get(source) ?? { source, inquiries: 0, linked: 0, confirmed: 0, arrived: 0, paid: 0 };
+    row.inquiries++;
+    groups.set(source, row);
+    byLead.set(lead.id, row);
+  }
+  for (const apt of appointments.values()) if (apt.leadId) link(apt.id, apt.leadId);
+
+  const linked = new Set<string>(), confirmed = new Set<string>(), arrived = new Set<string>(), paid = new Set<string>();
+  for (const [id, ids] of owners) {
+    const apt = appointments.get(id)!;
+    if (apt.appointmentStatus === "cancelled") continue;
+    if (apt.workOrderId && paidOrders.has(apt.workOrderId)) {
+      const set = orders.get(apt.workOrderId) ?? new Set<string>();
+      for (const key of ids) set.add(key);
+      orders.set(apt.workOrderId, set);
+    }
+    if (ids.size !== 1) continue;
+    const [key] = ids;
+    linked.add(key);
+    if (["confirmed", "in_progress", "completed"].includes(apt.appointmentStatus)) confirmed.add(key);
+    if (apt.visitState === "arrived") arrived.add(key);
+  }
+  for (const ids of orders.values()) if (ids.size === 1) paid.add([...ids][0]);
+  for (const [key, row] of byLead) {
+    if (linked.has(key)) row.linked++;
+    if (confirmed.has(key)) row.confirmed++;
+    if (arrived.has(key)) row.arrived++;
+    if (paid.has(key)) row.paid++;
+  }
+  return [...groups.values()].sort((a,b) => b.inquiries - a.inquiries || a.source.localeCompare(b.source));
 }

@@ -25,6 +25,13 @@ const statusOrder: RepairStatus[] = [
   "delivered",
 ];
 
+const outcomeLabels = {
+  pl: ["Ile zgłoszeń zakończyło się wizytą?", "Z opłaconym zleceniem", "Każda kolumna liczy pierwotne zgłoszenia z wybranego okresu według czasu w Warszawie. Wyniki obejmują także późniejsze wizyty. Powtórne edycje, odwołane i niejednoznaczne powiązania nie zwiększają wyniku. Procent oznacza udział zgłoszeń z potwierdzoną rezerwacją."],
+  ru: ["Сколько заявок привело к визиту?", "С оплатой", "В каждом столбце считаются первичные заявки за период по времени Варшавы. Учитываются и более поздние визиты. Правки, отмены и неоднозначные связи не увеличивают результат. Процент показывает долю заявок с подтверждённой записью."],
+  uk: ["Скільки заявок привело до візиту?", "З оплатою", "Кожен стовпець рахує первинні заявки за період за часом Варшави. Враховано й пізніші візити. Зміни, скасування та неоднозначні зв’язки не збільшують результат. Відсоток показує частку заявок із підтвердженим записом."],
+  en: ["How many enquiries led to visits?", "With payment", "Each column counts original enquiries in the selected Warsaw dates, including outcomes recorded later. Edits, cancellations and ambiguous links add no conversions. The percentage is the share of enquiries with a confirmed booking."],
+};
+
 const paidFunnelLabels = {
   pl: {
     title: "Marketing: od zgłoszenia do opłaconego zlecenia",
@@ -87,6 +94,7 @@ const paidFunnelLabels = {
 export function CrmExtendedReports({ stats, periodLabel }: Props) {
   const { t, locale } = useI18n();
   const rx = t.reportsExt;
+  const [outcomes, withPayment, outcomeNote] = outcomeLabels[locale] ?? outcomeLabels.pl;
   const fm = paidFunnelLabels[locale as keyof typeof paidFunnelLabels] ?? paidFunnelLabels.pl;
   const rs = t.repairStatus;
   const db = loadDb();
@@ -278,6 +286,27 @@ export function CrmExtendedReports({ stats, periodLabel }: Props) {
         )}
         <p className="text-[10px] text-bm-muted mt-3">{rx.marketingHint} {fm.old}</p>
       </div>
+
+      <section className="glass-red rounded-xl p-6 neon-border overflow-x-auto" aria-labelledby="inquiry-outcomes">
+        <h3 id="inquiry-outcomes" className="font-display text-base text-white font-bold">{outcomes}</h3>
+        <p className="my-3 text-xs leading-5 text-bm-muted">{outcomeNote}</p>
+        {stats.inquiryOutcomes.length ? (
+          <table className="dashboard-table min-w-[720px]">
+            <thead><tr>
+              <th>{fm.source}</th><th>{fm.inquiries}</th><th>{fm.bookings}</th>
+              <th>{fm.confirmed} (%)</th><th>{fm.arrived}</th><th>{withPayment}</th>
+            </tr></thead>
+            <tbody>{stats.inquiryOutcomes.map(row => (
+              <tr key={row.source}>
+                <th scope="row" className="text-left">{row.source === "unknown" ? fm.unknown : row.source}</th>
+                <td>{row.inquiries}</td><td>{row.linked}</td>
+                <td>{row.confirmed} ({(100 * row.confirmed / row.inquiries).toFixed(1)}%)</td>
+                <td>{row.arrived}</td><td>{row.paid}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        ) : <p className="text-sm text-bm-muted">{fm.empty}</p>}
+      </section>
 
       <section className="glass-red rounded-xl p-6 neon-border overflow-x-auto" aria-labelledby="paid-funnel-heading">
         <h3 id="paid-funnel-heading" className="font-display text-base uppercase text-bm-red font-bold mb-4">

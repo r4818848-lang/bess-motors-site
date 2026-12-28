@@ -148,10 +148,9 @@ export function oilBrakePromoOfferSchema(siteUrl: string, offer: OilBrakePromoOf
   return {
     "@type": "Offer" as const,
     name: OFFER_NAMES_PL[offer.id],
-    description: `Promocja kod ${OIL_BRAKE_PROMO_CODE}: ${offer.nowZl} zł (było ${offer.wasZl} zł) — robocizna`,
+    description: `Robocizna z kodem ${OIL_BRAKE_PROMO_CODE} do ${OIL_BRAKE_PROMO_DATE} za ${offer.nowZl} zł. ${offer.id === "oil_filter" ? "Kontrola zawieszenia w cenie. Olej i filtr płatne osobno." : "Części płatne osobno."}`,
     price: offer.nowZl,
     priceCurrency: "PLN",
-    availability: "https://schema.org/InStock",
     url: `${siteUrl}/booking?items=${offer.bookingItems}`,
     priceValidUntil: OIL_BRAKE_PROMO_VALID_UNTIL,
   };

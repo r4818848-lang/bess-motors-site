@@ -63,7 +63,8 @@ test(googleConsentTest, async ({ page, baseURL }) => {
     const response = await page.request.get(local.origin + url.pathname + url.search, { maxRedirects: 0 });
     return route.fulfill({ response });
   });
-  await page.goto(origin + "/");
+  await page.goto(origin + "/", { referer: "https://www.google.pl/" });
+  expect(await page.evaluate(() => sessionStorage.getItem("bess-motors-utm"))).toBeNull();
   await expect(page.getByTestId("hero-quick-actions")).toBeVisible();
   await expect(page.locator("script#bess-google-gtag-loader")).toHaveCount(0);
   const consent = page.locator("[data-cookie-dialog]");
@@ -79,6 +80,9 @@ test(googleConsentTest, async ({ page, baseURL }) => {
     const queue = (window as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
     return queue.filter(args => args[0] === "config").map(args => String(args[1]));
   });
+  const source = await page.evaluate(() => JSON.parse(sessionStorage.getItem("bess-motors-utm") || "{}"));
+  expect(source).toMatchObject({ utmSource: "google", utmMedium: "referral" });
+  expect(Object.keys(source).sort()).toEqual(["capturedAt", "utmMedium", "utmSource"]);
   expect(commands.filter(id => id.startsWith("AW-"))).toHaveLength(1);
   expect(commands.filter(id => id.startsWith("G-"))).toEqual(["G-R9KGSMJJSG"]);
   expect(new Set(commands).size).toBe(commands.length);
@@ -835,7 +839,7 @@ test("SEO 2026-11-18: sitemap lastmod is truthful and IndexNow host key is serve
   expect(xml).toContain("/oswietlenie-ambientowe-samochodu-warszawa");
   expect(xml).toMatch(/pranie-tapicerki-samochodowej-warszawa<\/loc>\s*<lastmod>2026-12-22/);
   expect(xml).toMatch(/obszywanie-podsufitki-samochodowej-warszawa<\/loc>\s*<lastmod>2026-12-22/);
-  expect(xml).toMatch(/mechanik-warszawa-wlochy<\/loc>\s*<lastmod>2026-12-22/);
+  expect(xml).toMatch(/mechanik-warszawa-wlochy<\/loc>\s*<lastmod>2026-12-28/);
 });
 
 

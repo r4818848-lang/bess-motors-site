@@ -46,7 +46,11 @@ export const TIRE_COPY_LAST_MODIFIED = new Date("2026-11-11T11:30:00.000Z");
 
 export function sitemapLastModifiedFor(path: string): Date {
   const key = path || "/";
-  if (key === "/services") return new Date("2026-12-26T23:11:00.000Z");
+  // Contextual links, repair guidance and visible FAQ answers.
+  if (["/services", "/cennik", "/mechanik-warszawa-wlochy", "/mechanik-warszawa-okecie",
+    "/wymiana-oleju", "/hamulce", "/naprawa-zawieszenia-warszawa"].includes(key)) {
+    return new Date("2026-12-28T10:43:00.000Z");
+  }
   if (["/", "/cennik", "/serwis-skrzyni-automatycznej-warszawa", "/wymiana-oleju-dsg-warszawa", "/vag", "/serwis-audi",
     "/booking", "/wymiana-oleju-skrzynia-automatyczna-warszawa", "/opony", "/wulkanizacja-warszawa",
     "/wymiana-opon-warszawa", "/wywazanie-kol-warszawa", "/naprawa-opon-warszawa", "/sezonowa-wymiana-opon-warszawa",

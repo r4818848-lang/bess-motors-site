@@ -1,5 +1,7 @@
 "use client";
 
+import { RepairGuide } from "@/components/seo/RepairGuide";
+
 import { useState, useCallback } from "react";
 import Link from "next/link";
 import { Calendar, ChevronRight, MapPin, Phone, FileSearch, Navigation } from "lucide-react";
@@ -315,6 +317,7 @@ export function SeoLandingPageView({ page }: Props) {
             />
           ) : null}
 
+          <RepairGuide slug={page.slug} />
           <BrandServiceBlock slug={page.slug} />
           <BmwX7Brakes slug={page.slug} locale={locale} />
           <WorkshopServiceGallery slug={page.slug} locale={locale} />

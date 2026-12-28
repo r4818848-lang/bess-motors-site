@@ -123,6 +123,33 @@ assert.equal(missing?.bookings, 1);
 const nonWeb = mergeStoredDb({ leads: [makeLead("lead-telegram", "telegram")], appointments: [], workOrders: [] });
 assert.equal(buildPaidMarketingFunnel(nonWeb, inPeriod).length, 0);
 
+// Cohort dates use Warsaw time. A later appointment linked to a correction
+// counts once against the original request, even with multiple visits.
+const initial = makeLead("original", "website", undefined, "google-gmb");
+initial.createdAt = "2026-11-17T23:15:00Z";
+const cohort = mergeStoredDb({
+  leads: [
+    initial,
+    { ...makeLead("change", "website", "later"), revisionOf: "original" },
+    makeLead("cancelled-request", "website", "cancelled", "google-gmb"),
+    { ...makeLead("next-day", "website"), createdAt: "2026-11-18T23:00:00Z" },
+  ],
+  appointments: [
+    { ...makeAppointment("later", "paid"), createdAt: "2026-12-01T10:00:00Z", visitState: "arrived" },
+    { ...makeAppointment("repeat", "paid"), leadId: "original", createdAt: "2026-12-03T10:00:00Z" },
+    { ...makeAppointment("cancelled"), appointmentStatus: "cancelled" },
+  ],
+  workOrders: [makeOrder("paid")],
+});
+const results = computeCrmAnalytics(cohort, "custom", "2026-11-18", "2026-11-18");
+assert.deepEqual(results.inquiryOutcomes, [
+  { source: "google-gmb / organic", inquiries: 2, linked: 1, confirmed: 1, arrived: 1, paid: 1 },
+]);
+assert.match(exportReportsCsv(cohort, results, "test"), /google-gmb \/ organic;2;1;1;1;1;50\.0/);
+const shared = computeCrmAnalytics(ambiguous, "custom", "2026-11-18", "2026-11-18");
+assert.equal(shared.inquiryOutcomes.reduce((n, item) => n + item.paid, 0), 0);
+assert.equal(shared.inquiryOutcomes.reduce((n, item) => n + item.arrived, 0), 0);
+
 const stats = computeCrmAnalytics(db, "custom", "2026-11-18", "2026-11-18");
 assert.equal(stats.paidMarketingFunnel.find((r) => r.source === "google-gmb / organic")?.paidRevenue, 350);
 const csv = exportReportsCsv(db, stats, "test");

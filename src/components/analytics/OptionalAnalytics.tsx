@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { GoogleMeasurementTags } from "@/components/analytics/GoogleMeasurementTags";
 import { GoogleTagManagerBody, GoogleTagManagerHead } from "@/components/analytics/GoogleTagManager";
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
@@ -12,6 +13,8 @@ import { META_PIXEL_ID, metaPixelInitScript } from "@/lib/meta-pixel";
  * accepts analytics cookies. The consent default in the document head remains denied.
  */
 export function OptionalAnalytics() {
+  // Re-evaluate the public-route guard on client navigation (e.g. login → services).
+  usePathname();
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
