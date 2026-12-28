@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RepairGuide } from "@/components/seo/RepairGuide";
 import { BookingLink } from "@/components/analytics/BookingLink";
 import { PhoneLink } from "@/components/analytics/PhoneLink";
 import { StructuredData } from "@/components/seo/StructuredData";
@@ -81,6 +82,7 @@ export default function ScheduledMaintenancePage() {
             ))}
           </ul>
         </section>
+        <RepairGuide slug="serwis-okresowy-warszawa" />
         <section className="mt-8 max-w-3xl space-y-4 leading-7 text-bm-copy">
           <h2 className="font-display text-2xl font-bold text-white">Pierwszy serwis po zakupie auta</h2>
           <p>Masz faktury albo historię serwisu? Pokaż je przy wycenie. Oddzielimy prace już wykonane od tych, których termin przypada teraz. Brak dokumentacji warto zgłosić przy rezerwacji.</p>
