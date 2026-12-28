@@ -1,5 +1,7 @@
 "use client";
 
+import { RepairGuide } from "@/components/seo/RepairGuide";
+
 import { BRAND_SEO_LANDING_SLUGS } from "@/lib/seo-brand-slugs";
 import { GearboxLinks } from "@/components/seo/GearboxLinks";
 
@@ -237,6 +239,7 @@ export default function ServicesPage() {
               );
             })}
           </div>
+          {!needle && <RepairGuide slug="services" />}
           {(!needle || /dsg|atf|automat|skrzyn|короб|акпп|кпп|gearbox|transmission/.test(needle)) && <GearboxLinks />}
           {makes.length > 0 && (
             <section aria-labelledby="by-make-heading" data-testid="service-makes" className="mt-10">

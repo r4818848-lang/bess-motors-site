@@ -16,26 +16,45 @@ const configured = new Set<string>();
  */
 export function GoogleMeasurementTags() {
   useEffect(() => {
-    if (!googleMeasurementAllowed() || typeof window.gtag !== "function") return;
+    if (!googleMeasurementAllowed()) return;
+    // Some mobile browsers discard the inline bootstrap. Restore only the
+    // consented analytics queue, with no permissive advertising defaults.
+    if (typeof window.gtag !== "function") {
+      const w = window as Window & { dataLayer?: unknown[] };
+      const queue = w.dataLayer ??= [];
+      window.gtag = function (...args: unknown[]) {
+        // gtag consumes an Arguments object rather than a plain array.
+        if (args.length) queue.push(arguments);
+      };
+      window.gtag("consent", "default", {
+        analytics_storage: "granted", ad_storage: "denied",
+        ad_user_data: "denied", ad_personalization: "denied",
+      });
+    }
     configureGoogleMeasurement(window.gtag, GA4_ID, GOOGLE_ADS_ID, configured);
-    if (document.getElementById("bess-google-gtag-loader")) return;
-    const script = document.createElement("script");
-    script.async = true;
-    script.id = "bess-google-gtag-loader";
-    script.src = "https://www.googletagmanager.com/gtag/js?id=" + GA4_ID;
-    // A transient loader error must not create another config or duplicate page view.
-    script.onerror = () => {
-      script.remove();
-      window.setTimeout(() => {
-        if (!googleMeasurementAllowed() || document.getElementById(script.id)) return;
-        const retry = document.createElement("script");
-        retry.id = script.id;
-        retry.async = true;
-        retry.src = script.src;
-        document.head.appendChild(retry);
-      }, 3000);
+    const id = "bess-google-gtag-loader";
+    let retry: number | undefined;
+    let active = true;
+    function load(allowRetry = true) {
+      if (!active || !googleMeasurementAllowed() || document.getElementById(id)) return;
+      const script = document.createElement("script");
+      script.async = true;
+      script.id = id;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + GA4_ID;
+      script.onerror = () => {
+        script.remove();
+        if (active && allowRetry) retry = window.setTimeout(() => load(false), 3000);
+      };
+      document.head.appendChild(script);
+    }
+    const online = () => load(false);
+    load();
+    window.addEventListener("online", online);
+    return () => {
+      active = false;
+      window.clearTimeout(retry);
+      window.removeEventListener("online", online);
     };
-    document.head.appendChild(script);
   }, []);
 
   return null;

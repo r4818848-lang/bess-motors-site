@@ -1,9 +1,18 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { classifyAiReferral, normalizeMarketingAttribution, safeLandingPath } from "../src/lib/utm";
+import { referringSite, classifyAiReferral, normalizeMarketingAttribution, safeLandingPath } from "../src/lib/utm";
 import { mergeStoredDb } from "../src/lib/store";
 import { acceptWebsiteInquiry } from "../src/lib/service-leads";
 
+assert.equal(referringSite("https://www.google.pl/search?q=private", ""), "google");
+assert.equal(referringSite("https://www.cylex-polska.pl/firmy/123", ""), "cylex");
+assert.equal(referringSite("https://maps.apple.com/", ""), "apple_maps");
+for (const path of ["https://google.com.invalid/", "http://www.google.com/", "https://www.bess-motors.com/", "invalid"]) {
+  assert.equal(referringSite(path, ""), null);
+}
+for (const search of ["?utm_source=google-gmb", "?partner=test", "?msclkid=x", "?gclid=x", "?gbraid=x", "?wbraid=x", "?gad_source=1"]) {
+  assert.equal(referringSite("https://google.com/", search), null);
+}
 const tagged = normalizeMarketingAttribution({
   utmSource: "google-gmb",
   utmMedium: "organic",

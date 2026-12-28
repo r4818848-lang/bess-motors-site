@@ -95,7 +95,7 @@ for (const [id, slug, expected] of [["diagnostic", "bmw", "Ile kosztuje naprawa 
     assert.ok(target.q[locale] && target.a[locale], slug + " " + locale);
   }
   assert.ok(getServiceFaqForSchema(id, slug).some(item => item.q === expected && item.a === target.a.pl));
-  assert.equal(sitemapLastModifiedFor("/" + slug).toISOString().slice(0, 10), "2026-12-22");
+  assert.equal(sitemapLastModifiedFor("/" + slug).toISOString().slice(0, 10), slug === "wymiana-oleju" ? "2026-12-28" : "2026-12-22");
 }
 const timingArticle = getBlogPost("wymiana-rozrzadu-ile-trwa")!;
 assert.equal(timingArticle.updatedAt, "2026-12-22");
@@ -111,7 +111,15 @@ console.log("December 22 SEO regression checks OK");
 const localWorkshop = getSeoLandingPage("mechanik-warszawa-wlochy")!;
 assert.match(localWorkshop.metaTitle, /Krakowskiej 48\/52/);
 assert.ok(!localWorkshop.noIndex);
-assert.equal(sitemapLastModifiedFor("/mechanik-warszawa-wlochy").toISOString().slice(0, 10), "2026-12-22");
+assert.equal(sitemapLastModifiedFor("/mechanik-warszawa-wlochy").toISOString().slice(0, 10), "2026-12-28");
+assert.equal(getServiceLandingPrice("diagnostic", "mechanik-warszawa-okecie")?.fromZl, 0);
+const airportFaq = getServiceFaqForSchema("diagnostic", "mechanik-warszawa-okecie");
+assert.ok(airportFaq.some(item => item.a.includes("48/52, 02-284 Warszawa")));
+assert.ok(airportFaq.some(item => item.a.includes("preferowana godzina")));
+if (oilBrakePromoActive()) {
+  const oilAnswer = getServiceFaqForSchema("oil", "wymiana-oleju").find(item => item.q === "Ile kosztuje wymiana oleju i filtrów w Warszawie?");
+  assert.match(oilAnswer?.a ?? "", /31\.01\.2027.*80 zł.*Olej i filtr są płatne osobno/);
+}
 const workshopFaq = getServiceLandingFaq("diagnostic", "mechanik-warszawa-wlochy");
 assert.ok(workshopFaq.some(item => item.q.pl === "Gdzie dokładnie znajduje się warsztat BESS MOTORS?" && item.a.pl.includes("48/52")));
 

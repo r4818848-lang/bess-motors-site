@@ -62,3 +62,20 @@ test("services exposes independent make pages and filters by make", async ({page
   await page.locator("#service-catalogue-query").fill("кіа");
   await expect(block.getByRole("link", {name: "Kia"})).toHaveAttribute("href", "/serwis-kia");
 });
+
+test("workshop links lead to accurate service information without booking", async ({page}) => {
+  await preparePage(page);
+  for (const [slug, destination] of [
+    ["services", "mechanik-warszawa-wlochy"],
+    ["mechanik-warszawa-okecie", "serwis-okresowy-warszawa"],
+    ["mechanik-warszawa-wlochy", "cennik"],
+    ["hamulce", "wymiana-tarcz-hamulcowych-warszawa"],
+    ["naprawa-zawieszenia-warszawa", "wymiana-wahaczy-warszawa"],
+    ["cennik", "diagnostyka-zawieszenia-warszawa"],
+  ]) {
+    await page.goto("/" + slug);
+    const guide = page.locator('nav[aria-labelledby="repair-guide-heading"]');
+    await expect(guide.locator('a[href="/' + destination + '"]')).toBeVisible();
+    expect(await guide.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  }
+});

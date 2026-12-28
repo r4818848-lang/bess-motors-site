@@ -15,6 +15,7 @@ import {
 import { acPromoMetaDescriptionPl } from "@/lib/ac-recharge-promo-seo";
 import {
   getOilBrakePromoOffer,
+  oilBrakePromoActive,
   OIL_BRAKE_PROMO_CODE,
   oilBrakePromoOfferSchema,
 } from "@/lib/oil-brake-promo";
@@ -174,14 +175,13 @@ export function autoRepairServiceSchema(page: SeoLandingPage) {
     };
   } else if (page.slug === "wymiana-oleju" || page.slug === "wymiana-oleju-warszawa") {
     const oil = getOilBrakePromoOffer("oil_filter");
-    if (oil) serviceNode.offers = oilBrakePromoOfferSchema(siteUrl, oil);
+    if (oil && oilBrakePromoActive()) serviceNode.offers = oilBrakePromoOfferSchema(siteUrl, oil);
   } else if (page.slug === "hamulce" || page.slug === "hamulce-warszawa") {
     const pads = getOilBrakePromoOffer("brake_pads_front");
-    if (pads) {
+    if (pads && oilBrakePromoActive()) {
       serviceNode.offers = {
         ...oilBrakePromoOfferSchema(siteUrl, pads),
-        name: `Serwis hamulców — promocja kod ${OIL_BRAKE_PROMO_CODE}`,
-        description: page.metaDescription,
+        name: `Wymiana klocków przednich — robocizna z kodem ${OIL_BRAKE_PROMO_CODE}`,
       };
     }
   }

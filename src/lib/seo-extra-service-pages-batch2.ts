@@ -369,10 +369,10 @@ export const EXTRA_SEO_SERVICE_PAGES_BATCH2: SeoLandingPage[] = [
     slug: "mechanik-warszawa-okecie",
     title: "Mechanik samochodowy Warszawa Okęcie",
     line1: "Blisko lotniska — Aleja Krakowska 48/52",
-    line2: "Orientacyjnie ok. 5 min od Okęcia · parking przy serwisie",
-    metaTitle: "Mechanik Warszawa Okęcie",
+    line2: "Przeglądy okresowe, hamulce i zawieszenie · parking na czas wizyty",
+    metaTitle: "Mechanik Warszawa Okęcie – serwis przy al. Krakowskiej 48/52",
     metaDescription:
-      "Mechanik Warszawa Okęcie — BESS MOTORS przy Alei Krakowskiej 48/52 (Włochy). Z Okęcia orientacyjnie ok. 5 min, bez gwarancji czasu dojazdu. Diagnostyka, olej, hamulce, opony. Umów wizytę.",
+      "Serwis auta blisko Okęcia przy Alei Krakowskiej 48/52. Wymiana oleju i filtrów, naprawa hamulców i zawieszenia. Sprawdź cennik i zaproponuj termin.",
     serviceId: "diagnostic",
     icon: "Gauge",
   },
@@ -2097,52 +2097,60 @@ export const EXTRA_SEO_SERVICE_PROFILES_BATCH2: Record<string, SlugLandingProfil
   "mechanik-warszawa-okecie": {
     bookServiceId: "diagnostic",
     contentServiceId: "diagnostic",
-    faqDuration: L("Krótkie usługi (olej, diagnostyka) często tego samego dnia — gdy jest wolne stanowisko.", "Короткие услуги часто в тот же день.", "Hours", "Короткие услуги часто в тот же день."),
+    faqDuration: L(
+      "Podaj planowaną godzinę odbioru. Czas zależy od zakresu prac i dostępności części. Przed przyjazdem poczekaj na potwierdzenie.",
+      "Укажите желаемое время выдачи. Срок зависит от работ и наличия деталей. До приезда дождитесь подтверждения.",
+      "Tell us when you need the car back. Timing depends on the work and parts availability. Wait for confirmation before travelling.",
+      "Укажіть бажаний час отримання авто. Строк залежить від робіт і наявності деталей. Перед приїздом дочекайтеся підтвердження."
+    ),
     price: {
-          fromZl: getPriceItem("computer_diag")?.basePrice ?? 150,
-          priceFrom: true,
-          materialsExtra: false,
-          note: L("Orientacyjnie od diagnostyki komputerowej. Zakres napraw — wycena indywidualna. Dojazd z Okęcia: Aleja Krakowska 48/52.", "Ориентировочно от компьютерной диагностики. С Okęcie: Aleja Krakowska 48/52.", "Diagnostics. Okęcie: Aleja Krakowska 48/52", "Ориентировочно от компьютерной діагностики. С Okęcie: Aleja Krakowska 48/52."),
-          includes: [
-            L("Przyjęcie i wstępna ocena", "Приём и первичная оценка", "And", "Приём і первичная оценка"),
-            L("Diagnostyka według potrzeby", "Диагностика по необходимости", "Diagnostics", "Діагностика по необходимости"),
-            L("Wycena przed naprawą", "Смета до ремонта", "Quote", "Кошторис до ремонта"),
-          ],
-        },
+      fromZl: 0,
+      priceFrom: false,
+      materialsExtra: true,
+      note: L(
+        "W cenniku znajdziesz stawki za robociznę. Koszt części podajemy po dobraniu ich do auta. Zakres i cenę uzgadniamy przed naprawą.",
+        "В прайсе указана работа. Стоимость деталей рассчитываем после подбора. Объём и цену согласуем до ремонта.",
+        "The price list shows labour. We quote parts for your vehicle and agree the scope and price before repairs.",
+        "У прайсі вказано вартість робіт. Ціну деталей розраховуємо після підбору. Обсяг і ціну погоджуємо до ремонту."
+      ),
+      includes: [
+        L("Ustalenie objawów", "Уточнение симптомов", "Symptom review", "Уточнення симптомів"),
+        L("Dobór części do wersji auta", "Подбор деталей по версии авто", "Parts matched to the vehicle", "Підбір деталей за версією авто"),
+        L("Wycena przed naprawą", "Расчёт до ремонта", "Quote before repairs", "Розрахунок до ремонту"),
+      ],
+    },
     education: [
       {
-        title: L("Mechanik blisko Okęcia", "Механик рядом с Okęcie", "Okęcie", "Механик рядом с Okęcie"),
-        body: L("BESS MOTORS stoi przy Alei Krakowskiej 48/52 w dzielnicy Włochy. Z Okęcia i lotniska Chopina orientacyjnie około 5 minut autem — to czas przejazdu, nie gwarancja. Parking przy serwisie.", "Aleja Krakowska 48/52, Włochy. С Okęcie и аэропорта ориентировочно около 5 минут — это время в пути, не гарантия. Парковка у сервиса.", "Aleja Krakowska 48/52, Włochy. About 5 minutes from Okęcie and the airport as a rough drive time, not a guarantee. Parking at the workshop.", "Aleja Krakowska 48/52, Włochy. З Okęcie та аеропорту орієнтовно близько 5 хвилин — це час у дорозі, не гарантія."),
+        title: L("Serwis przed wyjazdem z Okęcia", "Сервис перед поездкой из Okęcie", "Before a trip from Okęcie", "Сервіс перед поїздкою з Okęcie"),
+        body: L(
+          "Jeśli planujesz trasę, podaj przebieg i datę ostatniej wymiany oleju. Przy stukach na nierównościach dopisz, z której strony je słychać. Przy drganiach podczas hamowania zaznacz, czy czujesz je na kierownicy czy na pedale.",
+          "Перед дальней поездкой укажите пробег и дату замены масла. Если на неровностях слышен стук, уточните сторону. При вибрации во время торможения напишите, ощущается ли она на руле или педали.",
+          "For a pre-trip check, include the mileage and last oil change date. Tell us which side knocks over bumps and whether you feel vibration through the wheel or pedal when braking.",
+          "Перед далекою поїздкою вкажіть пробіг і дату заміни оливи. Якщо на нерівностях чути стукіт, уточніть бік. При вібрації під час гальмування напишіть, чи відчуваєте її на кермі або педалі."
+        ),
       },
       {
-        title: L("Jakie naprawy robimy", "Какие работы", "Labour", "Какие роботи"),
-        body: L("Diagnostyka, olej i filtry, hamulce, opony, klima, zawieszenie, rozrząd, elektryka i naprawy bieżące. Nie jesteśmy dealerem marki — niezależny warsztat.", "Диагностика, масло, тормоза, шины, кондиционер, подвеска, ГРМ, электрика.", "Diagnostics, oil, brake, tyres, , suspension", "Діагностика, олива, гальма, шины, кондиционер, підвіска, ГРМ, электрика."),
-      },
-      {
-        title: L("Dojazd z Okęcia / lotniska", "Доезд с Okęcie", "Okęcie", "Доезд с Okęcie"),
-        body: L("Aleja Krakowska to główna oś — wygodnie z terminali, hoteli przy lotnisku i osiedli na Okęciu. Pn–Pt 9:00–18:00, Sb 9:00–14:00.", "Удобно с терминалов и районов Okęcie. Пн–Пт 9:00–18:00, Сб 9:00–14:00.", "Near the airport and Okęcie. Mon–Fri 9:00–18:00, Sat 9:00–14:00.", "Удобно с терминалов і районов Okęcie. Пн–Пт 9:00–18:00, Сб 9:00–14:00."),
-      },
-      {
-        title: L("Jak umówić", "Как записаться", "How to book", "Как записаться"),
-        body: L("Zadzwoń +48 791 257 229, umów online albo wyślij VIN z opisem. Potwierdzimy termin SMS/Telegram.", "Телефон +48 791 257 229, онлайн или VIN с описанием.", "+48 791 257 229, or VIN", "Телефон +48 791 257 229, онлайн або VIN с описанием."),
-      },
-      {
-        title: L("Dlaczego BESS MOTORS", "Почему BESS MOTORS", "Why BESS MOTORS", "Чому BESS MOTORS"),
-        body: L("Wycena przed naprawą, części dobierane po VIN, kontakt podczas prac i przejrzyste rozliczenie. Warsztat przy Alei Krakowskiej 48/52 (Warszawa Włochy) — blisko Okęcia.", "Смета до ремонта, детали по VIN, связь во время работ и прозрачный расчёт. Сервис на Aleja Krakowska 48/52 (Warszawa Włochy).", "Quote before repair, parts matched by VIN, updates during the job and clear billing. Workshop at Aleja Krakowska 48/52 (Warsaw Włochy) — near Okęcie.", "Кошторис до ремонту, деталі за VIN, зв’язок під час робіт і прозорий розрахунок. Сервіс на Aleja Krakowska 48/52 (Warszawa Włochy) — поруч з Okęcie."),
+        title: L("Dojazd od lotniska Chopina", "Как доехать от аэропорта Шопена", "Getting here from Chopin Airport", "Як доїхати від аеропорту Шопена"),
+        body: L(
+          "W nawigacji wpisz Aleja Krakowska 48/52, 02-284 Warszawa. Sprawdź czas przejazdu przed wyjazdem, zwłaszcza w godzinach szczytu. Jeżeli masz lot tego samego dnia, uzgodnij z nami odbiór auta przed zostawieniem kluczyków.",
+          "Адрес для навигатора — Aleja Krakowska 48/52, 02-284 Warszawa. Проверьте пробки перед выездом. Если вылет в тот же день, согласуйте выдачу машины до передачи ключей.",
+          "Enter Aleja Krakowska 48/52, 02-284 Warszawa in your navigation app. Check traffic before leaving. If you fly that day, agree on collection with us before handing over the keys.",
+          "Адреса для навігатора — Aleja Krakowska 48/52, 02-284 Warszawa. Перевірте затори перед виїздом. Якщо виліт того ж дня, погодьте час отримання авто до передачі ключів."
+        ),
       },
     ],
     faqExtra: [
       {
-        q: L("Czy to to samo co mechanik Włochy?", "Это тот же сервис что Włochy?", "Włochy?", "Це тот же сервис что Włochy?"),
-        a: L("Tak — jeden warsztat we Włochach, wygodny też z Okęcia. Lokalnie celujemy w szybki dojazd z okolicy lotniska.", "Да — один сервис во Włochy, удобный и с Okęcie.", "Yes — Włochy, and Okęcie", "Так — один сервис во Włochy, удобный і с Okęcie."),
+        q: L("Czy BESS MOTORS ma osobny punkt na lotnisku?", "Есть ли отдельный пункт в аэропорту?", "Is there a separate airport branch?", "Чи є окрема філія в аеропорту?"),
+        a: L("Mamy jeden warsztat w dzielnicy Włochy, przy Alei Krakowskiej 48/52, 02-284 Warszawa. Nie prowadzimy punktu na terminalu.", "У нас один сервис в районе Włochy по адресу Aleja Krakowska 48/52, 02-284 Warszawa. В терминале филиала нет.", "Our only workshop is at Aleja Krakowska 48/52, 02-284 Warszawa, in Włochy. There is no branch at the terminal.", "Маємо одну майстерню в районі Włochy за адресою Aleja Krakowska 48/52, 02-284 Warszawa. У терміналі філії немає."),
       },
       {
-        q: L("Czy jest parking?", "Есть парковка?", "Details and quote at BESS MOTORS — Aleja Krakowska 48/52. Call +48 791 257 229.", "Есть парковка?"),
-        a: L("Tak — parking przy warsztacie na czas wizyty.", "Да — парковка при сервисе.", "Yes —", "Так — парковка при сервисе."),
+        q: L("Gdzie zaparkować na czas serwisu?", "Где припарковаться на время ремонта?", "Where can I park during service?", "Де припаркуватися на час ремонту?"),
+        a: L("Parking znajduje się przy warsztacie. Dotyczy wizyty serwisowej. Jeśli planujesz późniejszy odbiór, zapytaj o to przy zgłoszeniu.", "Парковка на время визита находится у сервиса. Более позднюю выдачу обсудите при записи.", "Parking is by the workshop for the duration of your visit. Ask about late collection when requesting an appointment.", "Парковка на час візиту є біля майстерні. Пізніше отримання авто узгодьте під час запису."),
       },
       {
-        q: L("Czy przyjmujecie auta flotowe?", "Принимаете корпоративные?", "Details and quote at BESS MOTORS — Aleja Krakowska 48/52. Call +48 791 257 229.", "Принимаете корпоративные?"),
-        a: L("Tak — faktura i ustalenia dla firm po kontakcie.", "Да — счёт и условия для компаний.", "Yes — and", "Так — счёт і условия для компаний."),
+        q: L("Czy godzina wybrana w formularzu jest już zarezerwowana?", "Выбранное в форме время уже забронировано?", "Is my requested time already booked?", "Чи заброньовано час, вибраний у формі?"),
+        a: L("To preferowana godzina. Warsztat potwierdzi termin po sprawdzeniu grafiku i potrzebnych części.", "Это желаемое время. Сервис подтвердит запись после проверки графика и наличия деталей.", "It is your preferred time. We confirm after checking the schedule and parts availability.", "Це бажаний час. Майстерня підтвердить запис після перевірки графіка та наявності деталей."),
       },
     ],
   },

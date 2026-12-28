@@ -2,6 +2,8 @@
  * Store campaign labels only, never click IDs, raw query strings, or client PII.
  */
 
+import { googleMeasurementAllowed } from "./analytics-consent";
+
 export interface MarketingAttribution {
   utmSource?: string;
   utmMedium?: string;
@@ -74,6 +76,40 @@ export function classifyAiReferral(referrer: string): string | null {
   } catch {
     return null;
   }
+}
+
+// A referrer is evidence of a referring site only. It cannot prove an
+// organic visit, an ad click, a Maps placement or an AI recommendation.
+const referringSites = new Map([
+  ["google.pl", "google"], ["google.com", "google"], ["maps.google.com", "google_maps"],
+  ["maps.google.pl", "google_maps"], ["bing.com", "bing"], ["duckduckgo.com", "duckduckgo"],
+  ["maps.apple.com", "apple_maps"], ["cylex-polska.pl", "cylex"],
+  ["teraz-otwarte.pl", "terazotwarte"], ["dobrymechanik.pl", "dobrymechanik"],
+  ["booksy.com", "booksy"], ["panoramafirm.pl", "panoramafirm"], ["pkt.pl", "pkt"],
+]);
+
+export function referringSite(referrer: string, search: string): string | null {
+  const params = new URLSearchParams(search);
+  if ([...params.keys()].some(k => /^(utm_.*|partner|ref|gclid|gbraid|wbraid|dclid|fbclid|msclkid|ttclid|gad_source)$/i.test(k))) return null;
+  try {
+    const url = new URL(referrer);
+    if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
+    return referringSites.get(url.hostname.replace(/^www\./, "")) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** First-party fallback only after opt-in. Save a fixed label, never the URL. */
+export function captureReferringSite(): void {
+  if (!googleMeasurementAllowed() || getStoredAttribution()) return;
+  const source = referringSite(document.referrer, window.location.search);
+  if (!source) return;
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+      utmSource: source, utmMedium: "referral", capturedAt: new Date().toISOString(),
+    }));
+  } catch { /* Optional, never block a booking. */ }
 }
 
 export function captureUtmFromUrl(): void {

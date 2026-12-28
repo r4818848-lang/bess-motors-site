@@ -311,10 +311,9 @@ export const EXTRA_SEO_RU: Partial<Record<string, SeoText>> = {
   "mechanik-warszawa-okecie": {
     title: "Автомеханик Варшава Okęcie",
     line1: "Рядом с аэропортом — Aleja Krakowska 48/52",
-    line2: "Ориентировочно ок. 5 мин от Okęcie · парковка у сервиса",
+    line2: "ТО, тормоза и подвеска · парковка на время визита",
     metaTitle: "Механик Варшава Okęcie",
-    metaDescription:
-      "Механик Варшава Okęcie — BESS MOTORS на Aleja Krakowska 48/52 (Włochy). С Okęcie ориентировочно ок. 5 мин, без гарантии времени в пути. Диагностика, масло, тормоза, шины.",
+    metaDescription: "Автосервис у Okęcie на Aleja Krakowska 48/52. Согласуйте работы и время выдачи перед визитом.",
   },
 };
 
@@ -626,10 +625,9 @@ export const EXTRA_SEO_EN: Partial<Record<string, SeoText>> = {
   "mechanik-warszawa-okecie": {
     title: "Car mechanic Warsaw Okęcie",
     line1: "Near the airport — Aleja Krakowska 48/52",
-    line2: "About 5 min from Okęcie · parking at the workshop",
+    line2: "Maintenance, brakes and suspension · parking during service",
     metaTitle: "Car mechanic Warsaw Okęcie",
-    metaDescription:
-      "Car mechanic near Warsaw Okęcie — BESS MOTORS at Aleja Krakowska 48/52 (Włochy). About 5 min from Okęcie as a rough drive time, not a guarantee. Diagnostics, oil, brakes, tyres.",
+    metaDescription: "Car service near Okęcie at Aleja Krakowska 48/52. Agree on repairs and collection time with our workshop.",
   },
 };
 
@@ -941,9 +939,8 @@ export const EXTRA_SEO_UK: Partial<Record<string, SeoText>> = {
   "mechanik-warszawa-okecie": {
     title: "Автомеханік Варшава Okęcie",
     line1: "Поруч з аеропортом — Aleja Krakowska 48/52",
-    line2: "Орієнтовно бл. 5 хв від Okęcie · парковка біля сервісу",
+    line2: "ТО, гальма та підвіска · паркування на час візиту",
     metaTitle: "Механік Варшава Okęcie",
-    metaDescription:
-      "Механік Варшава Okęcie — BESS MOTORS, Aleja Krakowska 48/52 (Włochy). З Okęcie орієнтовно бл. 5 хв, без гарантії часу в дорозі. Діагностика, олива, гальма, шини.",
+    metaDescription: "Автосервіс біля Okęcie на Aleja Krakowska 48/52. Погодьте роботи й час отримання авто до візиту.",
   },
 };

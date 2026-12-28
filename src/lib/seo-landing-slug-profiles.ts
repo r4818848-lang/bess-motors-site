@@ -1,4 +1,5 @@
 import type { ServiceId } from "@/lib/services-catalog";
+import { getOilBrakePromoOffer, OIL_BRAKE_PROMO_CODE, OIL_BRAKE_PROMO_DATE, oilBrakePromoActive } from "@/lib/oil-brake-promo";
 import { getPriceItem } from "@/lib/price-list";
 import { acHookupPricePln, acR1234yfPer100gPln, acR134aPer100gPln, acRechargeFromPln } from "@/lib/ac-recharge-prices";
 import {
@@ -28,6 +29,7 @@ export type SlugLandingProfile = {
   galleryTags?: string[];
 };
 
+const oilLabour = getOilBrakePromoOffer("oil_filter");
 const L = (pl: string, ru: string, en?: string, uk?: string): LocalizedText => ({ pl, ru, en, uk });
 
 /** Shown on brand SEO landings — avoids confusion with official dealerships */
@@ -123,7 +125,14 @@ export const SEO_LANDING_SLUG_PROFILES: Record<string, SlugLandingProfile> = {
     faqExtra: [
       {
         q: L("Ile kosztuje wymiana oleju i filtrów w Warszawie?", "Сколько стоит замена масла и фильтров в Варшаве?", "How much does an oil and filter change cost in Warsaw?", "Скільки коштує заміна оливи та фільтрів у Варшаві?"),
-        a: L(
+        a: oilBrakePromoActive() && oilLabour
+          ? L(
+            `Z kodem ${OIL_BRAKE_PROMO_CODE} do ${OIL_BRAKE_PROMO_DATE} robocizna za wymianę oleju i filtra oleju kosztuje ${oilLabour.nowZl} zł. Kontrola zawieszenia jest w cenie. Olej i filtr są płatne osobno. Wymianę filtrów powietrza, kabinowego i paliwa doliczamy tylko po uzgodnieniu. Pełny koszt podamy po dobraniu części do auta.`,
+            `По коду ${OIL_BRAKE_PROMO_CODE} до ${OIL_BRAKE_PROMO_DATE} работа по замене масла и масляного фильтра стоит ${oilLabour.nowZl} zł. Проверка подвески включена. Масло и фильтр оплачиваются отдельно. Воздушный, салонный и топливный фильтры меняем по согласованию. Итог рассчитаем после подбора деталей.`,
+            `With code ${OIL_BRAKE_PROMO_CODE} through ${OIL_BRAKE_PROMO_DATE}, oil and oil filter replacement labour costs ${oilLabour.nowZl} zł including a suspension check. Oil and the filter cost extra. We replace air, cabin and fuel filters only as agreed and quote the total after matching parts to your car.`,
+            `За кодом ${OIL_BRAKE_PROMO_CODE} до ${OIL_BRAKE_PROMO_DATE} робота із заміни оливи та масляного фільтра коштує ${oilLabour.nowZl} zł. Перевірку підвіски включено. Оливу й фільтр оплачуєте окремо. Повітряний, салонний і паливний фільтри міняємо за погодженням. Повну ціну повідомимо після підбору деталей.`
+          )
+          : L(
           "Robociznę wymiany oleju i filtra oleju podajemy w cenniku. Olej, filtr i ewentualne dodatkowe filtry (powietrza, kabinowy, paliwa) wyceniamy osobno. Kalkulator TO pozwala oszacować wybrane prace; pełną kwotę z częściami potwierdzamy po VIN przed wizytą.",
           "Стоимость работы указана в прайсе. Масло, масляный фильтр и дополнительные фильтры (воздушный, салонный, топливный) считаются отдельно. Калькулятор ТО помогает оценить работы; итог с материалами подтверждаем по VIN до визита.",
           "Oil and oil-filter labour is listed in our price list. Oil, the oil filter and optional air, cabin or fuel filters are quoted separately. The maintenance calculator estimates selected work; we confirm the total including materials by VIN before your visit.",
@@ -209,15 +218,15 @@ export const SEO_LANDING_SLUG_PROFILES: Record<string, SlugLandingProfile> = {
     },
   },
   hamulce: {
-    faqDuration: L("Wymiana klocków: 1–2 godziny; z tarczami dłużej.", "Колодки: 1–2 часа; с дисками дольше.", "Replacing pads: 1–2 hours; with longer discs.", "Колодки: 1–2 години; з дисками довше."),
+    faqDuration: L("Wymiana klocków: 1–2 godziny; z tarczami dłużej.", "Колодки: 1–2 часа; с дисками дольше.", "Replacing pads usually takes 1–2 hours. Allow more time if the discs also need replacing.", "Колодки: 1–2 години; з дисками довше."),
     galleryTags: ["hamulc", "brake", "klock", "колод"],
     education: [
       {
         title: L(
           "Promocja kod BessMotors — klocki i tarcze",
           "Акция код BessMotors — колодки и диски",
-          "Promo code BessMotors — blocks and discs",
-          "Просування коду BessMotors — колодки та диски"
+          "BessMotors offer — brake pads and discs",
+          "Акція за кодом BessMotors — колодки та диски"
         ),
         body: L(
           "Ceny robocizny z kodem BessMotors znajdziesz w tabeli „Cena i zakres usługi”. Podaj kod przy zapisie online lub telefonicznie.",
