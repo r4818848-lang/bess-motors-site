@@ -106,7 +106,8 @@ function dedupeWorks(works: OurWorkVideo[]): OurWorkVideo[] {
   });
 }
 
-export function landingServicePhotos(serviceId: ServiceId): LandingPhoto[] {
+export function landingServicePhotos(serviceId: ServiceId, slug?: string): LandingPhoto[] {
+  const scoped = slug ? BESS_MEDIA_REGISTRY.filter(item => item.kind === "photo" && item.landingSlugs?.includes(slug)).map(item => ({ src: item.src, alt: { pl: item.altPl, ru: item.altRu ?? item.altPl, en: item.altEn ?? item.altPl } })) : [];
   const fromWorks = landingWorksForService(serviceId).map((work) => ({
     src: work.posterSrc,
     alt: work.title,
@@ -120,6 +121,7 @@ export function landingServicePhotos(serviceId: ServiceId): LandingPhoto[] {
     ? BESS_MEDIA_REGISTRY.filter(
         (item) =>
           item.kind === "photo" &&
+          !item.landingSlugs &&
           item.service === group &&
           item.source !== "instagram-reel-poster" &&
           !SKIP_LANDING_SRC.has(item.src)
@@ -128,7 +130,7 @@ export function landingServicePhotos(serviceId: ServiceId): LandingPhoto[] {
         alt: { pl: item.altPl, ru: item.altPl, en: item.altPl },
       }))
     : [];
-  return dedupe([...fromWorks, ...fromTires, ...fromRegistry]).filter((photo) => !SKIP_LANDING_SRC.has(photo.src)).slice(0, 6);
+  return dedupe([...scoped, ...fromWorks, ...fromTires, ...fromRegistry]).filter((photo) => !SKIP_LANDING_SRC.has(photo.src)).slice(0, 6);
 }
 
 /** General workshop frames. The tyre-bay photo stays on tyre pages only. */
