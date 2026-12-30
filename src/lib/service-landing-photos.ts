@@ -106,8 +106,16 @@ function dedupeWorks(works: OurWorkVideo[]): OurWorkVideo[] {
   });
 }
 
+export function landingScopedPhotos(slug: string): LandingPhoto[] {
+  return BESS_MEDIA_REGISTRY.filter(item => item.kind === "photo" && item.landingSlugs?.includes(slug)).map(item => ({ src: item.src, alt: { pl: item.altPl, ru: item.altRu ?? item.altPl, en: item.altEn ?? item.altPl } }));
+}
+
+export function landingScopedVideos(slug: string): BessMediaRecord[] {
+  return BESS_MEDIA_REGISTRY.filter(item => item.kind === "video" && item.posterSrc && item.landingSlugs?.includes(slug));
+}
+
 export function landingServicePhotos(serviceId: ServiceId, slug?: string): LandingPhoto[] {
-  const scoped = slug ? BESS_MEDIA_REGISTRY.filter(item => item.kind === "photo" && item.landingSlugs?.includes(slug)).map(item => ({ src: item.src, alt: { pl: item.altPl, ru: item.altRu ?? item.altPl, en: item.altEn ?? item.altPl } })) : [];
+  const scoped = slug ? landingScopedPhotos(slug) : [];
   const fromWorks = landingWorksForService(serviceId).map((work) => ({
     src: work.posterSrc,
     alt: work.title,

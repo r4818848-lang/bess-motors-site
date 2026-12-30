@@ -87,7 +87,7 @@ export default function AboutPage() {
             </Link>
           </nav>
         </section>
-        <WorkshopGallerySection />
+        <WorkshopGallerySection scope="about" />
       </div>
     </div>
   );

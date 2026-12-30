@@ -13,6 +13,7 @@ import { workCasesForLanding } from "@/lib/work-before-after";
 import {
   galleryHrefForService,
   landingServicePhotos,
+  landingScopedVideos,
   landingWorkshopPhotos,
   type LandingPhoto,
 } from "@/lib/service-landing-photos";
@@ -58,21 +59,24 @@ export function ServiceLandingPhotos({
   serviceId,
   slug,
   placement = "section",
+  showAll = false,
 }: {
   serviceId: ServiceId;
   slug: string;
   placement?: Placement;
+  showAll?: boolean;
 }) {
   const { t, locale } = useI18n();
   const sl = t.serviceLanding;
   const lang = contentLocale(locale);
   const servicePhotos = useMemo(() => landingServicePhotos(serviceId, slug), [serviceId, slug]);
+  const scopedVideos = useMemo(() => landingScopedVideos(slug), [slug]);
   const workshop = useMemo(() => landingWorkshopPhotos(), []);
   const cases = useMemo(() => workCasesForLanding(slug, serviceId), [slug, serviceId]);
   const galleryHref = galleryHrefForService(serviceId);
 
   if (placement === "under-motion") {
-    const tiles = servicePhotos.length ? servicePhotos.slice(0, 4) : workshop;
+    const tiles = servicePhotos.length ? servicePhotos.slice(0, showAll ? 6 : 4) : workshop;
     const title = servicePhotos.length ? sl.photosServiceTitle : sl.photosWorkshopTitle;
     return (
       <section className="mt-8" aria-labelledby="landing-photos-hero-heading">
@@ -86,6 +90,14 @@ export function ServiceLandingPhotos({
           </Link>
         </div>
         <PhotoGrid tiles={tiles} lang={lang} firstEager />
+        {scopedVideos.map(video => (
+          <figure key={video.id} className="mt-5 max-w-sm mx-auto overflow-hidden rounded-xl border border-bm-border/40 bg-black" data-testid="scoped-workshop-video">
+            <video className="block w-full max-h-[60vh] aspect-[9/16] object-contain" controls playsInline muted preload="none" poster={video.posterSrc} aria-label={lang === "ru" ? (video.altRu ?? video.altPl) : video.altPl}>
+              <source src={video.src} type="video/mp4" />
+            </video>
+            <figcaption className="p-3 text-sm text-bm-muted">{lang === "ru" ? (video.altRu ?? video.altPl) : video.altPl}</figcaption>
+          </figure>
+        ))}
       </section>
     );
   }

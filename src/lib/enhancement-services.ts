@@ -176,6 +176,7 @@ export const enhancementServices: EnhancementService[] = [
   },
   {
     slug: "obszywanie-podsufitki-samochodowej-warszawa",
+    photos: [{"src":"/images/works/wnetrze-demontaz-podsufitki.webp","alt":"Wnętrze samochodu podczas demontażu elementów podsufitki","width":900,"height":1200}],
     title: "Obszywanie podsufitki samochodowej",
     titleRu: "Перетяжка потолка автомобиля",
     metaTitle: "Naprawa i obszywanie podsufitki Warszawa Włochy",

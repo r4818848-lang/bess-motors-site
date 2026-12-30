@@ -83,7 +83,7 @@ export default function ScheduledMaintenancePage() {
             ))}
           </ul>
         </section>
-        <ServiceLandingPhotos serviceId="otherReason" slug="serwis-okresowy-warszawa" placement="under-motion" />
+        <ServiceLandingPhotos serviceId="otherReason" slug="serwis-okresowy-warszawa" placement="under-motion" showAll />
         <RepairGuide slug="serwis-okresowy-warszawa" />
         <section className="mt-8 max-w-3xl space-y-4 leading-7 text-bm-copy">
           <h2 className="font-display text-2xl font-bold text-white">Pierwszy serwis po zakupie auta</h2>
