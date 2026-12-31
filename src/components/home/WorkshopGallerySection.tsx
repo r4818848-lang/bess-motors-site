@@ -7,7 +7,7 @@ import { WORKSHOP_PHOTOS } from "@/lib/workshop-photos";
 import { WorkshopPhotosGrid } from "@/components/gallery/WorkshopPhotosGrid";
 
 /** Single workshop photos block — realizations live in HomeRealizations */
-export function WorkshopGallerySection() {
+export function WorkshopGallerySection({ scope }: { scope?: "about" } = {}) {
   const { t } = useI18n();
   const wg = t.workshopGallery;
 
@@ -36,7 +36,7 @@ export function WorkshopGallerySection() {
           </Link>
         </div>
 
-        <WorkshopPhotosGrid heroFirst limit={5} />
+        <WorkshopPhotosGrid heroFirst limit={5} scope={scope} />
 
         <p className="sr-only">
           {WORKSHOP_PHOTOS.map((p) => t.workshopPhotos[p.id].alt).join("; ")}

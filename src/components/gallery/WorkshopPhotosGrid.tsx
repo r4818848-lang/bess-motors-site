@@ -4,6 +4,9 @@ import Image from "next/image";
 import { useI18n } from "@/lib/i18n/context";
 import { WORKSHOP_PHOTOS, type WorkshopPhotoId } from "@/lib/workshop-photos";
 import { clsx } from "clsx";
+import { landingScopedPhotos } from "@/lib/service-landing-photos";
+import { preparedWorkshopLoader } from "@/lib/static-workshop-images";
+import { contentLocale } from "@/lib/i18n/locale-utils";
 
 type Props = {
   className?: string;
@@ -13,6 +16,7 @@ type Props = {
   limit?: number;
   /** Preload the first photo only when it is the page's actual LCP image. */
   priorityFirst?: boolean;
+  scope?: "gallery" | "about";
 };
 
 export function WorkshopPhotosGrid({
@@ -20,10 +24,15 @@ export function WorkshopPhotosGrid({
   heroFirst = false,
   limit,
   priorityFirst = false,
+  scope,
 }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const photos = t.workshopPhotos;
-  const list = limit ? WORKSHOP_PHOTOS.slice(0, limit) : WORKSHOP_PHOTOS;
+  const original = WORKSHOP_PHOTOS.map(photo => ({ ...photo, ...photos[photo.id as WorkshopPhotoId] }));
+  const lang = contentLocale(locale);
+  const scoped = scope ? landingScopedPhotos(scope).map(photo => ({ id: photo.src, src: photo.src, alt: photo.alt[lang], caption: photo.alt[lang] })) : [];
+  const combined = [...original, ...scoped];
+  const list = limit ? combined.slice(0, limit) : combined;
 
   return (
     <div
@@ -34,7 +43,7 @@ export function WorkshopPhotosGrid({
       )}
     >
       {list.map((photo, index) => {
-        const meta = photos[photo.id as WorkshopPhotoId];
+        const meta = photo;
         const isHero = heroFirst && index === 0;
         return (
           <figure
@@ -46,6 +55,7 @@ export function WorkshopPhotosGrid({
           >
             <Image
               src={photo.src}
+              loader={preparedWorkshopLoader(photo.src)}
               alt={meta.alt}
               fill
               sizes={isHero ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 640px) 100vw, 25vw"}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { preparedWorkshopLoader } from "@/lib/static-workshop-images";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import type { EnhancementPhoto } from "@/lib/enhancement-gallery";
 import { useI18n } from "@/lib/i18n/context";
@@ -60,6 +61,7 @@ export function EnhancementPhotoGallery({ photos }: { photos: readonly Enhanceme
           >
             <Image
               src={photo.src}
+              loader={preparedWorkshopLoader(photo.src)}
               alt={photo.alt}
               width={photo.width}
               height={photo.height}
