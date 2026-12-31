@@ -93,3 +93,46 @@ console.log("service landing photos ok", {
   engine: engine.length,
   suspension: suspension.length,
 });
+
+// Scoped real images must be contextual and should not contaminate the existing service defaults.
+assert.ok(landingServicePhotos("engine", "wymiana-rozrzadu-warszawa").some(photo => photo.src === "/images/works/rozrzad-praca-silnik.webp"), "wymiana-rozrzadu-warszawa rozrzad-praca-silnik");
+assert.ok(landingServicePhotos("engine", "silnik").some(photo => photo.src === "/images/works/rozrzad-praca-silnik.webp"), "silnik rozrzad-praca-silnik");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/rozrzad-praca-silnik.webp"));
+assert.ok(landingServicePhotos("engine", "silnik").some(photo => photo.src === "/images/works/silnik-walki-rozrzadu.webp"), "silnik silnik-walki-rozrzadu");
+assert.ok(landingServicePhotos("engine", "diagnostyka-silnika-warszawa").some(photo => photo.src === "/images/works/silnik-walki-rozrzadu.webp"), "diagnostyka-silnika-warszawa silnik-walki-rozrzadu");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/silnik-walki-rozrzadu.webp"));
+assert.ok(landingServicePhotos("brakePads", "hamulce").some(photo => photo.src === "/images/works/hamulce-tarcza-zacisk.webp"), "hamulce hamulce-tarcza-zacisk");
+assert.ok(landingServicePhotos("brakePads", "hamulce-warszawa").some(photo => photo.src === "/images/works/hamulce-tarcza-zacisk.webp"), "hamulce-warszawa hamulce-tarcza-zacisk");
+assert.ok(landingServicePhotos("brakePads", "wymiana-tarcz-hamulcowych-warszawa").some(photo => photo.src === "/images/works/hamulce-tarcza-zacisk.webp"), "wymiana-tarcz-hamulcowych-warszawa hamulce-tarcza-zacisk");
+assert.ok(landingServicePhotos("brakePads", "wymiana-klockow-hamulcowych-warszawa").some(photo => photo.src === "/images/works/hamulce-tarcza-zacisk.webp"), "wymiana-klockow-hamulcowych-warszawa hamulce-tarcza-zacisk");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/hamulce-tarcza-zacisk.webp"));
+assert.ok(landingServicePhotos("brakePads", "hamulce").some(photo => photo.src === "/images/works/hamulce-beben-szczeki.webp"), "hamulce hamulce-beben-szczeki");
+assert.ok(landingServicePhotos("brakePads", "hamulce-warszawa").some(photo => photo.src === "/images/works/hamulce-beben-szczeki.webp"), "hamulce-warszawa hamulce-beben-szczeki");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/hamulce-beben-szczeki.webp"));
+assert.ok(landingServicePhotos("brakePads", "klocki-hamulcowe").some(photo => photo.src === "/images/works/hamulce-powierzchnia-tarczy.webp"), "klocki-hamulcowe hamulce-powierzchnia-tarczy");
+assert.ok(landingServicePhotos("brakePads", "wymiana-tarcz-hamulcowych-warszawa").some(photo => photo.src === "/images/works/hamulce-powierzchnia-tarczy.webp"), "wymiana-tarcz-hamulcowych-warszawa hamulce-powierzchnia-tarczy");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/hamulce-powierzchnia-tarczy.webp"));
+assert.ok(landingServicePhotos("suspension", "zawieszenie").some(photo => photo.src === "/images/works/zawieszenie-sprezyna-amortyzator.webp"), "zawieszenie zawieszenie-sprezyna-amortyzator");
+assert.ok(landingServicePhotos("suspension", "wymiana-amortyzatorow-warszawa").some(photo => photo.src === "/images/works/zawieszenie-sprezyna-amortyzator.webp"), "wymiana-amortyzatorow-warszawa zawieszenie-sprezyna-amortyzator");
+assert.ok(landingServicePhotos("suspension", "diagnostyka-zawieszenia-warszawa").some(photo => photo.src === "/images/works/zawieszenie-sprezyna-amortyzator.webp"), "diagnostyka-zawieszenia-warszawa zawieszenie-sprezyna-amortyzator");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/zawieszenie-sprezyna-amortyzator.webp"));
+assert.ok(landingServicePhotos("suspension", "wymiana-wahaczy-warszawa").some(photo => photo.src === "/images/works/zawieszenie-tuleja-wahacza.webp"), "wymiana-wahaczy-warszawa zawieszenie-tuleja-wahacza");
+assert.ok(landingServicePhotos("suspension", "naprawa-zawieszenia-warszawa").some(photo => photo.src === "/images/works/zawieszenie-tuleja-wahacza.webp"), "naprawa-zawieszenia-warszawa zawieszenie-tuleja-wahacza");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/zawieszenie-tuleja-wahacza.webp"));
+assert.ok(landingServicePhotos("suspension", "zawieszenie").some(photo => photo.src === "/images/works/zawieszenie-guma-stabilizatora.webp"), "zawieszenie zawieszenie-guma-stabilizatora");
+assert.ok(landingServicePhotos("suspension", "naprawa-zawieszenia-warszawa").some(photo => photo.src === "/images/works/zawieszenie-guma-stabilizatora.webp"), "naprawa-zawieszenia-warszawa zawieszenie-guma-stabilizatora");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/zawieszenie-guma-stabilizatora.webp"));
+assert.ok(landingServicePhotos("suspension", "naprawa-ukladu-kierowniczego-warszawa").some(photo => photo.src === "/images/works/zawieszenie-drazek-wahacz.webp"), "naprawa-ukladu-kierowniczego-warszawa zawieszenie-drazek-wahacz");
+assert.ok(landingServicePhotos("suspension", "wymiana-drazkow-kierowniczych-warszawa").some(photo => photo.src === "/images/works/zawieszenie-drazek-wahacz.webp"), "wymiana-drazkow-kierowniczych-warszawa zawieszenie-drazek-wahacz");
+assert.ok(landingServicePhotos("suspension", "diagnostyka-zawieszenia-warszawa").some(photo => photo.src === "/images/works/zawieszenie-drazek-wahacz.webp"), "diagnostyka-zawieszenia-warszawa zawieszenie-drazek-wahacz");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/zawieszenie-drazek-wahacz.webp"));
+assert.ok(landingServicePhotos("suspension", "diagnostyka-zawieszenia-warszawa").some(photo => photo.src === "/images/works/zawieszenie-kontrola-lacznika.webp"), "diagnostyka-zawieszenia-warszawa zawieszenie-kontrola-lacznika");
+assert.ok(landingServicePhotos("suspension", "naprawa-zawieszenia-warszawa").some(photo => photo.src === "/images/works/zawieszenie-kontrola-lacznika.webp"), "naprawa-zawieszenia-warszawa zawieszenie-kontrola-lacznika");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/zawieszenie-kontrola-lacznika.webp"));
+assert.ok(landingServicePhotos("exhaust", "naprawa-wydechu-warszawa").some(photo => photo.src === "/images/works/wydech-lacznik-elastyczny-kontrola.webp"), "naprawa-wydechu-warszawa wydech-lacznik-elastyczny-kontrola");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/wydech-lacznik-elastyczny-kontrola.webp"));
+assert.ok(landingServicePhotos("exhaust", "naprawa-wydechu-warszawa").some(photo => photo.src === "/images/works/wydech-lacznik-elastyczny.webp"), "naprawa-wydechu-warszawa wydech-lacznik-elastyczny");
+assert.ok(landingServicePhotos("exhaust", "wymiana-tlumika-warszawa").some(photo => photo.src === "/images/works/wydech-lacznik-elastyczny.webp"), "wymiana-tlumika-warszawa wydech-lacznik-elastyczny");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/wydech-lacznik-elastyczny.webp"));
+assert.ok(landingServicePhotos("otherReason", "serwis-okresowy-warszawa").some(photo => photo.src === "/images/works/serwis-spust-plynu.webp"), "serwis-okresowy-warszawa serwis-spust-plynu");
+assert.ok(!landingServicePhotos("oil", "wymiana-oleju").some(photo => photo.src === "/images/works/serwis-spust-plynu.webp"));

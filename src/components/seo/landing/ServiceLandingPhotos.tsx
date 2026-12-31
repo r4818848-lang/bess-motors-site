@@ -66,7 +66,7 @@ export function ServiceLandingPhotos({
   const { t, locale } = useI18n();
   const sl = t.serviceLanding;
   const lang = contentLocale(locale);
-  const servicePhotos = useMemo(() => landingServicePhotos(serviceId), [serviceId]);
+  const servicePhotos = useMemo(() => landingServicePhotos(serviceId, slug), [serviceId, slug]);
   const workshop = useMemo(() => landingWorkshopPhotos(), []);
   const cases = useMemo(() => workCasesForLanding(slug, serviceId), [slug, serviceId]);
   const galleryHref = galleryHrefForService(serviceId);

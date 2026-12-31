@@ -9,6 +9,10 @@ export type BessMediaRecord = {
   kind: "photo" | "video";
   service: "workshop" | "tires" | "oil" | "brakes" | "ac" | "engine" | "suspension" | "transmission" | "electric" | "exhaust";
   altPl: string;
+  altRu?: string;
+  altEn?: string;
+  /** Explicit contextual landing pages. Scoped photos never fall through to unrelated services. */
+  landingSlugs?: string[];
   source: "workshop-photos" | "our-works" | "instagram-reel-poster";
 };
 
@@ -36,6 +40,19 @@ export const BESS_MEDIA_REGISTRY: BessMediaRecord[] = [
   { id: "reel-clutch", src: "/images/reels/clutch-repair.jpg", kind: "photo", service: "transmission", altPl: "Okładka nagrania sprzęgła", source: "instagram-reel-poster" },
   { id: "reel-exhaust", src: "/images/reels/exhaust-repair.jpg", kind: "photo", service: "exhaust", altPl: "Okładka nagrania wydechu", source: "instagram-reel-poster" },
   { id: "reel-ac", src: "/images/reels/ac-service.jpg", kind: "photo", service: "ac", altPl: "Okładka nagrania klimatyzacji", source: "instagram-reel-poster" },
+  { id: "workshop-rozrzad-praca-silnik", src: "/images/works/rozrzad-praca-silnik.webp", kind: "photo", service: "engine", altPl: "Prace przy układzie rozrządu", altRu: "Работы с приводом ГРМ", altEn: "Timing system service", source: "our-works", landingSlugs: ["wymiana-rozrzadu-warszawa","silnik"] },
+  { id: "workshop-silnik-walki-rozrzadu", src: "/images/works/silnik-walki-rozrzadu.webp", kind: "photo", service: "engine", altPl: "Wałki rozrządu podczas prac przy silniku", altRu: "Распредвалы во время работ с двигателем", altEn: "Camshafts during engine work", source: "our-works", landingSlugs: ["silnik","diagnostyka-silnika-warszawa"] },
+  { id: "workshop-hamulce-tarcza-zacisk", src: "/images/works/hamulce-tarcza-zacisk.webp", kind: "photo", service: "brakes", altPl: "Tarcza i zacisk hamulcowy na stanowisku serwisowym", altRu: "Тормозной диск и суппорт на сервисном посту", altEn: "Brake disc and caliper in the workshop", source: "our-works", landingSlugs: ["hamulce","hamulce-warszawa","wymiana-tarcz-hamulcowych-warszawa","wymiana-klockow-hamulcowych-warszawa"] },
+  { id: "workshop-hamulce-beben-szczeki", src: "/images/works/hamulce-beben-szczeki.webp", kind: "photo", service: "brakes", altPl: "Szczęki i mechanizm hamulca bębnowego", altRu: "Колодки и механизм барабанного тормоза", altEn: "Brake shoes and drum brake mechanism", source: "our-works", landingSlugs: ["hamulce","hamulce-warszawa"] },
+  { id: "workshop-hamulce-powierzchnia-tarczy", src: "/images/works/hamulce-powierzchnia-tarczy.webp", kind: "photo", service: "brakes", altPl: "Powierzchnia tarczy hamulcowej w zbliżeniu", altRu: "Поверхность тормозного диска крупным планом", altEn: "Brake disc surface close-up", source: "our-works", landingSlugs: ["klocki-hamulcowe","wymiana-tarcz-hamulcowych-warszawa"] },
+  { id: "workshop-zawieszenie-sprezyna-amortyzator", src: "/images/works/zawieszenie-sprezyna-amortyzator.webp", kind: "photo", service: "suspension", altPl: "Sprężyna i amortyzator podczas kontroli zawieszenia", altRu: "Пружина и амортизатор при проверке подвески", altEn: "Spring and shock absorber during suspension inspection", source: "our-works", landingSlugs: ["zawieszenie","wymiana-amortyzatorow-warszawa","diagnostyka-zawieszenia-warszawa"] },
+  { id: "workshop-zawieszenie-tuleja-wahacza", src: "/images/works/zawieszenie-tuleja-wahacza.webp", kind: "photo", service: "suspension", altPl: "Kontrola elementu gumowo-metalowego zawieszenia", altRu: "Проверка резинометаллического элемента подвески", altEn: "Inspection of a suspension rubber-metal component", source: "our-works", landingSlugs: ["wymiana-wahaczy-warszawa","naprawa-zawieszenia-warszawa"] },
+  { id: "workshop-zawieszenie-guma-stabilizatora", src: "/images/works/zawieszenie-guma-stabilizatora.webp", kind: "photo", service: "suspension", altPl: "Guma stabilizatora podczas kontroli podwozia", altRu: "Втулка стабилизатора при осмотре подвески", altEn: "Stabilizer bushing during underbody inspection", source: "our-works", landingSlugs: ["zawieszenie","naprawa-zawieszenia-warszawa"] },
+  { id: "workshop-zawieszenie-drazek-wahacz", src: "/images/works/zawieszenie-drazek-wahacz.webp", kind: "photo", service: "suspension", altPl: "Drążek kierowniczy i wahacz samochodu na podnośniku", altRu: "Рулевая тяга и рычаг на подъёмнике", altEn: "Steering linkage and control arm on a lift", source: "our-works", landingSlugs: ["naprawa-ukladu-kierowniczego-warszawa","wymiana-drazkow-kierowniczych-warszawa","diagnostyka-zawieszenia-warszawa"] },
+  { id: "workshop-zawieszenie-kontrola-lacznika", src: "/images/works/zawieszenie-kontrola-lacznika.webp", kind: "photo", service: "suspension", altPl: "Kontrola połączenia elementów zawieszenia", altRu: "Проверка соединений подвески", altEn: "Suspension joint inspection", source: "our-works", landingSlugs: ["diagnostyka-zawieszenia-warszawa","naprawa-zawieszenia-warszawa"] },
+  { id: "workshop-wydech-lacznik-elastyczny-kontrola", src: "/images/works/wydech-lacznik-elastyczny-kontrola.webp", kind: "photo", service: "exhaust", altPl: "Kontrola elastycznego łącznika układu wydechowego", altRu: "Осмотр гофры выхлопной системы", altEn: "Inspection of exhaust flex pipe", source: "our-works", landingSlugs: ["naprawa-wydechu-warszawa"] },
+  { id: "workshop-wydech-lacznik-elastyczny", src: "/images/works/wydech-lacznik-elastyczny.webp", kind: "photo", service: "exhaust", altPl: "Łącznik elastyczny układu wydechowego w warsztacie", altRu: "Гофра выхлопной системы в мастерской", altEn: "Exhaust flex pipe in the workshop", source: "our-works", landingSlugs: ["naprawa-wydechu-warszawa","wymiana-tlumika-warszawa"] },
+  { id: "workshop-serwis-spust-plynu", src: "/images/works/serwis-spust-plynu.webp", kind: "photo", service: "workshop", altPl: "Prace serwisowe przy podwoziu na podnośniku", altRu: "Сервисные работы под автомобилем на подъёмнике", altEn: "Service work under a vehicle on a lift", source: "our-works", landingSlugs: ["serwis-okresowy-warszawa"] },
 ];
 
 export function mediaForService(service: BessMediaRecord["service"]): BessMediaRecord[] {
